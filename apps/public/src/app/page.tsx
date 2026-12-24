@@ -19,6 +19,7 @@ import { HeroTriangleGrid } from "@/components/HeroTriangleGrid";
 import { ProjectCard } from "@/components/ProjectCard";
 import { SplitRollWord } from "@/components/SplitRollWord";
 import { StatusBadge } from "@/components/StatusBadge";
+import { WhoWeAreSection } from "@/components/WhoWeAreSection";
 import {
   getFeaturedProjects,
   getPublicNews,
@@ -127,52 +128,7 @@ export default function HomePage() {
       </section>
 
       {/* 2. WHO WE ARE */}
-      <section className="border-b border-burgundy/10 bg-ivory">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-copper">
-                Who We Are
-              </p>
-              <h2 className="mt-3 text-3xl font-bold text-burgundy sm:text-4xl">
-                Bridging classroom theory with real-world industry experience.
-              </h2>
-            </div>
-            <div className="lg:col-span-7 space-y-5">
-              <p className="text-base leading-relaxed text-charcoal/85">
-                HODOS LAB is a student-driven technical innovation lab that
-                empowers university talent to transform academic knowledge into
-                practical skills through hands-on projects, expert mentorship,
-                industry exposure, and collaborative learning.
-              </p>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {[
-                  "Technical Innovation",
-                  "Practical Skills",
-                  "Industry Experience",
-                  "Student Development",
-                ].map((pillar) => (
-                  <div
-                    key={pillar}
-                    className="rounded-xl border border-burgundy/12 bg-cream px-3.5 py-3 text-xs font-semibold text-burgundy"
-                  >
-                    {pillar}
-                  </div>
-                ))}
-              </div>
-              <div className="pt-2">
-                <Link
-                  href="/about"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-burgundy transition-colors hover:text-copper"
-                >
-                  Discover our identity &amp; team
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <WhoWeAreSection />
 
       {/* 3. WHAT WE OFFER */}
       <section className="border-b border-burgundy/10 bg-cream/60 py-20">
