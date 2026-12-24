@@ -24,97 +24,47 @@ import { usePathname } from "next/navigation";
 import { HodosWordmark } from "./HodosWordmark";
 import { PRIMARY_NAV_LINKS, SITE_CONFIG } from "@/config/site";
 
-interface PreviewBlock {
-  title: string;
-  subtitle: string;
-}
-
 const ROUTE_PREVIEWS: Record<
   string,
-  { blocks: PreviewBlock[]; ctaLabel: string }
+  { titles: string[]; ctaLabel: string }
 > = {
   "/": {
-    blocks: [
-      {
-        title: "WHERE SKILLS MEET",
-        subtitle: "Bridging classroom theory with industry-verified proof of skill.",
-      },
-      {
-        title: "FROM LEARNING TO BUILDING",
-        subtitle: "Practice, vetted mentors, real industry briefs, and tangible proof.",
-      },
-      {
-        title: "FEATURED WORK & NEWS",
-        subtitle: "Explore student-built prototypes, partners, and latest lab updates.",
-      },
+    titles: [
+      "WHERE SKILLS MEET",
+      "FROM LEARNING TO BUILDING",
+      "FEATURED WORK & NEWS",
     ],
     ctaLabel: "GO TO HOME",
   },
   "/about": {
-    blocks: [
-      {
-        title: "HODOS LAB IDENTITY",
-        subtitle: "The path from academic theory to real-world engineering confidence.",
-      },
-      {
-        title: "VISION & MISSION",
-        subtitle: "Developing capable, confident, and industry-ready student graduates.",
-      },
-      {
-        title: "LEADERSHIP & MEMBERS",
-        subtitle: "Meet the core team, engineers, designers, and operations leads.",
-      },
+    titles: [
+      "HODOS LAB IDENTITY",
+      "VISION & MISSION",
+      "LEADERSHIP & MEMBERS",
     ],
     ctaLabel: "EXPLORE ABOUT",
   },
   "/workshops": {
-    blocks: [
-      {
-        title: "UPCOMING WORKSHOPS",
-        subtitle: "Hands-on technical sprints using modern industry tools.",
-      },
-      {
-        title: "PREVIOUS WORKSHOPS",
-        subtitle: "Archive of engineering, Git workflow, and design system sessions.",
-      },
-      {
-        title: "TRAINING ACTIVITIES",
-        subtitle: "Structured lab sessions taking teams from concept to prototype.",
-      },
+    titles: [
+      "UPCOMING WORKSHOPS",
+      "PREVIOUS WORKSHOPS",
+      "TRAINING ACTIVITIES",
     ],
     ctaLabel: "VIEW WORKSHOPS",
   },
   "/our-work": {
-    blocks: [
-      {
-        title: "PROJECTS",
-        subtitle: "Software, AI, and hardware-adjacent prototypes with GitHub & team info.",
-      },
-      {
-        title: "ACHIEVEMENTS & AWARDS",
-        subtitle: "National innovation sprints, demo days, and industry recognition.",
-      },
-      {
-        title: "SUCCESS STORIES",
-        subtitle: "Tangible outcomes and verified portfolios built by HODOS LAB squads.",
-      },
+    titles: [
+      "PROJECTS",
+      "ACHIEVEMENTS & AWARDS",
+      "SUCCESS STORIES",
     ],
     ctaLabel: "EXPLORE OUR WORK",
   },
   "/get-involved": {
-    blocks: [
-      {
-        title: "JOIN HODOS LAB",
-        subtitle: "Apply to join our next student builder cohort and technical tracks.",
-      },
-      {
-        title: "PARTNERSHIPS",
-        subtitle: "Collaborate with student teams on real-world industry project briefs.",
-      },
-      {
-        title: "CONTACT US",
-        subtitle: `${SITE_CONFIG.contact.email} · ${SITE_CONFIG.contact.instagramHandle}`,
-      },
+    titles: [
+      "JOIN HODOS LAB",
+      "PARTNERSHIPS",
+      "CONTACT US",
     ],
     ctaLabel: "GET INVOLVED",
   },
@@ -294,18 +244,15 @@ export function Navbar() {
                 className="flex w-full max-w-2xl flex-col items-center text-center"
               >
                 <div className="w-full divide-y divide-[#FEE7D1]/10">
-                  {preview.blocks.map((block, idx) => (
+                  {preview.titles.map((title, idx) => (
                     <div
                       key={`${activePreviewKey}-${idx}`}
                       style={{ animationDelay: `${idx * 90}ms` }}
-                      className="animate-hodos-preview py-7"
+                      className="animate-hodos-preview py-8"
                     >
                       <h3 className="font-display text-2xl font-bold uppercase tracking-[0.04em] text-[#FEE7D1] xl:text-3xl">
-                        {block.title}
+                        {title}
                       </h3>
-                      <p className="mt-2 font-body text-xs tracking-wide text-[#FEE7D1]/55 sm:text-sm">
-                        {block.subtitle}
-                      </p>
                     </div>
                   ))}
                 </div>
