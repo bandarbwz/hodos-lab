@@ -1,20 +1,30 @@
 /**
  * @file apps/public/src/components/HeroTriangleGrid.tsx
  * @description
- * BridgeHub-inspired luminous equilateral triangle grid for the HODOS LAB
- * opening Hero (`#4B0118`), keeping the exact HODOS LAB design & palette.
+ * Pure vector SVG equilateral triangle lattice for the HODOS LAB opening Hero
+ * (`#4B0118`) — infinite vector sharpness with zero canvas pixelation.
  *
- * Animation Behavior (matched to the reference video):
- * - Base lattice lines remain calm and understated across the full viewport.
- * - A soft, large luminous copper-rose radial spotlight glides autonomously
- *   across the grid (wandering smoothly across top-center, emblem, and center)
- *   illuminating the triangle lattice lines and a subtle radial aura.
- * - Moving the mouse smoothly shifts a second interactive spotlight to follow
- *   the cursor with silky inertia, fading gently when the cursor leaves.
+ * Visual & Motion Design:
+ * 1. Crisp vector lattice lines (`#7A1530`, thin 0.7px) across the full screen.
+ * 2. Rich, jewel-like reference colors (Berry Rose `#8F1538`, Crimson `#A82436`,
+ *    Copper Rust `#B84225`, Warm Copper `#D56630`) — never muddy brown.
+ * 3. Autonomous top-to-bottom flowing wave + smooth automatic color cycling
+ *    across sparse triangles, preserving calm Deep Burgundy breathing room.
+ * 4. Subtle luminous sheen (`لمعان`) + interactive mouse glow: moving the
+ *    cursor illuminates nearby triangles inside their exact equilateral cells.
  */
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
+
+interface VectorTriCell {
+  id: number;
+  cx: number;
+  cy: number;
+  points: string;
+  phase: number;
+  sparsity: number;
+}
 
 const VIEW_W = 1440;
 const VIEW_H = 840;
@@ -22,60 +32,153 @@ const SIDE = 72;
 const HALF = SIDE / 2;
 const TRI_H = (SIDE * Math.sqrt(3)) / 2; // ~62.3538
 
+/**
+ * Rich, saturated reference palette stops (avoids muddy beige-over-maroon):
+ *   0: Deep Berry Rose (#7E112F)
+ *   1: Rich Crimson (#9E1D34)
+ *   2: Muted Copper (#B84225)
+ *   3: Luminous Copper (#D56630)
+ */
+const PALETTE: [number, number, number][] = [
+  [126, 17, 47],
+  [158, 29, 52],
+  [184, 66, 37],
+  [213, 102, 48],
+];
+
+function hashCell(col: number, row: number): number {
+  const n = Math.sin(col * 127.1 + row * 311.7) * 43758.5453123;
+  return n - Math.floor(n);
+}
+
+function samplePalette(u: number): [number, number, number] {
+  const wrapped = ((u % 1) + 1) % 1;
+  const scaled = wrapped * PALETTE.length;
+  const idx = Math.floor(scaled) % PALETTE.length;
+  const next = (idx + 1) % PALETTE.length;
+  const f = scaled - Math.floor(scaled);
+  const c0 = PALETTE[idx];
+  const c1 = PALETTE[next];
+  return [
+    Math.round(c0[0] + (c1[0] - c0[0]) * f),
+    Math.round(c0[1] + (c1[1] - c0[1]) * f),
+    Math.round(c0[2] + (c1[2] - c0[2]) * f),
+  ];
+}
+
 export function HeroTriangleGrid() {
   const svgRef = useRef<SVGSVGElement | null>(null);
-  const autoMaskRef = useRef<SVGRadialGradientElement | null>(null);
-  const autoAuraRef = useRef<SVGRadialGradientElement | null>(null);
-  const mouseMaskRef = useRef<SVGRadialGradientElement | null>(null);
-  const mouseAuraRef = useRef<SVGRadialGradientElement | null>(null);
-  const mouseLayerRef = useRef<SVGGElement | null>(null);
+  const polyRefs = useRef<(SVGPolygonElement | null)[]>([]);
+  const sheenRef = useRef<SVGRadialGradientElement | null>(null);
+
+  const cells = useMemo<VectorTriCell[]>(() => {
+    const rows = Math.ceil(VIEW_H / TRI_H) + 1;
+    const cols = Math.ceil(VIEW_W / HALF) + 1;
+    const list: VectorTriCell[] = [];
+    let id = 0;
+
+    for (let row = 0; row < rows; row++) {
+      const yTop = row * TRI_H;
+      const yBot = (row + 1) * TRI_H;
+
+      for (let col = -1; col <= cols; col++) {
+        const xCenter = col * HALF;
+        const isUp = (((col + row) % 2) + 2) % 2 === 1;
+
+        const points = isUp
+          ? `${xCenter.toFixed(1)},${yTop.toFixed(1)} ${(xCenter - HALF).toFixed(1)},${yBot.toFixed(1)} ${(xCenter + HALF).toFixed(1)},${yBot.toFixed(1)}`
+          : `${(xCenter - HALF).toFixed(1)},${yTop.toFixed(1)} ${(xCenter + HALF).toFixed(1)},${yTop.toFixed(1)} ${xCenter.toFixed(1)},${yBot.toFixed(1)}`;
+
+        list.push({
+          id: id++,
+          cx: xCenter,
+          cy: isUp ? yTop + TRI_H * 0.66 : yTop + TRI_H * 0.34,
+          points,
+          phase: hashCell(col + 5, row + 31) * Math.PI * 2,
+          sparsity: hashCell(col, row),
+        });
+      }
+    }
+
+    return list;
+  }, []);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
+    const glows = new Float32Array(cells.length);
+    const pointer = { x: -9999, y: -9999, active: false };
     let rafId = 0;
 
-    // Smoothed cursor state in SVG viewBox coordinates
-    const target = { x: VIEW_W * 0.5, y: VIEW_H * 0.45, active: false };
-    const current = { x: VIEW_W * 0.5, y: VIEW_H * 0.45, opacity: 0 };
-
     function animate(timeMs: number) {
-      const t = timeMs * 0.00042;
+      const t = timeMs * 0.001;
+      const hoverRadius = 175;
 
-      // 1. Autonomous wandering spotlight (mimics BridgeHub's smooth drifting aura)
-      const autoX =
-        VIEW_W * (0.52 + 0.28 * Math.sin(t * 0.9) + 0.08 * Math.cos(t * 1.7));
-      const autoY =
-        VIEW_H * (0.42 + 0.22 * Math.cos(t * 0.72) + 0.08 * Math.sin(t * 1.3));
-
-      if (autoMaskRef.current && autoAuraRef.current) {
-        const cx = autoX.toFixed(1);
-        const cy = autoY.toFixed(1);
-        autoMaskRef.current.setAttribute("cx", cx);
-        autoMaskRef.current.setAttribute("cy", cy);
-        autoAuraRef.current.setAttribute("cx", cx);
-        autoAuraRef.current.setAttribute("cy", cy);
+      // Update subtle luminous sheen gradient position
+      if (sheenRef.current) {
+        if (pointer.active && !prefersReducedMotion) {
+          sheenRef.current.setAttribute("cx", `${pointer.x.toFixed(1)}`);
+          sheenRef.current.setAttribute("cy", `${pointer.y.toFixed(1)}`);
+          sheenRef.current.setAttribute("r", "240");
+        } else {
+          // Gentle autonomous sheen sweep from top to bottom
+          const autoX = VIEW_W * (0.5 + 0.28 * Math.sin(t * 0.25));
+          const autoY = ((t * 55) % (VIEW_H + 300)) - 150;
+          sheenRef.current.setAttribute("cx", `${autoX.toFixed(1)}`);
+          sheenRef.current.setAttribute("cy", `${autoY.toFixed(1)}`);
+          sheenRef.current.setAttribute("r", "320");
+        }
       }
 
-      // 2. Smooth interactive cursor spotlight with gentle inertia
-      current.x += (target.x - current.x) * 0.1;
-      current.y += (target.y - current.y) * 0.1;
-      const targetOpacity = target.active ? 1 : 0;
-      current.opacity += (targetOpacity - current.opacity) * 0.08;
+      for (let i = 0; i < cells.length; i++) {
+        const cell = cells[i];
+        const poly = polyRefs.current[i];
+        if (!poly) continue;
 
-      if (mouseMaskRef.current && mouseAuraRef.current && mouseLayerRef.current) {
-        const mx = current.x.toFixed(1);
-        const my = current.y.toFixed(1);
-        mouseMaskRef.current.setAttribute("cx", mx);
-        mouseMaskRef.current.setAttribute("cy", my);
-        mouseAuraRef.current.setAttribute("cx", mx);
-        mouseAuraRef.current.setAttribute("cy", my);
-        mouseLayerRef.current.setAttribute(
-          "opacity",
-          current.opacity.toFixed(3)
-        );
+        let targetGlow = 0;
+        if (pointer.active && !prefersReducedMotion) {
+          const dist = Math.hypot(cell.cx - pointer.x, cell.cy - pointer.y);
+          if (dist < hoverRadius) {
+            targetGlow = Math.pow(1 - dist / hoverRadius, 1.5);
+          }
+        }
+
+        if (targetGlow > glows[i]) {
+          glows[i] += (targetGlow - glows[i]) * 0.28;
+        } else {
+          glows[i] *= 0.92;
+          if (glows[i] < 0.004) glows[i] = 0;
+        }
+
+        // Top-to-bottom wave across sparse cells (clean Deep Burgundy spacing)
+        const waveArg =
+          cell.cy * 0.0062 -
+          t * 1.05 +
+          Math.sin(cell.cx * 0.0038 + t * 0.5) * 0.75 +
+          cell.phase * 0.3;
+        const wave = 0.5 + 0.5 * Math.sin(waveArg);
+
+        const waveAlpha =
+          cell.sparsity > 0.79
+            ? prefersReducedMotion
+              ? 0.28
+              : Math.pow(wave, 2.0) * (0.24 + (cell.sparsity - 0.79) * 1.1)
+            : 0;
+
+        const interactiveAlpha = glows[i] * 0.62;
+        const alpha = Math.min(0.68, waveAlpha + interactiveAlpha);
+
+        if (alpha > 0.01) {
+          const cycle =
+            t * 0.16 + cell.cy * 0.0005 + cell.cx * 0.0003 + cell.phase * 0.12;
+          const [r, g, b] = samplePalette(cycle);
+          poly.setAttribute("fill", `rgb(${r},${g},${b})`);
+          poly.setAttribute("fill-opacity", alpha.toFixed(3));
+        } else if (poly.getAttribute("fill-opacity") !== "0") {
+          poly.setAttribute("fill-opacity", "0");
+        }
       }
 
       if (!prefersReducedMotion) {
@@ -92,16 +195,16 @@ export function HeroTriangleGrid() {
       const x = ((e.clientX - rect.left) / rect.width) * VIEW_W;
       const y = ((e.clientY - rect.top) / rect.height) * VIEW_H;
       if (x >= 0 && x <= VIEW_W && y >= 0 && y <= VIEW_H) {
-        target.x = x;
-        target.y = y;
-        target.active = true;
+        pointer.x = x;
+        pointer.y = y;
+        pointer.active = true;
       } else {
-        target.active = false;
+        pointer.active = false;
       }
     }
 
     function handleMouseLeave() {
-      target.active = false;
+      pointer.active = false;
     }
 
     rafId = window.requestAnimationFrame(animate);
@@ -113,7 +216,7 @@ export function HeroTriangleGrid() {
       window.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mouseleave", handleMouseLeave);
     };
-  }, []);
+  }, [cells]);
 
   return (
     <div
@@ -128,9 +231,9 @@ export function HeroTriangleGrid() {
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Base calm equilateral triangle wireframe */}
+          {/* Crisp single-density equilateral triangle lattice */}
           <pattern
-            id="hodos-base-lattice"
+            id="hodos-equilateral-lattice"
             width={SIDE}
             height={TRI_H * 2}
             patternUnits="userSpaceOnUse"
@@ -140,7 +243,7 @@ export function HeroTriangleGrid() {
               y1="0"
               x2={SIDE}
               y2="0"
-              stroke="#6B1028"
+              stroke="#7A1530"
               strokeOpacity="0.45"
               strokeWidth="0.7"
             />
@@ -149,148 +252,62 @@ export function HeroTriangleGrid() {
               y1={TRI_H}
               x2={SIDE}
               y2={TRI_H}
-              stroke="#6B1028"
+              stroke="#7A1530"
               strokeOpacity="0.45"
               strokeWidth="0.7"
             />
             <path
               d={`M 0 ${TRI_H} L ${HALF} 0 L ${SIDE} ${TRI_H} M 0 ${TRI_H} L ${HALF} ${TRI_H * 2} L ${SIDE} ${TRI_H}`}
               fill="none"
-              stroke="#6B1028"
+              stroke="#7A1530"
               strokeOpacity="0.45"
               strokeWidth="0.7"
             />
           </pattern>
 
-          {/* Illuminated lattice lines revealed inside spotlight */}
-          <pattern
-            id="hodos-glow-lattice"
-            width={SIDE}
-            height={TRI_H * 2}
-            patternUnits="userSpaceOnUse"
-          >
-            <line
-              x1="0"
-              y1="0"
-              x2={SIDE}
-              y2="0"
-              stroke="#E58958"
-              strokeOpacity="0.65"
-              strokeWidth="0.9"
-            />
-            <line
-              x1="0"
-              y1={TRI_H}
-              x2={SIDE}
-              y2={TRI_H}
-              stroke="#E58958"
-              strokeOpacity="0.65"
-              strokeWidth="0.9"
-            />
-            <path
-              d={`M 0 ${TRI_H} L ${HALF} 0 L ${SIDE} ${TRI_H} M 0 ${TRI_H} L ${HALF} ${TRI_H * 2} L ${SIDE} ${TRI_H}`}
-              fill="none"
-              stroke="#E58958"
-              strokeOpacity="0.65"
-              strokeWidth="0.9"
-            />
-          </pattern>
-
-          {/* Autonomous wandering spotlight mask & aura */}
+          {/* Subtle luminous sheen (لمعان) following wave / cursor */}
           <radialGradient
-            ref={autoMaskRef}
-            id="hodos-auto-mask-grad"
-            gradientUnits="userSpaceOnUse"
-            cx="750"
-            cy="350"
-            r="340"
-          >
-            <stop offset="0%" stopColor="white" stopOpacity="1" />
-            <stop offset="45%" stopColor="white" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="white" stopOpacity="0" />
-          </radialGradient>
-
-          <mask id="hodos-auto-mask">
-            <rect
-              width={VIEW_W}
-              height={VIEW_H}
-              fill="url(#hodos-auto-mask-grad)"
-            />
-          </mask>
-
-          <radialGradient
-            ref={autoAuraRef}
-            id="hodos-auto-aura"
-            gradientUnits="userSpaceOnUse"
-            cx="750"
-            cy="350"
-            r="360"
-          >
-            <stop offset="0%" stopColor="#D56630" stopOpacity="0.22" />
-            <stop offset="45%" stopColor="#A2432D" stopOpacity="0.1" />
-            <stop offset="100%" stopColor="#4B0118" stopOpacity="0" />
-          </radialGradient>
-
-          {/* Interactive cursor spotlight mask & aura */}
-          <radialGradient
-            ref={mouseMaskRef}
-            id="hodos-mouse-mask-grad"
-            gradientUnits="userSpaceOnUse"
-            cx="720"
-            cy="420"
-            r="270"
-          >
-            <stop offset="0%" stopColor="white" stopOpacity="1" />
-            <stop offset="50%" stopColor="white" stopOpacity="0.4" />
-            <stop offset="100%" stopColor="white" stopOpacity="0" />
-          </radialGradient>
-
-          <mask id="hodos-mouse-mask">
-            <rect
-              width={VIEW_W}
-              height={VIEW_H}
-              fill="url(#hodos-mouse-mask-grad)"
-            />
-          </mask>
-
-          <radialGradient
-            ref={mouseAuraRef}
-            id="hodos-mouse-aura"
+            ref={sheenRef}
+            id="hodos-triangle-sheen"
             gradientUnits="userSpaceOnUse"
             cx="720"
             cy="420"
             r="280"
           >
-            <stop offset="0%" stopColor="#FEE7D1" stopOpacity="0.14" />
-            <stop offset="40%" stopColor="#D56630" stopOpacity="0.18" />
+            <stop offset="0%" stopColor="#FEE7D1" stopOpacity="0.09" />
+            <stop offset="45%" stopColor="#D56630" stopOpacity="0.05" />
             <stop offset="100%" stopColor="#4B0118" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        {/* 1. Calm base triangle lattice */}
-        <rect width={VIEW_W} height={VIEW_H} fill="url(#hodos-base-lattice)" />
-
-        {/* 2. Autonomous wandering luminous spotlight (aura + glowing lattice lines) */}
+        {/* Animated & interactive vector triangle cells */}
         <g>
-          <rect width={VIEW_W} height={VIEW_H} fill="url(#hodos-auto-aura)" />
-          <rect
-            width={VIEW_W}
-            height={VIEW_H}
-            fill="url(#hodos-glow-lattice)"
-            mask="url(#hodos-auto-mask)"
-          />
+          {cells.map((cell, index) => (
+            <polygon
+              key={cell.id}
+              ref={(el) => {
+                polyRefs.current[index] = el;
+              }}
+              points={cell.points}
+              fill="rgb(158,29,52)"
+              fillOpacity="0"
+            />
+          ))}
         </g>
 
-        {/* 3. Interactive mouse-following luminous spotlight */}
-        <g ref={mouseLayerRef} opacity="0">
-          <rect width={VIEW_W} height={VIEW_H} fill="url(#hodos-mouse-aura)" />
-          <rect
-            width={VIEW_W}
-            height={VIEW_H}
-            fill="url(#hodos-glow-lattice)"
-            mask="url(#hodos-mouse-mask)"
-          />
-        </g>
+        {/* Subtle luminous sheen overlay */}
+        <rect
+          width={VIEW_W}
+          height={VIEW_H}
+          fill="url(#hodos-triangle-sheen)"
+        />
+
+        {/* Razor-sharp equilateral wireframe lattice on top */}
+        <rect
+          width={VIEW_W}
+          height={VIEW_H}
+          fill="url(#hodos-equilateral-lattice)"
+        />
       </svg>
     </div>
   );

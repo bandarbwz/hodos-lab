@@ -27,7 +27,6 @@ import {
   Users,
 } from "lucide-react";
 import { ConcentricArcs, HodosEmblem } from "@/components/BrandMark";
-import { HeroIntroPreloader } from "@/components/HeroIntroPreloader";
 import { HeroTriangleGrid } from "@/components/HeroTriangleGrid";
 import { ProjectCard } from "@/components/ProjectCard";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -52,9 +51,6 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Branded intro reveal (BridgeHub-style choreography) */}
-      <HeroIntroPreloader />
-
       {/* 1. HERO SECTION — Full-screen opening screen matching approved reference */}
       <section className="relative flex min-h-screen items-center overflow-hidden bg-[#4B0118] text-[#FEE7D1]">
         {/* Full-screen geometric equilateral triangle grid with calm brand accents */}
