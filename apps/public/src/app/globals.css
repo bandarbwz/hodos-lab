@@ -68,8 +68,24 @@
   animation-play-state: paused;
 }
 
+/* Gentle vertical floating animation for the Hero H emblem */
+@keyframes hodos-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-hodos-float {
+  animation: hodos-float 5.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-hodos-marquee {
+  .animate-hodos-marquee,
+  .animate-hodos-float {
     animation: none;
   }
 }

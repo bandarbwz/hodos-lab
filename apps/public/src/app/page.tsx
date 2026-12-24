@@ -27,6 +27,7 @@ import {
   Users,
 } from "lucide-react";
 import { ConcentricArcs, HodosEmblem } from "@/components/BrandMark";
+import { HeroIntroPreloader } from "@/components/HeroIntroPreloader";
 import { HeroTriangleGrid } from "@/components/HeroTriangleGrid";
 import { ProjectCard } from "@/components/ProjectCard";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -51,6 +52,9 @@ export default function HomePage() {
 
   return (
     <div>
+      {/* Branded intro reveal (BridgeHub-style choreography) */}
+      <HeroIntroPreloader />
+
       {/* 1. HERO SECTION — Full-screen opening screen matching approved reference */}
       <section className="relative flex min-h-screen items-center overflow-hidden bg-[#4B0118] text-[#FEE7D1]">
         {/* Full-screen geometric equilateral triangle grid with calm brand accents */}
@@ -71,9 +75,9 @@ export default function HomePage() {
               <span className="block text-[#D56630]">INDUSTRY</span>
             </h1>
 
-            {/* Right column: Inline crisp 3D vector H emblem aligned flush with headline */}
+            {/* Right column: Inline crisp 3D vector H emblem with gentle vertical float */}
             <div className="flex w-full justify-center lg:w-auto lg:justify-end lg:pr-4">
-              <HodosEmblem className="h-auto w-[230px] select-none sm:w-[290px] lg:w-[355px] xl:w-[390px]" />
+              <HodosEmblem className="animate-hodos-float h-auto w-[230px] select-none sm:w-[290px] lg:w-[355px] xl:w-[390px]" />
             </div>
           </div>
         </div>
