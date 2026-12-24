@@ -2,13 +2,12 @@
  * @file apps/public/src/components/HeroTriangleGrid.tsx
  * @description
  * Full-bleed geometric equilateral triangle grid background for the HODOS LAB
- * opening Hero screen.
- *
- * Visual Rules:
- * - Thin, evenly spaced, low-opacity triangular lattice covering the full viewport.
- * - Scattered calm filled triangles locked strictly to the lattice geometry,
- *   using muted brand tones: Copper Orange (#D88A4B), Soft Rose/Burgundy, and
- *   subtle Warm Ivory (#F5F0E7) at low opacity so they never compete with text.
+ * opening Hero screen, matched to the approved reference palette:
+ * - Deep Burgundy base: #4B0118
+ * - Lattice lines: subtle #660D22 at low opacity
+ * - Scattered filled triangles: Muted Copper (#A2432D), Soft Rose (#D98D6E),
+ *   and Dark Burgundy (#660D22) at calm low opacity so they integrate into the
+ *   background without competing with the foreground typography or H emblem.
  */
 import React from "react";
 
@@ -17,61 +16,58 @@ interface FilledTriangle {
   col: number;
   /** Row index in the triangular lattice. */
   row: number;
-  /** Fill color from the HODOS LAB identity palette. */
+  /** Fill color from the approved reference palette. */
   fill: string;
-  /** Low opacity so triangles remain calm and atmospheric. */
+  /** Low opacity so triangles blend naturally into #4B0118. */
   opacity: number;
+  /** Optional scale variation around triangle centroid for subtle organic feel. */
+  scale?: number;
 }
 
 /**
- * Equilateral triangle cell geometry:
- * side = 72px, height = side * sqrt(3) / 2 ≈ 62.3538px
- * One repeating pattern tile is (72px wide × 124.7077px tall).
+ * Equilateral triangle cell geometry tuned to the reference (1440×820 viewBox):
+ * side = 68px, height = 68 * sqrt(3) / 2 ≈ 58.8897px.
  */
-const SIDE = 72;
+const SIDE = 68;
 const HALF = SIDE / 2;
-const H = 62.3538;
+const H = 58.8897;
 
 /**
- * Curated scattered triangles aligned to the exact lattice coordinates
- * across a 1440×860 viewBox, matching the balanced rhythm of the reference.
+ * Non-repeating, well-spaced scattered triangles mapped from the reference
+ * composition, alternating up/down orientations and subtle brand shades.
  */
 const SCATTERED_TRIANGLES: FilledTriangle[] = [
-  // Top band
-  { col: 2, row: 1, fill: "#D88A4B", opacity: 0.24 },
-  { col: 6, row: 1, fill: "#D88A4B", opacity: 0.22 },
-  { col: 15, row: 1, fill: "#B5385A", opacity: 0.28 },
-  { col: 22, row: 1, fill: "#D88A4B", opacity: 0.22 },
-  { col: 30, row: 1, fill: "#B5385A", opacity: 0.24 },
-  { col: 36, row: 1, fill: "#D88A4B", opacity: 0.16 },
+  // Upper band
+  { col: 4, row: 2, fill: "#A2432D", opacity: 0.45 },
+  { col: 11, row: 2, fill: "#A2432D", opacity: 0.48 },
+  { col: 27, row: 2, fill: "#D98D6E", opacity: 0.24 },
+  { col: 39, row: 2, fill: "#A2432D", opacity: 0.48 },
 
   // Upper-mid band
-  { col: 11, row: 2, fill: "#D88A4B", opacity: 0.2 },
-  { col: 18, row: 2, fill: "#D88A4B", opacity: 0.24 },
-  { col: 25, row: 3, fill: "#B5385A", opacity: 0.26 },
-  { col: 34, row: 3, fill: "#D88A4B", opacity: 0.18 },
+  { col: 21, row: 3, fill: "#A2432D", opacity: 0.45 },
+  { col: 33, row: 3, fill: "#A2432D", opacity: 0.45 },
+  { col: 2, row: 4, fill: "#660D22", opacity: 0.85 },
+  { col: 45, row: 4, fill: "#D98D6E", opacity: 0.22 },
 
-  // Middle band (subtle around edges and center gap, calm behind headline)
-  { col: 1, row: 4, fill: "#B5385A", opacity: 0.24 },
-  { col: 16, row: 4, fill: "#B5385A", opacity: 0.26 },
-  { col: 27, row: 5, fill: "#D88A4B", opacity: 0.24 },
-  { col: 36, row: 5, fill: "#B5385A", opacity: 0.24 },
-  { col: 32, row: 6, fill: "#D88A4B", opacity: 0.14 },
+  // Middle band (ample breathing room around headline & H emblem)
+  { col: 29, row: 5, fill: "#D98D6E", opacity: 0.24 },
+  { col: 48, row: 6, fill: "#A2432D", opacity: 0.48 },
+  { col: 29, row: 9, fill: "#D98D6E", opacity: 0.24 },
 
   // Lower-mid band
-  { col: 0, row: 7, fill: "#D88A4B", opacity: 0.22 },
-  { col: 16, row: 7, fill: "#B5385A", opacity: 0.26 },
-  { col: 26, row: 8, fill: "#D88A4B", opacity: 0.2 },
-  { col: 34, row: 8, fill: "#F5F0E7", opacity: 0.06 },
+  { col: 1, row: 10, fill: "#A2432D", opacity: 0.45 },
+  { col: 46, row: 10, fill: "#A2432D", opacity: 0.48 },
+  { col: 31, row: 11, fill: "#660D22", opacity: 0.88 },
+  { col: 16, row: 12, fill: "#660D22", opacity: 0.88 },
+  { col: 49, row: 12, fill: "#D98D6E", opacity: 0.24 },
 
   // Bottom band
-  { col: 5, row: 10, fill: "#D88A4B", opacity: 0.22 },
-  { col: 9, row: 10, fill: "#B5385A", opacity: 0.22 },
-  { col: 15, row: 11, fill: "#D88A4B", opacity: 0.26 },
-  { col: 21, row: 11, fill: "#B5385A", opacity: 0.26 },
-  { col: 25, row: 11, fill: "#D88A4B", opacity: 0.24 },
-  { col: 31, row: 10, fill: "#B5385A", opacity: 0.26 },
-  { col: 37, row: 11, fill: "#D88A4B", opacity: 0.2 },
+  { col: 35, row: 13, fill: "#D98D6E", opacity: 0.22 },
+  { col: 10, row: 14, fill: "#A2432D", opacity: 0.5 },
+  { col: 20, row: 14, fill: "#D98D6E", opacity: 0.24 },
+  { col: 28, row: 14, fill: "#A2432D", opacity: 0.5 },
+  { col: 46, row: 14, fill: "#D98D6E", opacity: 0.24 },
+  { col: 3, row: 15, fill: "#D98D6E", opacity: 0.22 },
 ];
 
 /**
@@ -103,39 +99,37 @@ export function HeroTriangleGrid() {
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Repeating equilateral triangle wireframe pattern */}
+          {/* Thin, calm equilateral triangle lattice */}
           <pattern
             id="hodos-triangle-lattice"
             width={SIDE}
             height={H * 2}
             patternUnits="userSpaceOnUse"
           >
-            {/* Horizontal grid lines */}
             <line
               x1="0"
               y1="0"
               x2={SIDE}
               y2="0"
-              stroke="#F5F0E7"
-              strokeOpacity="0.065"
-              strokeWidth="0.75"
+              stroke="#660D22"
+              strokeOpacity="0.68"
+              strokeWidth="0.7"
             />
             <line
               x1="0"
               y1={H}
               x2={SIDE}
               y2={H}
-              stroke="#F5F0E7"
-              strokeOpacity="0.065"
-              strokeWidth="0.75"
+              stroke="#660D22"
+              strokeOpacity="0.68"
+              strokeWidth="0.7"
             />
-            {/* Diagonal lattice lines forming equilateral triangles */}
             <path
               d={`M 0 0 L ${HALF} ${H} L ${SIDE} 0 M 0 ${H * 2} L ${HALF} ${H} L ${SIDE} ${H * 2} M 0 ${H} L ${HALF} 0 L ${SIDE} ${H} M 0 ${H} L ${HALF} ${H * 2} L ${SIDE} ${H}`}
               fill="none"
-              stroke="#F5F0E7"
-              strokeOpacity="0.065"
-              strokeWidth="0.75"
+              stroke="#660D22"
+              strokeOpacity="0.68"
+              strokeWidth="0.7"
             />
           </pattern>
         </defs>
@@ -147,7 +141,7 @@ export function HeroTriangleGrid() {
           fill="url(#hodos-triangle-lattice)"
         />
 
-        {/* Calm scattered brand-tinted filled triangles */}
+        {/* Calm, non-repetitive scattered triangles */}
         {SCATTERED_TRIANGLES.map((tri, idx) => (
           <polygon
             key={idx}

@@ -6,7 +6,7 @@
  * the bold geometric Hero display typography.
  */
 import type { Metadata } from "next";
-import { Manrope, Montserrat, Sora } from "next/font/google";
+import { League_Spartan, Manrope, Sora } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -19,10 +19,10 @@ const sora = Sora({
   display: "swap",
 });
 
-const montserrat = Montserrat({
+const leagueSpartan = League_Spartan({
   subsets: ["latin"],
   weight: ["700", "800", "900"],
-  variable: "--font-montserrat",
+  variable: "--font-league-spartan",
   display: "swap",
 });
 
@@ -49,7 +49,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sora.variable} ${montserrat.variable} ${manrope.variable}`}
+      className={`${sora.variable} ${leagueSpartan.variable} ${manrope.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-ivory text-charcoal selection:bg-burgundy selection:text-ivory">
         <Navbar />

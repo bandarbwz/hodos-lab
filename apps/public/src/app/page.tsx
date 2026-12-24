@@ -52,31 +52,31 @@ export default function HomePage() {
   return (
     <div>
       {/* 1. HERO SECTION — Full-screen opening screen matching approved reference */}
-      <section className="relative flex min-h-screen items-center overflow-hidden bg-burgundy text-ivory">
+      <section className="relative flex min-h-screen items-center overflow-hidden bg-[#4B0118] text-[#FEE7D1]">
         {/* Full-screen geometric equilateral triangle grid with calm brand accents */}
         <HeroTriangleGrid />
 
         <div className="relative mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-14 px-6 pb-16 pt-28 sm:px-10 lg:flex-row lg:items-center lg:gap-12 lg:px-14 lg:py-24">
           {/* Left column: Eyebrow metadata + stacked uppercase display headline */}
           <div className="flex flex-col items-start">
-            <p className="font-body text-xs font-medium uppercase tracking-[0.24em] text-ivory/60 sm:text-sm">
+            <p className="font-body text-xs font-medium uppercase tracking-[0.24em] text-[#FEE7D1]/65 sm:text-sm">
               HODOS LAB &nbsp;·&nbsp; CYBER JAYA &nbsp;·&nbsp; EST. 2027
             </p>
 
-            <h1 className="mt-5 font-display text-[3.4rem] font-extrabold uppercase leading-[0.94] tracking-[-0.02em] sm:text-[4.8rem] md:text-[5.6rem] lg:text-[6.2rem] xl:text-[6.85rem]">
-              <span className="block text-ivory">WHERE</span>
-              <span className="block text-ivory">SKILLS</span>
-              <span className="block text-ivory">MEET</span>
-              <span className="block text-copper">INDUSTRY</span>
+            <h1 className="mt-5 font-display text-[3.8rem] font-extrabold uppercase leading-[0.88] tracking-[-0.03em] sm:text-[5.2rem] md:text-[6.1rem] lg:text-[6.8rem] xl:text-[7.5rem]">
+              <span className="block text-[#FEE7D1]">WHERE</span>
+              <span className="block text-[#FEE7D1]">SKILLS</span>
+              <span className="block text-[#FEE7D1]">MEET</span>
+              <span className="block text-[#D56630]">INDUSTRY</span>
             </h1>
           </div>
 
-          {/* Right column: Original flat H emblem with no box, frame, or shadow */}
+          {/* Right column: Crisp vector H emblem (no box, frame, or shadow) */}
           <div className="flex w-full justify-center lg:w-auto lg:justify-end lg:pr-6">
             <img
-              src="/brand/hodos-h-transparent.png"
+              src="/brand/hodos-h.svg"
               alt="HODOS LAB Emblem"
-              className="h-auto w-[230px] select-none object-contain sm:w-[290px] lg:w-[360px] xl:w-[410px]"
+              className="h-auto w-[230px] select-none object-contain sm:w-[290px] lg:w-[350px] xl:w-[395px]"
             />
           </div>
         </div>
