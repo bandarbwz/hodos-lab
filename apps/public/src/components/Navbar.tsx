@@ -15,6 +15,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, X } from "lucide-react";
 import { BrandLogo } from "./BrandMark";
+import { HodosWordmark } from "./HodosWordmark";
 import { PRIMARY_NAV_LINKS, SITE_CONFIG } from "@/config/site";
 
 const OVERLAY_LINKS = [
@@ -47,18 +48,14 @@ export function Navbar() {
       {/* Transparent minimal top bar overlaid on the dark hero header */}
       <header className="absolute inset-x-0 top-0 z-40">
         <div className="mx-auto flex h-24 max-w-[1440px] items-center justify-between px-6 sm:px-10 lg:px-14">
-          {/* Far left: Crisp vector HODOS LAB wordmark */}
+          {/* Far left: Crisp inline vector HODOS LAB wordmark with subtle sheen */}
           <Link
             href="/"
             aria-label="HODOS LAB Home"
             onClick={() => setMenuOpen(false)}
             className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-copper/70 rounded-sm"
           >
-            <img
-              src="/brand/hodos-logo.svg"
-              alt="HODOS LAB"
-              className="h-6 w-auto select-none object-contain sm:h-[26px]"
-            />
+            <HodosWordmark className="h-6 w-auto select-none sm:h-[26px]" />
           </Link>
 
           {/* Far right: Plain MENU text + 3 unequal horizontal bars (no capsule/box) */}
