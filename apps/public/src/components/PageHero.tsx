@@ -29,7 +29,7 @@ export function PageHero({ eyebrow, title, subtitle }: PageHeroProps) {
         color="#D88A4B"
       />
 
-      <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-32 sm:px-6 sm:pb-20 sm:pt-36 lg:px-8">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-copper">
           {eyebrow}
         </p>

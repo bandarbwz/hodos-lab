@@ -26,7 +26,8 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { ConcentricArcs, DotGrid } from "@/components/BrandMark";
+import { ConcentricArcs } from "@/components/BrandMark";
+import { HeroTriangleGrid } from "@/components/HeroTriangleGrid";
 import { ProjectCard } from "@/components/ProjectCard";
 import { StatusBadge } from "@/components/StatusBadge";
 import {
@@ -50,59 +51,33 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-burgundy text-ivory">
-        <ConcentricArcs
-          className="pointer-events-none absolute -bottom-24 -right-20 h-[420px] w-[420px]"
-          stroke="#D88A4B"
-          opacity={0.45}
-        />
-        <DotGrid
-          className="pointer-events-none absolute top-14 right-14 hidden w-28 lg:block"
-          color="#D88A4B"
-        />
+      {/* 1. HERO SECTION — Full-screen opening screen matching approved reference */}
+      <section className="relative flex min-h-screen items-center overflow-hidden bg-burgundy text-ivory">
+        {/* Full-screen geometric equilateral triangle grid with calm brand accents */}
+        <HeroTriangleGrid />
 
-        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-28">
-          <div className="lg:col-span-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-copper">
-              Student-Driven Technical Innovation Lab
+        <div className="relative mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-14 px-6 pb-16 pt-28 sm:px-10 lg:flex-row lg:items-center lg:gap-12 lg:px-14 lg:py-24">
+          {/* Left column: Eyebrow metadata + stacked uppercase display headline */}
+          <div className="flex flex-col items-start">
+            <p className="font-body text-xs font-medium uppercase tracking-[0.24em] text-ivory/60 sm:text-sm">
+              HODOS LAB &nbsp;·&nbsp; CYBER JAYA &nbsp;·&nbsp; EST. 2027
             </p>
-            <h1 className="mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-              From Classroom Theory to{" "}
-              <span className="text-copper">Industry-Verified</span> Proof of
-              Skill.
+
+            <h1 className="mt-5 font-display text-[3.4rem] font-extrabold uppercase leading-[0.94] tracking-[-0.02em] sm:text-[4.8rem] md:text-[5.6rem] lg:text-[6.2rem] xl:text-[6.85rem]">
+              <span className="block text-ivory">WHERE</span>
+              <span className="block text-ivory">SKILLS</span>
+              <span className="block text-ivory">MEET</span>
+              <span className="block text-copper">INDUSTRY</span>
             </h1>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-ivory/80 sm:text-lg">
-              HODOS LAB empowers students to transform academic knowledge into
-              practical skills through hands-on projects, expert mentorship,
-              industry exposure, and collaborative engineering.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                href="/projects"
-                className="inline-flex items-center gap-2 rounded-full bg-copper px-6 py-3 text-sm font-bold text-charcoal transition-colors hover:bg-ivory"
-              >
-                Explore Projects
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/join"
-                className="inline-flex items-center gap-2 rounded-full border border-ivory/30 px-6 py-3 text-sm font-semibold text-ivory transition-colors hover:border-ivory hover:bg-ivory/10"
-              >
-                Join HODOS LAB
-              </Link>
-            </div>
           </div>
 
-          {/* Right visual emblem panel */}
-          <div className="lg:col-span-4 flex justify-center lg:justify-end">
-            <div className="relative flex h-64 w-64 items-center justify-center rounded-3xl border border-ivory/15 bg-burgundy-dark/80 p-8 shadow-2xl sm:h-72 sm:w-72">
-              <img
-                src="/brand/hodos-icon.png"
-                alt="HODOS LAB Emblem"
-                className="h-44 w-44 rounded-2xl object-contain"
-              />
-            </div>
+          {/* Right column: Original flat H emblem with no box, frame, or shadow */}
+          <div className="flex w-full justify-center lg:w-auto lg:justify-end lg:pr-6">
+            <img
+              src="/brand/hodos-h-transparent.png"
+              alt="HODOS LAB Emblem"
+              className="h-auto w-[230px] select-none object-contain sm:w-[290px] lg:w-[360px] xl:w-[410px]"
+            />
           </div>
         </div>
       </section>

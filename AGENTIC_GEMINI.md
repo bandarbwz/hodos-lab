@@ -63,8 +63,8 @@ We build in strict, clean phases — **Frontend first → Admin Frontend → Bac
 
 ### In Progress (Next Up)
 - [ ] **Phase 1.1 — Home Page (`/`) Redesign (Section by Section)**
-  - [ ] Header / Navigation Bar
-  - [ ] Section 1: Hero
+  - [x] Header / Minimal Top Bar (`HODOS LAB` left + plain `MENU` with 3 unequal bars right + full-screen navigation overlay)
+  - [x] Section 1: Opening Hero (`#500D24`, full-bleed equilateral triangle grid + calm scattered brand triangles, `HODOS LAB · CYBER JAYA · EST. 2027`, stacked `WHERE / SKILLS / MEET / INDUSTRY` in Montserrat ExtraBold, flat borderless original `H` emblem on right) — *ready for user review*
   - [ ] Section 2: About Preview (Who We Are)
   - [ ] Section 3: Featured Workshops
   - [ ] Section 4: Featured Projects
@@ -89,3 +89,4 @@ We build in strict, clean phases — **Frontend first → Admin Frontend → Bac
 | 2026-12-24 | Initial Monorepo & GitHub Repo | Created `bandarbwz/hodos-lab` (Public), imported `docs/codex` and brand logos. |
 | 2026-12-24 | Initial Public Skeleton | Built 9 navigable routes on Next.js 15 + Tailwind v4, verified on `localhost:3000`. |
 | 2026-12-24 | Architecture & Code Comments Upgrade | Added `ARCHITECTURE.md`, `AGENTIC_GEMINI.md`, `src/lib/contentService.ts`, `src/config/site.ts`, and JSDoc/architecture comments across all files. |
+| 2026-12-24 | Home Hero & Minimal Top Bar Redesign | Replaced top navbar & Hero with full-screen Deep Burgundy opening (`HeroTriangleGrid`, plain `MENU` + full-screen overlay, `WHERE SKILLS MEET INDUSTRY`, flat transparent original `H` emblem). |

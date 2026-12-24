@@ -20,6 +20,7 @@
   --color-copper: var(--hodos-copper);
   --color-muted: var(--hodos-muted);
   --font-heading: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-montserrat), var(--font-sora), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 }
 

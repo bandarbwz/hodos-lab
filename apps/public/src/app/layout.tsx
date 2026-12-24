@@ -1,13 +1,28 @@
+/**
+ * @file apps/public/src/app/layout.tsx
+ * @description
+ * Root layout for the HODOS LAB Public Website (`apps/public`).
+ * Loads official brand fonts (Sora, Manrope) plus Montserrat ExtraBold for
+ * the bold geometric Hero display typography.
+ */
 import type { Metadata } from "next";
-import { Manrope, Sora } from "next/font/google";
+import { Manrope, Montserrat, Sora } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { SITE_CONFIG } from "@/config/site";
 
 const sora = Sora({
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
   variable: "--font-sora",
+  display: "swap",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["700", "800", "900"],
+  variable: "--font-montserrat",
   display: "swap",
 });
 
@@ -20,11 +35,10 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: {
-    default: "HODOS LAB — From Classroom Theory to Industry-Verified Proof of Skill",
-    template: "%s | HODOS LAB",
+    default: `${SITE_CONFIG.name} — Where Skills Meet Industry`,
+    template: `%s | ${SITE_CONFIG.name}`,
   },
-  description:
-    "HODOS LAB is a student-driven technical innovation lab bridging academic learning and real-world industry experience.",
+  description: SITE_CONFIG.description,
 };
 
 export default function RootLayout({
@@ -33,7 +47,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${sora.variable} ${manrope.variable}`}>
+    <html
+      lang="en"
+      className={`${sora.variable} ${montserrat.variable} ${manrope.variable}`}
+    >
       <body className="min-h-screen flex flex-col bg-ivory text-charcoal selection:bg-burgundy selection:text-ivory">
         <Navbar />
         <main className="flex-1">{children}</main>
