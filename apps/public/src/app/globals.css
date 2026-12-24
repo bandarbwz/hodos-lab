@@ -138,16 +138,17 @@
   94%, 100% { opacity: 0.25; transform: translateY(2px); }
 }
 
-@keyframes hodos-apex-pulse {
-  0%, 100% { transform: translateY(0px) scale(1); opacity: 0.85; }
-  50% { transform: translateY(-2.5px) scale(1.06); opacity: 1; }
+@keyframes hodos-apex-fill {
+  0%, 12% { clip-path: inset(100% 0 0 0); opacity: 0.25; }
+  45%, 75% { clip-path: inset(0% 0 0 0); opacity: 1; }
+  92%, 100% { clip-path: inset(100% 0 0 0); opacity: 0.25; }
 }
 
 .animate-hodos-step-1 { animation: hodos-step-1 2.4s ease-in-out infinite; }
 .animate-hodos-step-2 { animation: hodos-step-2 2.4s ease-in-out infinite; }
 .animate-hodos-step-3 { animation: hodos-step-3 2.4s ease-in-out infinite; }
 .animate-hodos-step-4 { animation: hodos-step-4 2.4s ease-in-out infinite; }
-.animate-hodos-apex { animation: hodos-apex-pulse 2.2s ease-in-out infinite; }
+.animate-hodos-apex-fill { animation: hodos-apex-fill 2.4s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-hodos-marquee,
@@ -158,7 +159,7 @@
   .animate-hodos-step-2,
   .animate-hodos-step-3,
   .animate-hodos-step-4,
-  .animate-hodos-apex {
+  .animate-hodos-apex-fill {
     animation: none;
   }
 }

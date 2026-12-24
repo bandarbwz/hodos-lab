@@ -78,13 +78,19 @@ export function Navbar() {
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   const [onLightSurface, setOnLightSurface] = useState(false);
 
-  // Switch top-bar wordmark & MENU ink to Deep Burgundy when scrolled onto light sections
+  // Switch top-bar wordmark & MENU ink to Deep Burgundy at the EXACT moment the
+  // rising Warm Ivory (#F5F0E7) sheet reaches the header (y = 48px)
   useEffect(() => {
     const checkSurface = () => {
+      const vh = window.innerHeight || 900;
       if (pathname !== "/") {
         setOnLightSurface(window.scrollY > 240);
       } else {
-        setOnLightSurface(window.scrollY > window.innerHeight * 0.42);
+        const runwayTotal = Math.max(1, vh * 0.9);
+        const p = Math.min(1, Math.max(0, window.scrollY / runwayTotal));
+        const sheetP = Math.min(1, Math.max(0, p / 0.65));
+        const sheetTopPx = (1 - sheetP) * vh;
+        setOnLightSurface(sheetTopPx <= 48);
       }
     };
     checkSurface();

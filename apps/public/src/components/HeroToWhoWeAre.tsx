@@ -27,8 +27,20 @@ import { usePageTransition } from "./TransitionProvider";
 
 function InnovationIcon() {
   return (
-    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-7 w-7 shrink-0 animate-hodos-apex">
-      <path d="M7 27L18 9L29 27H23.2L18 18.2L12.8 27H7Z" fill="currentColor" />
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-7 w-7 shrink-0">
+      {/* Static crisp outline */}
+      <path
+        d="M7 27L18 9L29 27H23.2L18 18.2L12.8 27H7Z"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinejoin="round"
+      />
+      {/* Animated fill rising from bottom to top in a continuous loop */}
+      <path
+        d="M7 27L18 9L29 27H23.2L18 18.2L12.8 27H7Z"
+        fill="currentColor"
+        className="animate-hodos-apex-fill"
+      />
     </svg>
   );
 }
@@ -128,7 +140,7 @@ function MorphLine({
     <span className="relative block overflow-hidden">
       <span
         style={{ color: heroColor }}
-        className={`block transition-all duration-[620ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
+        className={`block transition-all duration-[360ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
           switched
             ? "-translate-y-full opacity-0"
             : "translate-y-0 opacity-100"
@@ -139,7 +151,7 @@ function MorphLine({
 
       <span
         style={{ color: whoColor }}
-        className={`absolute left-0 top-0 block transition-all duration-[620ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
+        className={`absolute left-0 top-0 block transition-all duration-[360ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
           switched
             ? "translate-y-0 opacity-100"
             : "translate-y-full opacity-0"
@@ -177,7 +189,7 @@ function HeadlineBlock({
         whoColor="#4B0118"
       />
       <span
-        className={`block overflow-hidden transition-all duration-[520ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
+        className={`block overflow-hidden transition-all duration-[320ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
           switched
             ? "max-h-0 -translate-y-4 opacity-0"
             : "max-h-[1.1em] translate-y-0 opacity-100"
@@ -244,14 +256,20 @@ export function HeroToWhoWeAre() {
     };
   }, []);
 
-  const switched = progress >= 0.45;
-  const emblemP = Math.min(1, progress / 0.55);
-  const emblemScale = 1 - emblemP * 0.24;
-  const emblemOpacity = Math.max(0, 1 - emblemP * 1.25);
-  const emblemY = -emblemP * 32;
+  const switched = progress >= 0.56;
+  // H emblem finishes receding by progress = 0.42 (well before cards appear at 0.52)
+  const emblemP = Math.min(1, progress / 0.42);
+  const emblemScale = 1 - emblemP * 0.22;
+  const emblemOpacity = Math.max(0, 1 - emblemP);
+  const emblemY = -emblemP * 28;
 
+  // Warm Ivory sheet rises from bottom over [0 .. 0.65]
   const sheetP = Math.min(1, Math.max(0, progress / 0.65));
   const sheetTranslateY = (1 - sheetP) * 100;
+
+  // Scroll-driven reveal for 2x2 cards & bottom strip (no lagging CSS timer on fast scroll!)
+  const whoContentP = Math.min(1, Math.max(0, (progress - 0.52) / 0.22));
+  const whoTranslateY = (1 - whoContentP) * 24;
 
   return (
     <div ref={runwayRef} className="relative h-[190svh] bg-[#4B0118]">
@@ -330,20 +348,19 @@ export function HeroToWhoWeAre() {
               </div>
             </div>
 
-            {/* Right: 2x2 Single-Line Pillar Cards with Animated Loop Icons */}
+            {/* Right: 2x2 Single-Line Pillar Cards (scroll-driven, zero ghosting on fast scroll) */}
             <div
-              className={`grid grid-cols-1 gap-4 transition-all duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] sm:grid-cols-2 lg:col-span-7 ${
-                switched
-                  ? "pointer-events-auto translate-y-0 opacity-100"
-                  : "pointer-events-none translate-y-8 opacity-0"
+              style={{
+                opacity: whoContentP.toFixed(3),
+                transform: `translate3d(0, ${whoTranslateY.toFixed(1)}px, 0)`,
+              }}
+              className={`grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7 will-change-transform ${
+                whoContentP > 0.05 ? "pointer-events-auto" : "pointer-events-none"
               }`}
             >
-              {PILLARS.map((pillar, idx) => (
+              {PILLARS.map((pillar) => (
                 <div
                   key={pillar.label}
-                  style={{
-                    transitionDelay: switched ? `${idx * 60}ms` : "0ms",
-                  }}
                   className="group flex items-center gap-4 rounded-2xl border border-[#4B0118]/12 bg-[#FBF7EF]/92 px-6 py-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D56630]/45 hover:bg-[#FBF7EF] hover:shadow-[0_14px_32px_-18px_rgba(75,1,24,0.22)] sm:py-7"
                 >
                   <div className="text-[#4B0118] transition-colors duration-300 group-hover:text-[#D56630]">
@@ -361,12 +378,14 @@ export function HeroToWhoWeAre() {
             </div>
           </div>
 
-          {/* Bottom WHO WE ARE Strip */}
+          {/* Bottom WHO WE ARE Strip (scroll-driven) */}
           <div
-            className={`transition-all duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              switched
-                ? "pointer-events-auto translate-y-0 opacity-100"
-                : "pointer-events-none translate-y-6 opacity-0"
+            style={{
+              opacity: whoContentP.toFixed(3),
+              transform: `translate3d(0, ${whoTranslateY.toFixed(1)}px, 0)`,
+            }}
+            className={`will-change-transform ${
+              whoContentP > 0.05 ? "pointer-events-auto" : "pointer-events-none"
             }`}
           >
             <hr className="my-8 border-t border-[#4B0118]/20 lg:my-10" />
