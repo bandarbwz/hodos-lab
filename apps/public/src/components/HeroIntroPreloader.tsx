@@ -2,22 +2,15 @@
  * @file apps/public/src/components/HeroIntroPreloader.tsx
  * @description
  * Original HODOS LAB opening intro:
- *   - Background: Full-screen equilateral triangle lattice whose triangles
- *     flow smoothly without seams from start to end across HODOS LAB's
- *     identity palette including Deep Burgundy (`#4B0118`), Berry (`#7A1530`),
- *     Muted Copper (`#A2432D`), Warm Copper (`#D56630`), Soft Rose (`#D98D6E`),
- *     and subtle Warm Ivory (`#FEE7D1`).
+ *   - Background: Continuous, glitch-free equilateral triangle lattice whose
+ *     colors flow smoothly across HODOS LAB's palette (`#4B0118`, `#7A1530`,
+ *     `#A2432D`, `#D56630`, `#D98D6E`, `#FEE7D1`) from start to finish.
  *   - Center choreography:
- *       1. (0.3s–1.45s) Crisp `<HodosEmblem />` (`H`) appears at center with
- *          a soft luminous sheen.
- *       2. (1.45s–1.85s) `<HodosEmblem />` fades/scales cleanly out.
- *       3. (1.80s–3.15s) `<HodosWordmark />` (`HODOS LAB`) sweeps smoothly
- *          from left to right (`H` -> `LAB`) with luminous sheen.
- *       4. (3.15s–3.80s) Intro dissolves smoothly into the live Hero.
- *
- * Trigger Rule:
- * - Plays ONLY on a full browser load or browser refresh when on `/`.
- * - Never replays during client-side SPA navigation (`hasBooted` flag).
+ *       1. (0.15s–1.45s) `<HodosEmblem />` (`H`) glides & scales in smoothly.
+ *       2. (1.45s–1.85s) `<HodosEmblem />` fades cleanly out.
+ *       3. (1.85s–3.15s) Pure `<HodosWordmark />` (`HODOS LAB`) sweeps cleanly
+ *          left-to-right (`H` -> `LAB`) with zero bounding box behind it.
+ *       4. (3.15s–3.85s) Intro dissolves smoothly into the live Hero.
  */
 "use client";
 
@@ -32,10 +25,6 @@ const SIDE = 72;
 const HALF = SIDE / 2;
 const TRI_H = (SIDE * Math.sqrt(3)) / 2;
 
-/**
- * Smooth, harmonious HODOS LAB gradient stops (ping-ponged so there is NEVER
- * a harsh wrap-around seam), incorporating Warm Ivory (#FEE7D1) accents.
- */
 const GRADIENT_STOPS: [number, number, number][] = [
   [75, 1, 24],     // #4B0118 Deep Burgundy
   [122, 21, 48],   // #7A1530 Berry Burgundy
@@ -45,7 +34,6 @@ const GRADIENT_STOPS: [number, number, number][] = [
   [254, 231, 209], // #FEE7D1 Warm Ivory
 ];
 
-/** Smooth ping-pong sampling in [0, 1] with zero wrap discontinuity. */
 function sampleSmoothGradient(u: number): [number, number, number] {
   const wave = 0.5 - 0.5 * Math.cos(u * Math.PI);
   const scaled = wave * (GRADIENT_STOPS.length - 1);
@@ -72,9 +60,10 @@ let hasBooted = false;
 export function HeroIntroPreloader() {
   const pathname = usePathname();
   const [phase, setPhase] = useState<
-    "idle" | "symbol" | "handoff" | "wordmark" | "exit" | "done"
+    "idle" | "enter" | "symbol" | "handoff" | "wordmark" | "exit" | "done"
   >("idle");
   const polyRefs = useRef<(SVGPolygonElement | null)[]>([]);
+  const active = phase !== "idle" && phase !== "done";
 
   const cells = useMemo(() => {
     const rows = Math.ceil(VIEW_H / TRI_H) + 1;
@@ -127,13 +116,16 @@ export function HeroIntroPreloader() {
       return;
     }
 
-    setPhase("symbol");
-    const tHandoff = window.setTimeout(() => setPhase("handoff"), 1450);
-    const tWordmark = window.setTimeout(() => setPhase("wordmark"), 1820);
-    const tExit = window.setTimeout(() => setPhase("exit"), 3200);
-    const tDone = window.setTimeout(() => setPhase("done"), 3900);
+    // Start in "enter" so the H emblem always plays its entrance animation
+    setPhase("enter");
+    const tSymbol = window.setTimeout(() => setPhase("symbol"), 140);
+    const tHandoff = window.setTimeout(() => setPhase("handoff"), 1500);
+    const tWordmark = window.setTimeout(() => setPhase("wordmark"), 1900);
+    const tExit = window.setTimeout(() => setPhase("exit"), 3250);
+    const tDone = window.setTimeout(() => setPhase("done"), 3950);
 
     return () => {
+      window.clearTimeout(tSymbol);
       window.clearTimeout(tHandoff);
       window.clearTimeout(tWordmark);
       window.clearTimeout(tExit);
@@ -141,34 +133,32 @@ export function HeroIntroPreloader() {
     };
   }, [pathname]);
 
-  // Smoothly animate gradient-shifting triangles across the entire page from start to finish
+  // Continuous glitch-free triangle animation (depends ONLY on `active`, never resets on phase change)
   useEffect(() => {
-    if (phase === "done" || phase === "idle") return;
+    if (!active) return;
 
     let rafId = 0;
     const start = performance.now();
 
     function tick(now: number) {
       const elapsed = (now - start) / 1000;
-      const shift = elapsed * 0.28;
+      const shift = elapsed * 0.26;
 
       for (let i = 0; i < cells.length; i++) {
         const cell = cells[i];
         const poly = polyRefs.current[i];
         if (!poly) continue;
 
-        // Smooth diagonal sweep across full screen + subtle per-cell shimmer
         const spatial =
           (cell.cx / VIEW_W) * 0.55 + (1 - cell.cy / VIEW_H) * 0.45;
         const u = spatial * 0.95 + shift + (cell.jitter - 0.5) * 0.06;
         const [r, g, b] = sampleSmoothGradient(u);
 
-        // Keep center calm & readable behind the ivory logos while edges glow richer
         const distCenter = Math.hypot(
           (cell.cx - VIEW_W * 0.5) / (VIEW_W * 0.5),
           (cell.cy - VIEW_H * 0.5) / (VIEW_H * 0.5)
         );
-        const edgeBoost = Math.min(1, 0.52 + distCenter * 0.45);
+        const edgeBoost = Math.min(1, 0.54 + distCenter * 0.44);
 
         poly.setAttribute("fill", `rgb(${r},${g},${b})`);
         poly.setAttribute("fill-opacity", edgeBoost.toFixed(3));
@@ -179,9 +169,9 @@ export function HeroIntroPreloader() {
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [phase, cells]);
+  }, [active, cells]);
 
-  if (phase === "done" || phase === "idle") return null;
+  if (!active) return null;
 
   const showSymbol = phase === "symbol";
   const showWordmark = phase === "wordmark" || phase === "exit";
@@ -196,7 +186,7 @@ export function HeroIntroPreloader() {
           : "opacity-100"
       }`}
     >
-      {/* Smooth gradient-shifting equilateral triangle background */}
+      {/* Continuous glitch-free gradient-shifting equilateral triangles */}
       <svg
         className="absolute inset-0 h-full w-full"
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -237,10 +227,9 @@ export function HeroIntroPreloader() {
             />
           </pattern>
 
-          {/* Subtle center vignette so ivory logos always pop cleanly */}
           <radialGradient id="hodos-intro-vignette" cx="50%" cy="50%" r="55%">
-            <stop offset="0%" stopColor="#3B0012" stopOpacity="0.48" />
-            <stop offset="65%" stopColor="#4B0118" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="#3B0012" stopOpacity="0.45" />
+            <stop offset="65%" stopColor="#4B0118" stopOpacity="0.14" />
             <stop offset="100%" stopColor="#4B0118" stopOpacity="0" />
           </radialGradient>
         </defs>
@@ -263,34 +252,28 @@ export function HeroIntroPreloader() {
         <rect width={VIEW_W} height={VIEW_H} fill="url(#hodos-intro-vignette)" />
       </svg>
 
-      {/* Centered handoff: Crisp H emblem -> fades out -> HODOS LAB sweeps H -> LAB */}
+      {/* Centered handoff: H emblem glides in -> fades out -> pure HODOS LAB letters sweep H -> LAB */}
       <div className="relative z-10 flex h-full w-full items-center justify-center px-6">
-        {/* 1. Crisp H Emblem with soft luminous glow */}
+        {/* 1. H Emblem with smooth entrance & exit */}
         <div
-          style={{
-            filter: "drop-shadow(0 0 24px rgba(254, 231, 209, 0.28))",
-          }}
-          className={`absolute transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`absolute transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             showSymbol
-              ? "scale-100 opacity-100"
-              : "pointer-events-none scale-90 opacity-0"
+              ? "translate-y-0 scale-100 opacity-100"
+              : "pointer-events-none translate-y-2 scale-90 opacity-0"
           }`}
         >
           <HodosEmblem className="h-24 w-24 sm:h-32 sm:w-32" />
         </div>
 
-        {/* 2. HODOS LAB Wordmark sweeping left-to-right from H to LAB with luminous glow */}
+        {/* 2. Pure HODOS LAB letterforms sweeping left-to-right (H -> LAB) with zero box behind */}
         <div
           style={{
             clipPath: showWordmark
-              ? "inset(-10% 0% -10% 0%)"
-              : "inset(-10% 100% -10% 0%)",
-            filter: "drop-shadow(0 0 22px rgba(254, 231, 209, 0.26))",
+              ? "inset(0% 0% 0% 0%)"
+              : "inset(0% 100% 0% 0%)",
           }}
-          className={`absolute transition-[clip-path,opacity,transform] duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            showWordmark
-              ? "translate-x-0 opacity-100"
-              : "pointer-events-none -translate-x-3 opacity-0"
+          className={`absolute transition-[clip-path,opacity] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            showWordmark ? "opacity-100" : "pointer-events-none opacity-0"
           }`}
         >
           <HodosWordmark className="h-9 w-auto sm:h-14" />
