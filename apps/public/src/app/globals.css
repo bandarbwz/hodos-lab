@@ -113,11 +113,52 @@
   animation: hodos-step-rise 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Sequential pillar icon loops (Technical Innovation, Practical Skills, Industry Experience, Student Development) */
+@keyframes hodos-step-1 {
+  0%, 10% { opacity: 0.25; transform: translateY(2px); }
+  25%, 78% { opacity: 1; transform: translateY(0px); }
+  92%, 100% { opacity: 0.25; transform: translateY(2px); }
+}
+
+@keyframes hodos-step-2 {
+  0%, 26% { opacity: 0.25; transform: translateY(2px); }
+  42%, 78% { opacity: 1; transform: translateY(0px); }
+  92%, 100% { opacity: 0.25; transform: translateY(2px); }
+}
+
+@keyframes hodos-step-3 {
+  0%, 44% { opacity: 0.25; transform: translateY(2px); }
+  60%, 78% { opacity: 1; transform: translateY(0px); }
+  92%, 100% { opacity: 0.25; transform: translateY(2px); }
+}
+
+@keyframes hodos-step-4 {
+  0%, 56% { opacity: 0.25; transform: translateY(2px); }
+  70%, 82% { opacity: 1; transform: translateY(0px); }
+  94%, 100% { opacity: 0.25; transform: translateY(2px); }
+}
+
+@keyframes hodos-apex-pulse {
+  0%, 100% { transform: translateY(0px) scale(1); opacity: 0.85; }
+  50% { transform: translateY(-2.5px) scale(1.06); opacity: 1; }
+}
+
+.animate-hodos-step-1 { animation: hodos-step-1 2.4s ease-in-out infinite; }
+.animate-hodos-step-2 { animation: hodos-step-2 2.4s ease-in-out infinite; }
+.animate-hodos-step-3 { animation: hodos-step-3 2.4s ease-in-out infinite; }
+.animate-hodos-step-4 { animation: hodos-step-4 2.4s ease-in-out infinite; }
+.animate-hodos-apex { animation: hodos-apex-pulse 2.2s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-hodos-marquee,
   .animate-hodos-float,
   .animate-hodos-preview,
-  .animate-hodos-step-rise {
+  .animate-hodos-step-rise,
+  .animate-hodos-step-1,
+  .animate-hodos-step-2,
+  .animate-hodos-step-3,
+  .animate-hodos-step-4,
+  .animate-hodos-apex {
     animation: none;
   }
 }

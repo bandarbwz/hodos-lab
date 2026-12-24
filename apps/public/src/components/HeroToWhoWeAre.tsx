@@ -1,22 +1,19 @@
 /**
  * @file apps/public/src/components/HeroToWhoWeAre.tsx
  * @description
- * Scroll-driven Hero -> WHO WE ARE stage (BridgeHub + Parallax choreography).
+ * Scroll-driven Hero -> WHO WE ARE stage.
  *
- * Behavior:
- * - Uses a 190svh scroll runway with a `sticky top-0 h-svh` viewport stage:
- *   1. At scroll top (`p = 0`): Displays the full Deep Burgundy (`#4B0118`)
- *      Hero with `HeroTriangleGrid`, `WHERE / SKILLS / MEET / INDUSTRY`
- *      (`SplitRollWord`), and the floating `<HodosEmblem />` (`H`).
- *   2. As the user scrolls down:
- *      - The `<HodosEmblem />` scales down and recedes backward (`scale`, `opacity`).
- *      - The Warm Ivory (`#F5F0E7`) `WHO WE ARE` surface rises smoothly over
- *        the dark Hero background with subtle parallax.
- *      - Crossing the handoff threshold (`p >= 0.42`), the headline words
- *        roll via `SplitRoll` transition from `WHERE / SKILLS / MEET / INDUSTRY`
- *        into `WHO / WE / ARE`, while the 2x2 pillar cards, divider, mission
- *        copy, and `/about` CTA reveal cleanly.
- *   3. Scrolling back up reverses smoothly back to the Hero.
+ * Refinements:
+ * 1. Pixel-accurate color inversion: As the Warm Ivory (#F5F0E7) sheet rises,
+ *    a dual-clipped headline stage instantly inverts every pixel of
+ *    `WHERE / SKILLS / MEET / INDUSTRY` that touches the light sheet into
+ *    Deep Burgundy (#4B0118), then morphs via SplitRoll into `WHO / WE / ARE`.
+ * 2. Custom logo-style crossbar-less `A` (`useLogoA`) in `ARE`.
+ * 3. Single-line pillar card titles (`Technical Innovation`, `Practical Skills`,
+ *    `Industry Experience`, `Student Development`) with continuous sequential
+ *    loop animations on all 4 icons.
+ * 4. `Discover our identity & team` stays Deep Burgundy with no underline at
+ *    rest, revealing a smooth copper underline on hover.
  */
 "use client";
 
@@ -30,7 +27,7 @@ import { usePageTransition } from "./TransitionProvider";
 
 function InnovationIcon() {
   return (
-    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-8 w-8 shrink-0">
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-7 w-7 shrink-0 animate-hodos-apex">
       <path d="M7 27L18 9L29 27H23.2L18 18.2L12.8 27H7Z" fill="currentColor" />
     </svg>
   );
@@ -38,62 +35,97 @@ function InnovationIcon() {
 
 function PracticalSkillsIcon() {
   return (
-    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-8 w-8 shrink-0">
-      <path d="M18 6L30 12.5L18 19L6 12.5L18 6Z" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="M6 18.5L18 25L30 18.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M6 24.5L18 31L30 24.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-7 w-7 shrink-0">
+      <path
+        d="M6 24.5L18 31L30 24.5"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="animate-hodos-step-1"
+      />
+      <path
+        d="M6 18.5L18 25L30 18.5"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="animate-hodos-step-2"
+      />
+      <path
+        d="M18 6L30 12.5L18 19L6 12.5L18 6Z"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+        className="animate-hodos-step-3"
+      />
     </svg>
   );
 }
 
 function IndustryExperienceIcon() {
   return (
-    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-8 w-8 shrink-0">
-      <path d="M9 28C9 17.507 17.507 9 28 9" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-      <path d="M15.5 28C15.5 21.096 21.096 15.5 28 15.5" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-      <path d="M22 28C22 24.686 24.686 22 28 22" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-7 w-7 shrink-0">
+      <path
+        d="M22 28C22 24.686 24.686 22 28 22"
+        stroke="currentColor"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        className="animate-hodos-step-1"
+      />
+      <path
+        d="M15.5 28C15.5 21.096 21.096 15.5 28 15.5"
+        stroke="currentColor"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        className="animate-hodos-step-2"
+      />
+      <path
+        d="M9 28C9 17.507 17.507 9 28 9"
+        stroke="currentColor"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        className="animate-hodos-step-3"
+      />
     </svg>
   );
 }
 
 function StudentDevelopmentIcon() {
   return (
-    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-8 w-8 shrink-0">
-      <rect x="6" y="23" width="4.5" height="7" rx="1" fill="currentColor" />
-      <rect x="12.5" y="18" width="4.5" height="12" rx="1" fill="currentColor" />
-      <rect x="19" y="13" width="4.5" height="17" rx="1" fill="currentColor" />
-      <rect x="25.5" y="7" width="4.5" height="23" rx="1" fill="currentColor" />
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className="h-7 w-7 shrink-0">
+      <rect x="6" y="23" width="4.5" height="7" rx="1" fill="currentColor" className="animate-hodos-step-1" />
+      <rect x="12.5" y="18" width="4.5" height="12" rx="1" fill="currentColor" className="animate-hodos-step-2" />
+      <rect x="19" y="13" width="4.5" height="17" rx="1" fill="currentColor" className="animate-hodos-step-3" />
+      <rect x="25.5" y="7" width="4.5" height="23" rx="1" fill="currentColor" className="animate-hodos-step-4" />
     </svg>
   );
 }
 
 const PILLARS = [
-  { line1: "Technical", line2: "Innovation", icon: <InnovationIcon /> },
-  { line1: "Practical", line2: "Skills", icon: <PracticalSkillsIcon /> },
-  { line1: "Industry", line2: "Experience", icon: <IndustryExperienceIcon /> },
-  { line1: "Student", line2: "Development", icon: <StudentDevelopmentIcon /> },
+  { label: "Technical Innovation", icon: <InnovationIcon /> },
+  { label: "Practical Skills", icon: <PracticalSkillsIcon /> },
+  { label: "Industry Experience", icon: <IndustryExperienceIcon /> },
+  { label: "Student Development", icon: <StudentDevelopmentIcon /> },
 ];
 
-/**
- * Renders a single word line that rolls smoothly from `heroWord` to `whoWord`
- * when `switched` becomes true, using our staggered SplitRoll character effect.
- */
 function MorphLine({
   heroWord,
   whoWord,
   switched,
   heroColor,
   whoColor,
+  useLogoA = false,
 }: {
   heroWord: string;
   whoWord: string;
   switched: boolean;
   heroColor: string;
   whoColor: string;
+  useLogoA?: boolean;
 }) {
   return (
     <span className="relative block overflow-hidden">
-      {/* Hero word state */}
       <span
         style={{ color: heroColor }}
         className={`block transition-all duration-[620ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
@@ -105,7 +137,6 @@ function MorphLine({
         <SplitRollWord word={heroWord} />
       </span>
 
-      {/* Who We Are word state */}
       <span
         style={{ color: whoColor }}
         className={`absolute left-0 top-0 block transition-all duration-[620ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
@@ -114,16 +145,66 @@ function MorphLine({
             : "translate-y-full opacity-0"
         }`}
       >
-        <SplitRollWord word={whoWord} />
+        <SplitRollWord word={whoWord} useLogoA={useLogoA} />
       </span>
     </span>
   );
 }
 
+function HeadlineBlock({
+  switched,
+  surfaceMode,
+}: {
+  switched: boolean;
+  surfaceMode: "dark" | "light";
+}) {
+  const mainColor = surfaceMode === "light" ? "#4B0118" : "#FEE7D1";
+
+  return (
+    <div className="font-display text-[3.4rem] font-extrabold uppercase leading-[0.92] tracking-[-0.025em] sm:text-[4.6rem] md:text-[5.2rem] lg:text-[5.5rem] xl:text-[6.2rem]">
+      <MorphLine
+        heroWord="WHERE"
+        whoWord="WHO"
+        switched={switched}
+        heroColor={mainColor}
+        whoColor="#4B0118"
+      />
+      <MorphLine
+        heroWord="SKILLS"
+        whoWord="WE"
+        switched={switched}
+        heroColor={mainColor}
+        whoColor="#4B0118"
+      />
+      <span
+        className={`block overflow-hidden transition-all duration-[520ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
+          switched
+            ? "max-h-0 -translate-y-4 opacity-0"
+            : "max-h-[1.1em] translate-y-0 opacity-100"
+        }`}
+      >
+        <span style={{ color: mainColor }} className="block">
+          <SplitRollWord word="MEET" />
+        </span>
+      </span>
+      <MorphLine
+        heroWord="INDUSTRY"
+        whoWord="ARE"
+        switched={switched}
+        heroColor="#D56630"
+        whoColor="#D56630"
+        useLogoA
+      />
+    </div>
+  );
+}
+
 export function HeroToWhoWeAre() {
   const runwayRef = useRef<HTMLDivElement>(null);
+  const headlineRef = useRef<HTMLDivElement>(null);
   const { navigateWithTransition } = usePageTransition();
   const [progress, setProgress] = useState(0);
+  const [cutPx, setCutPx] = useState<number | null>(null);
 
   useEffect(() => {
     let raf = 0;
@@ -134,7 +215,18 @@ export function HeroToWhoWeAre() {
       const rect = el.getBoundingClientRect();
       const total = Math.max(1, el.offsetHeight - window.innerHeight);
       const scrolled = Math.min(total, Math.max(0, -rect.top));
-      setProgress(scrolled / total);
+      const p = scrolled / total;
+      setProgress(p);
+
+      // Compute exact pixel cut where the rising ivory sheet intersects the headline
+      const hEl = headlineRef.current;
+      if (hEl) {
+        const hRect = hEl.getBoundingClientRect();
+        const sP = Math.min(1, Math.max(0, p / 0.65));
+        const sheetTopPx = (1 - sP) * window.innerHeight;
+        const cut = Math.max(0, Math.min(hRect.height, sheetTopPx - hRect.top));
+        setCutPx(cut);
+      }
     };
 
     const onScroll = () => {
@@ -152,15 +244,12 @@ export function HeroToWhoWeAre() {
     };
   }, []);
 
-  // Derived choreography values
-  const switched = progress >= 0.42;
-  // Emblem recedes backward & fades out over [0 .. 0.55]
+  const switched = progress >= 0.45;
   const emblemP = Math.min(1, progress / 0.55);
   const emblemScale = 1 - emblemP * 0.24;
   const emblemOpacity = Math.max(0, 1 - emblemP * 1.25);
   const emblemY = -emblemP * 32;
 
-  // Warm Ivory sheet rises from bottom over [0 .. 0.65]
   const sheetP = Math.min(1, Math.max(0, progress / 0.65));
   const sheetTranslateY = (1 - sheetP) * 100;
 
@@ -171,7 +260,6 @@ export function HeroToWhoWeAre() {
         <div className="absolute inset-0 bg-[#4B0118]">
           <HeroTriangleGrid />
 
-          {/* Right-side H Emblem receding back on scroll */}
           <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-end px-6 sm:px-10 lg:px-14">
             <div
               style={{
@@ -193,9 +281,8 @@ export function HeroToWhoWeAre() {
           className="absolute inset-0 bg-[#F5F0E7] shadow-[0_-24px_60px_rgba(28,0,8,0.22)] will-change-transform"
         />
 
-        {/* Layer 3: Foreground Content Stage (Headline morphs Hero -> WHO WE ARE) */}
+        {/* Layer 3: Dual-clipped Foreground Stage for Instant Color Inversion */}
         <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-col justify-center px-6 pt-14 sm:px-10 lg:px-14">
-          {/* Top Eyebrow (fades out as WHO WE ARE takes over) */}
           <p
             style={{ opacity: Math.max(0, 1 - progress * 2.8) }}
             className="font-body text-xs font-medium uppercase tracking-[0.24em] text-[#FEE7D1]/65 sm:text-sm"
@@ -203,47 +290,36 @@ export function HeroToWhoWeAre() {
             HODOS LAB &nbsp;·&nbsp; CYBER JAYA &nbsp;·&nbsp; EST. 2027
           </p>
 
-          {/* Main Grid: Left Headline (Morphs) + Right 2x2 Pillars (Fade in) */}
           <div className="mt-4 grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left: Morphing Stacked Headline */}
-            <div className="lg:col-span-5">
-              <h1 className="font-display text-[3.4rem] font-extrabold uppercase leading-[0.92] tracking-[-0.025em] sm:text-[4.6rem] md:text-[5.2rem] lg:text-[5.5rem] xl:text-[6.2rem]">
-                <MorphLine
-                  heroWord="WHERE"
-                  whoWord="WHO"
-                  switched={switched}
-                  heroColor="#FEE7D1"
-                  whoColor="#4B0118"
-                />
-                <MorphLine
-                  heroWord="SKILLS"
-                  whoWord="WE"
-                  switched={switched}
-                  heroColor="#FEE7D1"
-                  whoColor="#4B0118"
-                />
-                {/* MEET collapses cleanly when switching to 3-line WHO WE ARE */}
-                <span
-                  className={`block overflow-hidden transition-all duration-[520ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
-                    switched
-                      ? "max-h-0 -translate-y-4 opacity-0"
-                      : "max-h-[1.1em] translate-y-0 opacity-100"
-                  }`}
-                >
-                  <span className="block text-[#FEE7D1]">
-                    <SplitRollWord word="MEET" />
-                  </span>
-                </span>
-                <MorphLine
-                  heroWord="INDUSTRY"
-                  whoWord="ARE"
-                  switched={switched}
-                  heroColor="#D56630"
-                  whoColor="#D56630"
-                />
+            {/* Left: Dual-clipped Headline (instantly dark #4B0118 wherever the ivory sheet reaches!) */}
+            <div ref={headlineRef} className="relative lg:col-span-5">
+              {/* Warm Ivory version clipped ABOVE the rising sheet */}
+              <h1
+                style={{
+                  clipPath:
+                    cutPx === null
+                      ? "inset(0 0 0 0)"
+                      : `inset(0 0 calc(100% - ${cutPx.toFixed(1)}px) 0)`,
+                }}
+              >
+                <HeadlineBlock switched={switched} surfaceMode="dark" />
               </h1>
 
-              {/* Mobile-only H emblem below headline when at top */}
+              {/* Deep Burgundy version clipped INSIDE the rising ivory sheet */}
+              <div
+                aria-hidden="true"
+                style={{
+                  clipPath:
+                    cutPx === null
+                      ? "inset(100% 0 0 0)"
+                      : `inset(${cutPx.toFixed(1)}px 0 0 0)`,
+                }}
+                className="pointer-events-none absolute inset-0"
+              >
+                <HeadlineBlock switched={switched} surfaceMode="light" />
+              </div>
+
+              {/* Mobile-only H emblem */}
               <div
                 style={{ opacity: emblemOpacity.toFixed(3) }}
                 className={`mt-8 flex justify-center lg:hidden ${
@@ -254,7 +330,7 @@ export function HeroToWhoWeAre() {
               </div>
             </div>
 
-            {/* Right: 2x2 Pillar Cards (appear smoothly when WHO WE ARE activates) */}
+            {/* Right: 2x2 Single-Line Pillar Cards with Animated Loop Icons */}
             <div
               className={`grid grid-cols-1 gap-4 transition-all duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] sm:grid-cols-2 lg:col-span-7 ${
                 switched
@@ -264,29 +340,28 @@ export function HeroToWhoWeAre() {
             >
               {PILLARS.map((pillar, idx) => (
                 <div
-                  key={`${pillar.line1}-${pillar.line2}`}
+                  key={pillar.label}
                   style={{
                     transitionDelay: switched ? `${idx * 60}ms` : "0ms",
                   }}
-                  className="group flex items-center gap-5 rounded-2xl border border-[#4B0118]/12 bg-[#FBF7EF]/92 px-6 py-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D56630]/45 hover:bg-[#FBF7EF] hover:shadow-[0_14px_32px_-18px_rgba(75,1,24,0.22)] sm:py-7"
+                  className="group flex items-center gap-4 rounded-2xl border border-[#4B0118]/12 bg-[#FBF7EF]/92 px-6 py-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D56630]/45 hover:bg-[#FBF7EF] hover:shadow-[0_14px_32px_-18px_rgba(75,1,24,0.22)] sm:py-7"
                 >
                   <div className="text-[#4B0118] transition-colors duration-300 group-hover:text-[#D56630]">
                     {pillar.icon}
                   </div>
                   <span
                     aria-hidden="true"
-                    className="h-10 w-px shrink-0 bg-[#4B0118]/14"
+                    className="h-9 w-px shrink-0 bg-[#4B0118]/14"
                   />
-                  <div className="font-heading text-base font-bold leading-snug text-[#4B0118] sm:text-lg">
-                    <span className="block">{pillar.line1}</span>
-                    <span className="block">{pillar.line2}</span>
-                  </div>
+                  <span className="whitespace-nowrap font-heading text-sm font-bold text-[#4B0118] sm:text-base xl:text-[17px]">
+                    {pillar.label}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Bottom WHO WE ARE Strip (Divider + Mission Copy + CTA) */}
+          {/* Bottom WHO WE ARE Strip */}
           <div
             className={`transition-all duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               switched
@@ -304,13 +379,18 @@ export function HeroToWhoWeAre() {
                 industry exposure, and collaborative learning.
               </p>
 
+              {/* No underline at rest; underline expands cleanly on hover without orange text flash */}
               <Link
                 href="/about"
                 onClick={(e) => navigateWithTransition("/about", "About", e)}
-                className="group inline-flex shrink-0 items-center gap-2.5 border-b-2 border-[#D56630] pb-1.5 font-heading text-sm font-bold text-[#4B0118] transition-colors hover:text-[#D56630] sm:text-base"
+                className="group relative inline-flex shrink-0 items-center gap-2.5 pb-1.5 font-heading text-sm font-bold text-[#4B0118] sm:text-base"
               >
                 <span>Discover our identity &amp; team</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-[#D56630] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                />
               </Link>
             </div>
           </div>
