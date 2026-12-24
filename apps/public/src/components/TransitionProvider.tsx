@@ -99,7 +99,7 @@ export function TransitionProvider({
   return (
     <TransitionContext.Provider value={{ navigateWithTransition }}>
       {children}
-      <TriangleTransition ref={transitionRef} duration={300} />
+      <TriangleTransition ref={transitionRef} />
     </TransitionContext.Provider>
   );
 }
