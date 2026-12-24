@@ -69,22 +69,22 @@ export function Navbar() {
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             className="group relative inline-flex cursor-pointer items-center gap-3.5 rounded-sm text-[#FEE7D1] focus:outline-none focus-visible:ring-2 focus-visible:ring-copper/70"
           >
-            {/* Crossfading MENU / CLOSE label */}
+            {/* Crossfading MENU / CLOSE label (smooth, unhurried ease) */}
             <span className="relative h-5 w-14 overflow-hidden text-right font-body text-sm font-semibold uppercase tracking-[0.16em]">
               <span
-                className={`absolute inset-0 flex items-center justify-end transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                className={`absolute inset-0 flex items-center justify-end transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   menuOpen
-                    ? "-translate-y-2 opacity-0"
+                    ? "-translate-y-2.5 opacity-0"
                     : "translate-y-0 opacity-100 group-hover:text-[#D56630]"
                 }`}
               >
                 MENU
               </span>
               <span
-                className={`absolute inset-0 flex items-center justify-end text-[#D56630] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                className={`absolute inset-0 flex items-center justify-end text-[#D56630] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   menuOpen
                     ? "translate-y-0 opacity-100"
-                    : "translate-y-2 opacity-0"
+                    : "translate-y-2.5 opacity-0"
                 }`}
               >
                 CLOSE
@@ -97,21 +97,21 @@ export function Navbar() {
               className="relative flex h-5 w-8 flex-col items-start justify-center"
             >
               <span
-                className={`absolute left-0 h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                className={`absolute left-0 h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   menuOpen
                     ? "top-[9px] w-6 rotate-45 bg-[#FEE7D1]"
                     : "top-[2px] w-6 group-hover:w-7 group-hover:bg-[#D56630]"
                 }`}
               />
               <span
-                className={`absolute left-0 top-[9px] h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-200 ease-out ${
+                className={`absolute left-0 top-[9px] h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-350 ease-out ${
                   menuOpen
                     ? "w-0 opacity-0"
                     : "w-8 opacity-100 group-hover:bg-[#D56630]"
                 }`}
               />
               <span
-                className={`absolute left-0 h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                className={`absolute left-0 h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   menuOpen
                     ? "top-[9px] w-6 -rotate-45 bg-[#FEE7D1]"
                     : "top-[16px] w-4.5 group-hover:w-6 group-hover:bg-[#D56630]"
@@ -122,14 +122,14 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Full-screen editorial navigation overlay with smooth fade/slide choreography */}
+      {/* Full-screen editorial navigation overlay with smooth, unhurried choreography */}
       <div
         id="hodos-navigation-overlay"
         role="dialog"
         aria-modal="true"
         aria-label="Site navigation"
         aria-hidden={!menuOpen}
-        className={`fixed inset-0 z-40 flex flex-col justify-between bg-[#4B0118] pt-24 text-[#FEE7D1] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`fixed inset-0 z-40 flex flex-col justify-between bg-[#4B0118] pt-24 text-[#FEE7D1] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           menuOpen
             ? "pointer-events-auto visible opacity-100"
             : "pointer-events-none invisible opacity-0"
@@ -151,9 +151,9 @@ export function Navbar() {
                 <li
                   key={link.href}
                   style={{
-                    transitionDelay: menuOpen ? `${index * 35}ms` : "0ms",
+                    transitionDelay: menuOpen ? `${index * 45}ms` : "0ms",
                   }}
-                  className={`border-b border-[#FEE7D1]/12 pb-3 transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] sm:pb-4 ${
+                  className={`border-b border-[#FEE7D1]/12 pb-3 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:pb-4 ${
                     menuOpen
                       ? "translate-y-0 opacity-100"
                       : "translate-y-3 opacity-0"
