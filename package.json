@@ -2,7 +2,6 @@
   "name": "hodos-lab",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@10.0.0",
   "scripts": {
     "dev:public": "pnpm --filter @hodos/public dev",
     "build:public": "pnpm --filter @hodos/public build",
