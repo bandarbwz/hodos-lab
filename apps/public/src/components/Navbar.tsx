@@ -47,27 +47,17 @@ export function Navbar() {
       {/* Transparent minimal top bar overlaid on the dark hero header */}
       <header className="absolute inset-x-0 top-0 z-40">
         <div className="mx-auto flex h-24 max-w-[1440px] items-center justify-between px-6 sm:px-10 lg:px-14">
-          {/* Far left: Original light HODOS LAB wordmark */}
+          {/* Far left: Crisp vector HODOS LAB wordmark */}
           <Link
             href="/"
             aria-label="HODOS LAB Home"
             onClick={() => setMenuOpen(false)}
             className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-copper/70 rounded-sm"
           >
-            <span
-              role="img"
-              aria-label="HODOS LAB"
-              className="inline-block h-6 w-[150px] shrink-0 bg-[#FEE7D1] sm:h-7 sm:w-[172px]"
-              style={{
-                WebkitMaskImage: "url('/brand/hodos-logo-white.png')",
-                maskImage: "url('/brand/hodos-logo-white.png')",
-                WebkitMaskRepeat: "no-repeat",
-                maskRepeat: "no-repeat",
-                WebkitMaskPosition: "left center",
-                maskPosition: "left center",
-                WebkitMaskSize: "contain",
-                maskSize: "contain",
-              }}
+            <img
+              src="/brand/hodos-logo.svg"
+              alt="HODOS LAB"
+              className="h-6 w-auto select-none object-contain sm:h-[26px]"
             />
           </Link>
 
