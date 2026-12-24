@@ -9,7 +9,7 @@
 import React from "react";
 import Link from "next/link";
 import { Instagram, Linkedin, Mail, Youtube } from "lucide-react";
-import { BrandLogo, ConcentricArcs } from "./BrandMark";
+import { BrandLogo, ConcentricArcs } from "@/components/brand/BrandMark";
 import { usePageTransition } from "./TransitionProvider";
 import { FOOTER_LINKS, SITE_CONFIG } from "@/config/site";
 

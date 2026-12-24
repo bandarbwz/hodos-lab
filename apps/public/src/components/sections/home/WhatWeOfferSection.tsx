@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { SplitRollWord } from "@/components/SplitRollWord";
-import { usePageTransition } from "@/components/TransitionProvider";
+import { SplitRollWord } from "@/components/shared/SplitRollWord";
+import { usePageTransition } from "@/components/layout/TransitionProvider";
 
 type InteractiveItem = {
   title: string;

@@ -8,10 +8,10 @@
 import type { Metadata } from "next";
 import { Manrope, Montserrat, Sora } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { HeroIntroPreloader } from "@/components/HeroIntroPreloader";
-import { TransitionProvider } from "@/components/TransitionProvider";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { HeroIntroPreloader } from "@/components/brand/HeroIntroPreloader";
+import { TransitionProvider } from "@/components/layout/TransitionProvider";
 import { SITE_CONFIG } from "@/config/site";
 
 const sora = Sora({

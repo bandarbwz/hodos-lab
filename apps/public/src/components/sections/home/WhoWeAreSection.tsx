@@ -23,8 +23,8 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { SplitRollWord } from "./SplitRollWord";
-import { usePageTransition } from "./TransitionProvider";
+import { SplitRollWord } from "@/components/shared/SplitRollWord";
+import { usePageTransition } from "@/components/layout/TransitionProvider";
 
 function InnovationIcon() {
   return (

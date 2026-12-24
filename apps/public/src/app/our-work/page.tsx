@@ -12,9 +12,9 @@
 
 import React, { useState } from "react";
 import { Award, Star } from "lucide-react";
-import { PageHero } from "@/components/PageHero";
-import { ProjectCard } from "@/components/ProjectCard";
-import { StatusBadge } from "@/components/StatusBadge";
+import { PageHero } from "@/components/shared/PageHero";
+import { ProjectCard } from "@/components/shared/ProjectCard";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 import {
   getAchievementStats,
   getFeaturedAchievement,

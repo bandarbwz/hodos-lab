@@ -5,7 +5,7 @@
  * (About, Workshops, Projects, Achievements, Members, News, Join Us, Contact).
  */
 import React from "react";
-import { ConcentricArcs, DotGrid } from "./BrandMark";
+import { ConcentricArcs, DotGrid } from "@/components/brand/BrandMark";
 
 interface PageHeroProps {
   /** Small uppercase section label displayed in Copper Orange. */

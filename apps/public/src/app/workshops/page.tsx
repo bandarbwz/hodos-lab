@@ -10,8 +10,8 @@
 
 import React, { useState } from "react";
 import { Calendar, Layers, MapPin } from "lucide-react";
-import { PageHero } from "@/components/PageHero";
-import { StatusBadge } from "@/components/StatusBadge";
+import { PageHero } from "@/components/shared/PageHero";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 import { getPublicWorkshops } from "@/lib/contentService";
 
 const TABS = ["All", "Upcoming", "Past"] as const;

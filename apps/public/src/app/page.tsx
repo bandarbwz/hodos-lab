@@ -14,10 +14,10 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { HeroToWhoWeAre } from "@/components/HeroToWhoWeAre";
-import { WhatWeOfferSection } from "@/components/WhatWeOfferSection";
-import { ProjectCard } from "@/components/ProjectCard";
-import { StatusBadge } from "@/components/StatusBadge";
+import { HeroToWhoWeAre } from "@/components/sections/home/HeroToWhoWeAre";
+import { WhatWeOfferSection } from "@/components/sections/home/WhatWeOfferSection";
+import { ProjectCard } from "@/components/shared/ProjectCard";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 import {
   getFeaturedProjects,
   getPublicNews,

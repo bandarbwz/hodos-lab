@@ -20,10 +20,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { HodosEmblem } from "./BrandMark";
-import { HeroTriangleGrid } from "./HeroTriangleGrid";
-import { SplitRollWord } from "./SplitRollWord";
-import { usePageTransition } from "./TransitionProvider";
+import { HodosEmblem } from "@/components/brand/BrandMark";
+import { HeroTriangleGrid } from "@/components/brand/HeroTriangleGrid";
+import { SplitRollWord } from "@/components/shared/SplitRollWord";
+import { usePageTransition } from "@/components/layout/TransitionProvider";
 
 function InnovationIcon() {
   return (

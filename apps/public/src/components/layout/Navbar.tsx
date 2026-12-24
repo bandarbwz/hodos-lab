@@ -21,7 +21,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HodosWordmark } from "./HodosWordmark";
+import { HodosWordmark } from "@/components/brand/HodosWordmark";
 import { usePageTransition } from "./TransitionProvider";
 import { PRIMARY_NAV_LINKS, SITE_CONFIG } from "@/config/site";
 

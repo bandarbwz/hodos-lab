@@ -18,7 +18,7 @@ import {
   Mail,
   Youtube,
 } from "lucide-react";
-import { PageHero } from "@/components/PageHero";
+import { PageHero } from "@/components/shared/PageHero";
 import { SITE_CONFIG } from "@/config/site";
 import {
   submitContactMessage,

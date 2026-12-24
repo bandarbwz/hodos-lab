@@ -12,7 +12,7 @@
 
 import React, { useState } from "react";
 import { Github, Linkedin } from "lucide-react";
-import { PageHero } from "@/components/PageHero";
+import { PageHero } from "@/components/shared/PageHero";
 import { getPublicMembers } from "@/lib/contentService";
 import type { MemberDepartment } from "@hodos/shared";
 
