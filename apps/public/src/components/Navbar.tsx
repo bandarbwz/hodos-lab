@@ -76,6 +76,27 @@ export function Navbar() {
   const { navigateWithTransition } = usePageTransition();
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
+  const [onLightSurface, setOnLightSurface] = useState(false);
+
+  // Switch top-bar wordmark & MENU ink to Deep Burgundy when scrolled onto light sections
+  useEffect(() => {
+    const checkSurface = () => {
+      if (pathname !== "/") {
+        setOnLightSurface(window.scrollY > 240);
+      } else {
+        setOnLightSurface(window.scrollY > window.innerHeight * 0.42);
+      }
+    };
+    checkSurface();
+    window.addEventListener("scroll", checkSurface, { passive: true });
+    window.addEventListener("resize", checkSurface);
+    return () => {
+      window.removeEventListener("scroll", checkSurface);
+      window.removeEventListener("resize", checkSurface);
+    };
+  }, [pathname]);
+
+  const useDarkInk = onLightSurface && !menuOpen;
 
   useEffect(() => {
     if (!menuOpen) {
@@ -106,7 +127,7 @@ export function Navbar() {
   return (
     <>
       {/* Persistent minimal top bar sitting above both Hero and Menu Overlay */}
-      <header className="absolute inset-x-0 top-0 z-50">
+      <header className="fixed inset-x-0 top-0 z-50">
         <div className="mx-auto flex h-24 max-w-[1440px] items-center justify-between px-6 sm:px-10 lg:px-14">
           <Link
             href="/"
@@ -116,7 +137,10 @@ export function Navbar() {
             }
             className="inline-flex items-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-copper/70"
           >
-            <HodosWordmark className="h-6 w-auto select-none sm:h-[26px]" />
+            <HodosWordmark
+              variant={useDarkInk ? "burgundy" : "ivory"}
+              className="h-6 w-auto select-none sm:h-[26px]"
+            />
           </Link>
 
           {/* Morphing MENU <-> CLOSE toggle (calm 700ms ease) */}
@@ -126,7 +150,9 @@ export function Navbar() {
             aria-expanded={menuOpen}
             aria-controls="hodos-navigation-overlay"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="group relative inline-flex cursor-pointer items-center gap-3.5 rounded-sm text-[#FEE7D1] focus:outline-none focus-visible:ring-2 focus-visible:ring-copper/70"
+            className={`group relative inline-flex cursor-pointer items-center gap-3.5 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-copper/70 ${
+              useDarkInk ? "text-[#4B0118]" : "text-[#FEE7D1]"
+            }`}
           >
             <span className="relative h-5 w-14 overflow-hidden text-right font-body text-sm font-semibold uppercase tracking-[0.16em]">
               <span
@@ -154,24 +180,24 @@ export function Navbar() {
               className="relative flex h-5 w-8 flex-col items-start justify-center"
             >
               <span
-                className={`absolute left-0 h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`absolute left-0 h-[2.5px] rounded-full transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   menuOpen
                     ? "top-[9px] w-6 rotate-45 bg-[#FEE7D1]"
-                    : "top-[2px] w-6 group-hover:w-7 group-hover:bg-[#D56630]"
+                    : `top-[2px] w-6 group-hover:w-7 group-hover:bg-[#D56630] ${useDarkInk ? "bg-[#4B0118]" : "bg-[#FEE7D1]"}`
                 }`}
               />
               <span
-                className={`absolute left-0 top-[9px] h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-500 ease-out ${
+                className={`absolute left-0 top-[9px] h-[2.5px] rounded-full transition-all duration-500 ease-out ${
                   menuOpen
-                    ? "w-0 opacity-0"
-                    : "w-8 opacity-100 group-hover:bg-[#D56630]"
+                    ? "w-0 opacity-0 bg-[#FEE7D1]"
+                    : `w-8 opacity-100 group-hover:bg-[#D56630] ${useDarkInk ? "bg-[#4B0118]" : "bg-[#FEE7D1]"}`
                 }`}
               />
               <span
-                className={`absolute left-0 h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`absolute left-0 h-[2.5px] rounded-full transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   menuOpen
                     ? "top-[9px] w-6 -rotate-45 bg-[#FEE7D1]"
-                    : "top-[16px] w-4.5 group-hover:w-6 group-hover:bg-[#D56630]"
+                    : `top-[16px] w-4.5 group-hover:w-6 group-hover:bg-[#D56630] ${useDarkInk ? "bg-[#4B0118]" : "bg-[#FEE7D1]"}`
                 }`}
               />
             </span>

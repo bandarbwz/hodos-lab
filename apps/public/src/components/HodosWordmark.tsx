@@ -7,9 +7,16 @@
  */
 import React, { useId } from "react";
 
-export function HodosWordmark({ className = "" }: { className?: string }) {
+export function HodosWordmark({
+  className = "",
+  variant = "ivory",
+}: {
+  className?: string;
+  variant?: "ivory" | "burgundy";
+}) {
   const uid = useId().replace(/:/g, "");
   const gradId = `hodos-wordmark-sheen-${uid}`;
+  const isBurgundy = variant === "burgundy";
 
   return (
     <svg
@@ -29,11 +36,11 @@ export function HodosWordmark({ className = "" }: { className?: string }) {
           x2="100%"
           y2="15%"
         >
-          <stop offset="0%" stopColor="#F7D9BC" />
-          <stop offset="38%" stopColor="#FEE7D1" />
-          <stop offset="50%" stopColor="#FFFDF9" />
-          <stop offset="62%" stopColor="#FEE7D1" />
-          <stop offset="100%" stopColor="#F7D9BC" />
+          <stop offset="0%" stopColor={isBurgundy ? "#3A0112" : "#F7D9BC"} />
+          <stop offset="38%" stopColor={isBurgundy ? "#4B0118" : "#FEE7D1"} />
+          <stop offset="50%" stopColor={isBurgundy ? "#7A1530" : "#FFFDF9"} />
+          <stop offset="62%" stopColor={isBurgundy ? "#4B0118" : "#FEE7D1"} />
+          <stop offset="100%" stopColor={isBurgundy ? "#3A0112" : "#F7D9BC"} />
           <animateTransform
             attributeName="gradientTransform"
             type="translate"

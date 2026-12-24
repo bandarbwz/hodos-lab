@@ -14,12 +14,9 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { HodosEmblem } from "@/components/BrandMark";
-import { HeroTriangleGrid } from "@/components/HeroTriangleGrid";
+import { HeroToWhoWeAre } from "@/components/HeroToWhoWeAre";
 import { ProjectCard } from "@/components/ProjectCard";
-import { SplitRollWord } from "@/components/SplitRollWord";
 import { StatusBadge } from "@/components/StatusBadge";
-import { WhoWeAreSection } from "@/components/WhoWeAreSection";
 import {
   getFeaturedProjects,
   getPublicNews,
@@ -95,40 +92,8 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* 1. HERO SECTION — Full-screen opening screen */}
-      <section className="relative flex min-h-screen items-center overflow-hidden bg-[#4B0118] text-[#FEE7D1]">
-        <HeroTriangleGrid />
-
-        <div className="relative mx-auto flex w-full max-w-[1440px] flex-col px-6 pb-16 pt-28 sm:px-10 lg:px-14 lg:py-24">
-          <p className="font-body text-xs font-medium uppercase tracking-[0.24em] text-[#FEE7D1]/65 sm:text-sm">
-            HODOS LAB &nbsp;·&nbsp; CYBER JAYA &nbsp;·&nbsp; EST. 2027
-          </p>
-
-          <div className="mt-5 flex w-full flex-col items-start justify-between gap-12 lg:flex-row lg:items-center lg:gap-12">
-            <h1 className="font-display text-[3.5rem] font-extrabold uppercase leading-[0.94] tracking-[-0.02em] sm:text-[4.8rem] md:text-[5.6rem] lg:text-[6.2rem] xl:text-[6.85rem]">
-              <span className="block text-[#FEE7D1]">
-                <SplitRollWord word="WHERE" />
-              </span>
-              <span className="block text-[#FEE7D1]">
-                <SplitRollWord word="SKILLS" />
-              </span>
-              <span className="block text-[#FEE7D1]">
-                <SplitRollWord word="MEET" />
-              </span>
-              <span className="block text-[#D56630]">
-                <SplitRollWord word="INDUSTRY" />
-              </span>
-            </h1>
-
-            <div className="flex w-full justify-center lg:w-auto lg:justify-end lg:pr-4">
-              <HodosEmblem className="animate-hodos-float h-auto w-[230px] select-none sm:w-[290px] lg:w-[355px] xl:w-[390px]" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. WHO WE ARE */}
-      <WhoWeAreSection />
+      {/* 1 & 2. SCROLL-DRIVEN HERO -> WHO WE ARE STAGE */}
+      <HeroToWhoWeAre />
 
       {/* 3. WHAT WE OFFER */}
       <section className="border-b border-burgundy/10 bg-cream/60 py-20">
