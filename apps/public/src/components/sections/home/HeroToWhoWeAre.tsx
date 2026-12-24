@@ -173,7 +173,7 @@ function HeadlineBlock({
   const mainColor = surfaceMode === "light" ? "#4B0118" : "#FEE7D1";
 
   return (
-    <div className="font-display text-[clamp(2.35rem,11.5vw,3.3rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.025em] sm:text-[4.6rem] md:text-[5.2rem] lg:text-[5.5rem] xl:text-[6.2rem]">
+    <div className="font-display text-[2.35rem] font-extrabold uppercase leading-[0.94] tracking-[-0.025em] sm:text-[3.8rem] md:text-[4.6rem] lg:text-[5.5rem] xl:text-[6.2rem]">
       <MorphLine
         heroWord="WHERE"
         whoWord="WHO"
@@ -300,10 +300,27 @@ export function HeroToWhoWeAre() {
         />
 
         {/* Layer 3: Dual-clipped Foreground Stage for Instant Color Inversion */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-col justify-start px-5 pt-20 pb-6 sm:px-10 sm:pt-24 lg:justify-center lg:px-14 lg:pt-14 lg:pb-0">
+        <div
+          className={`relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-col px-6 sm:px-10 lg:justify-center lg:px-14 lg:pt-14 lg:pb-0 ${
+            switched ? "justify-start pt-20 pb-6" : "justify-center pt-8 pb-8"
+          }`}
+        >
+          {/* Mobile-only H Emblem stacked cleanly above the eyebrow & headline (BridgeHub-inspired) */}
+          <div
+            style={{
+              opacity: emblemOpacity.toFixed(3),
+              transform: `translate3d(0, ${emblemY.toFixed(1)}px, 0) scale(${emblemScale.toFixed(3)})`,
+            }}
+            className={`mb-5 origin-left will-change-transform lg:hidden ${
+              switched ? "hidden" : "block"
+            }`}
+          >
+            <HodosEmblem className="animate-hodos-float h-auto w-[64px] select-none sm:w-[82px]" />
+          </div>
+
           <p
             style={{ opacity: Math.max(0, 1 - progress * 2.8) }}
-            className="font-body text-[11px] font-medium uppercase tracking-[0.22em] text-[#FEE7D1]/65 sm:text-sm sm:tracking-[0.24em]"
+            className="font-body text-[10px] font-medium uppercase tracking-[0.22em] text-[#FEE7D1]/65 sm:text-xs sm:tracking-[0.24em] lg:text-sm"
           >
             HODOS LAB &nbsp;·&nbsp; CYBER JAYA &nbsp;·&nbsp; EST. 2027
           </p>
@@ -344,8 +361,10 @@ export function HeroToWhoWeAre() {
                 opacity: whoContentP.toFixed(3),
                 transform: `translate3d(0, ${whoTranslateY.toFixed(1)}px, 0)`,
               }}
-              className={`grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4 lg:col-span-7 will-change-transform ${
-                whoContentP > 0.05 ? "pointer-events-auto" : "pointer-events-none"
+              className={`grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4 lg:col-span-7 lg:grid will-change-transform ${
+                whoContentP > 0.02
+                  ? "grid pointer-events-auto"
+                  : "hidden pointer-events-none"
               }`}
             >
               {PILLARS.map((pillar) => (
@@ -374,8 +393,10 @@ export function HeroToWhoWeAre() {
               opacity: whoContentP.toFixed(3),
               transform: `translate3d(0, ${whoTranslateY.toFixed(1)}px, 0)`,
             }}
-            className={`mt-5 lg:mt-10 will-change-transform ${
-              whoContentP > 0.05 ? "pointer-events-auto" : "pointer-events-none"
+            className={`mt-5 lg:mt-10 lg:block will-change-transform ${
+              whoContentP > 0.02
+                ? "block pointer-events-auto"
+                : "hidden pointer-events-none"
             }`}
           >
             <div className="flex flex-col items-start justify-between gap-4 sm:gap-6 lg:flex-row lg:items-end">
