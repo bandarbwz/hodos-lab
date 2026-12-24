@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 
 interface BrandLogoProps {
   variant?: "burgundy" | "ivory" | "charcoal";
@@ -46,6 +46,10 @@ export function BrandLogo({
  * integrates cleanly with the Deep Burgundy (#4B0118) background.
  */
 export function HodosEmblem({ className = "" }: { className?: string }) {
+  const uid = useId().replace(/:/g, "");
+  const faceId = `hodos-h-face-${uid}`;
+  const shadowId = `hodos-h-shadow-${uid}`;
+
   const topRightPillar =
     "M 415 202 C 415 210 409 211 403 203 A 128 128 0 0 0 314 148 C 308 146 306 142 306 135 L 306 14 A 14 14 0 0 1 320 0 L 401 0 A 14 14 0 0 1 415 14 Z";
   const mainSCurve =
@@ -65,7 +69,7 @@ export function HodosEmblem({ className = "" }: { className?: string }) {
       <defs>
         {/* Gentle satin Warm Ivory gradient */}
         <linearGradient
-          id="hodos-h-face"
+          id={faceId}
           x1="0%"
           y1="0%"
           x2="100%"
@@ -78,7 +82,7 @@ export function HodosEmblem({ className = "" }: { className?: string }) {
 
         {/* Whisper-soft integrated shadow */}
         <filter
-          id="hodos-h-shadow"
+          id={shadowId}
           x="-10%"
           y="-10%"
           width="125%"
@@ -95,7 +99,7 @@ export function HodosEmblem({ className = "" }: { className?: string }) {
       </defs>
 
       {/* Subtle 2.5px warm-copper dimensional rim */}
-      <g transform="translate(2.5, 3)" opacity="0.34" filter="url(#hodos-h-shadow)">
+      <g transform="translate(2.5, 3)" opacity="0.34" filter={`url(#${shadowId})`}>
         <path d={topRightPillar} fill="#A2432D" />
         <path d={mainSCurve} fill="#A2432D" />
         <path d={bottomLeftPillar} fill="#A2432D" />
@@ -103,7 +107,7 @@ export function HodosEmblem({ className = "" }: { className?: string }) {
 
       {/* Clean foreground satin-ivory face */}
       <g
-        fill="url(#hodos-h-face)"
+        fill={`url(#${faceId})`}
         stroke="#FFFDF9"
         strokeOpacity="0.25"
         strokeWidth="0.75"
