@@ -26,7 +26,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { ConcentricArcs } from "@/components/BrandMark";
+import { ConcentricArcs, HodosEmblem } from "@/components/BrandMark";
 import { HeroTriangleGrid } from "@/components/HeroTriangleGrid";
 import { ProjectCard } from "@/components/ProjectCard";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -56,28 +56,25 @@ export default function HomePage() {
         {/* Full-screen geometric equilateral triangle grid with calm brand accents */}
         <HeroTriangleGrid />
 
-        <div className="relative mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-14 px-6 pb-16 pt-28 sm:px-10 lg:flex-row lg:items-center lg:gap-12 lg:px-14 lg:py-24">
-          {/* Left column: Eyebrow metadata + stacked uppercase display headline */}
-          <div className="flex flex-col items-start">
-            <p className="font-body text-xs font-medium uppercase tracking-[0.24em] text-[#FEE7D1]/65 sm:text-sm">
-              HODOS LAB &nbsp;·&nbsp; CYBER JAYA &nbsp;·&nbsp; EST. 2027
-            </p>
+        <div className="relative mx-auto flex w-full max-w-[1440px] flex-col px-6 pb-16 pt-28 sm:px-10 lg:px-14 lg:py-24">
+          {/* Eyebrow above the aligned headline + emblem row */}
+          <p className="font-body text-xs font-medium uppercase tracking-[0.24em] text-[#FEE7D1]/65 sm:text-sm">
+            HODOS LAB &nbsp;·&nbsp; CYBER JAYA &nbsp;·&nbsp; EST. 2027
+          </p>
 
-            <h1 className="mt-5 font-display text-[3.5rem] font-extrabold uppercase leading-[0.94] tracking-[-0.02em] sm:text-[4.8rem] md:text-[5.6rem] lg:text-[6.2rem] xl:text-[6.85rem]">
+          {/* Aligned 2-column row: headline height & vertical center match the 3D H emblem */}
+          <div className="mt-5 flex w-full flex-col items-start justify-between gap-12 lg:flex-row lg:items-center lg:gap-12">
+            <h1 className="font-display text-[3.5rem] font-extrabold uppercase leading-[0.94] tracking-[-0.02em] sm:text-[4.8rem] md:text-[5.6rem] lg:text-[6.2rem] xl:text-[6.85rem]">
               <span className="block text-[#FEE7D1]">WHERE</span>
               <span className="block text-[#FEE7D1]">SKILLS</span>
               <span className="block text-[#FEE7D1]">MEET</span>
               <span className="block text-[#D56630]">INDUSTRY</span>
             </h1>
-          </div>
 
-          {/* Right column: Crisp vector H emblem (no box, frame, or shadow) */}
-          <div className="flex w-full justify-center lg:w-auto lg:justify-end lg:pr-6">
-            <img
-              src="/brand/hodos-h.svg"
-              alt="HODOS LAB Emblem"
-              className="h-auto w-[230px] select-none object-contain sm:w-[290px] lg:w-[350px] xl:w-[395px]"
-            />
+            {/* Right column: Inline crisp 3D vector H emblem aligned flush with headline */}
+            <div className="flex w-full justify-center lg:w-auto lg:justify-end lg:pr-4">
+              <HodosEmblem className="h-auto w-[230px] select-none sm:w-[290px] lg:w-[355px] xl:w-[390px]" />
+            </div>
           </div>
         </div>
       </section>
