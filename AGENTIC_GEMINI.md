@@ -20,17 +20,12 @@ We build in strict, clean phases — **Frontend first → Admin Frontend → Bac
 
 1. **Phase 1 — Public Website Frontend (`apps/public`) — Page by Page, Section by Section**
    - We redesign and refine the Public Website **one page at a time**, and inside each page **one section at a time**, getting approval on each section before moving on.
-   - **Starting Point:** **Home Page (`/`)** — we will spend focused time here first until every section is clean, cohesive, and approved.
-   - After Home is approved, we move page by page through the remaining 8 pages:
-     1. Home (`/`) — *Priority #1*
-     2. About (`/about`)
-     3. Workshops (`/workshops`)
-     4. Projects (`/projects`)
-     5. Achievements (`/achievements`)
-     6. Members (`/members`)
-     7. News (`/news`)
-     8. Join Us (`/join`)
-     9. Contact Us (`/contact`)
+   - **Confirmed 5-Page Sitemap:**
+     1. **Home (`/`)** — Standalone Landing Page (7 sections: Hero, Who We Are, What We Offer, From Learning to Building, Our Partners, Featured Projects, Latest News) — *no subpages or dropdowns*
+     2. **About (`/about`)** — HODOS LAB Identity, Vision & Mission, Leadership / Team, Our Members
+     3. **Workshops (`/workshops`)** — Upcoming Workshops, Previous Workshops, Training Activities, Workshop Details
+     4. **Our Work (`/our-work`)** — Projects (`All / Software / AI / Other`), Achievements, Awards & Recognition, Success Stories
+     5. **Get Involved (`/get-involved`)** — Join HODOS LAB, Membership Applications, Partnerships & Collaboration, Contact Information, Contact Form
 2. **Phase 2 — Admin Platform Frontend (`apps/admin`)**
    - Separate Next.js app for the single administrator (Overview, Content CRUD, Media Manager, Partner Logo Bar, Submissions Review, Settings).
 3. **Phase 3 — Backend & Database (Supabase + Next.js Route Handlers)**
@@ -102,3 +97,4 @@ We build in strict, clean phases — **Frontend first → Admin Frontend → Bac
 | 2026-12-24 | Morphing MENU ↔ X & Smooth Overlay Transition | Implemented BridgeHub-style in-place morphing 3-bar `MENU` ↔ `X` (`CLOSE`) button with smooth `cubic-bezier(0.16, 1, 0.3, 1)` overlay fade and staggered 9-route entrance in HODOS LAB's `#4B0118` / `#FEE7D1` / `#D56630` palette. |
 | 2026-12-24 | Calmer MENU ↔ CLOSE Timing | Slowed and smoothed the `MENU` ↔ `CLOSE` label crossfade, 3-bar morph, and overlay reveal to `500ms` (`cubic-bezier(0.22, 1, 0.36, 1)`) for an unhurried, fluid feel. |
 | 2026-12-24 | BridgeHub-Style Split MENU Curtain (No Numbers) | Rebuilt the full-screen `MENU` overlay with a top-down curtain slide, removed all `01–09` numbers, and arranged a 2-column split layout (vertical left nav + centered hairline-separated right editorial preview blocks that update dynamically on hover) in HODOS LAB's `#4B0118` / `#FEE7D1` / `#D56630` palette. |
+| 2026-12-24 | 5-Page Sitemap Restructure & Slower MENU Preview Animation | Consolidated site into 5 clean pages (`Home`, `About`, `Workshops`, `Our Work`, `Get Involved`), updated Home to 7 sections (`Hero`, `Who We Are`, `What We Offer`, `From Learning to Building`, `Our Partners`, `Featured Projects`, `Latest News`), removed extra routes, and slowed/smoothed the MENU curtain (`850ms`) + right-column staggered preview entrance (`animate-hodos-preview`). |

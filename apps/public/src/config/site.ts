@@ -1,11 +1,8 @@
 /**
  * @file apps/public/src/config/site.ts
  * @description
- * Centralized brand metadata, primary navigation routes, footer groups,
+ * Centralized brand metadata, 5-page primary navigation, footer groups,
  * and official contact/social channels for the HODOS LAB Public Website.
- *
- * Keeping these values in one config module prevents duplicated strings
- * across Navbar, Footer, Contact Us, and metadata definitions.
  */
 
 export const SITE_CONFIG = {
@@ -25,34 +22,29 @@ export const SITE_CONFIG = {
 } as const;
 
 /**
- * Primary navigation items shown in the Public Header.
- * Note: "Join Us" is rendered separately as the primary CTA button.
+ * Confirmed 5-page Main Navigation structure:
+ * Home, About, Workshops, Our Work, Get Involved.
+ * Note: Home is standalone with zero subpages or dropdowns.
  */
 export const PRIMARY_NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/workshops", label: "Workshops" },
-  { href: "/projects", label: "Projects" },
-  { href: "/achievements", label: "Achievements" },
-  { href: "/members", label: "Members" },
-  { href: "/news", label: "News" },
-  { href: "/contact", label: "Contact" },
+  { href: "/our-work", label: "Our Work" },
+  { href: "/get-involved", label: "Get Involved" },
 ] as const;
 
 /**
- * Footer link columns mapped strictly to the 9 public sitemap routes.
+ * Footer link columns mapped cleanly to the 5-page architecture.
  */
 export const FOOTER_LINKS = {
   explore: [
-    { href: "/about", label: "About Us" },
+    { href: "/", label: "Home" },
+    { href: "/about", label: "About" },
     { href: "/workshops", label: "Workshops" },
-    { href: "/projects", label: "Projects" },
-    { href: "/achievements", label: "Achievements" },
   ],
   community: [
-    { href: "/members", label: "Members" },
-    { href: "/news", label: "News" },
-    { href: "/join", label: "Join Us" },
-    { href: "/contact", label: "Contact Us" },
+    { href: "/our-work", label: "Our Work" },
+    { href: "/get-involved", label: "Get Involved" },
   ],
 } as const;

@@ -3,14 +3,18 @@
  * @description
  * Minimal top bar + full-screen split editorial navigation overlay for HODOS LAB.
  *
- * Choreography & Layout (matched to BridgeHub reference recording in HODOS LAB style):
- * - Top bar: `<HodosWordmark />` left, morphing `MENU <-> CLOSE` + 3-bar `X` right.
- * - Overlay entrance: Smooth top-down curtain slide (`-translate-y-full` -> `translate-y-0`).
- * - Split 2-column layout:
- *   - Left column: Clean vertical list of the 9 public routes (NO numbers).
- *   - Right column: Centered editorial preview blocks separated by thin hairlines,
- *     dynamically updating as the user hovers or focuses any route.
- * - Palette: Deep Burgundy (`#4B0118`), Warm Ivory (`#FEE7D1`), Copper (`#D56630`).
+ * Structure (5-Page Architecture):
+ *   1. Home (`/`)
+ *   2. About (`/about`)
+ *   3. Workshops (`/workshops`)
+ *   4. Our Work (`/our-work`)
+ *   5. Get Involved (`/get-involved`)
+ *
+ * Motion & Timing:
+ * - Unhurried 850ms top-down curtain open/close (`cubic-bezier(0.22, 1, 0.36, 1)`).
+ * - Smooth 700ms `MENU <-> CLOSE` crossfade and 3-bar -> `X` morph.
+ * - Right-column editorial preview blocks animate smoothly (`animate-hodos-preview`)
+ *   with staggered delays whenever switching between hovered routes.
  */
 "use client";
 
@@ -19,11 +23,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HodosWordmark } from "./HodosWordmark";
 import { PRIMARY_NAV_LINKS, SITE_CONFIG } from "@/config/site";
-
-const OVERLAY_LINKS = [
-  ...PRIMARY_NAV_LINKS,
-  { href: "/join", label: "Join Us" },
-] as const;
 
 interface PreviewBlock {
   title: string;
@@ -41,151 +40,83 @@ const ROUTE_PREVIEWS: Record<
         subtitle: "Bridging classroom theory with industry-verified proof of skill.",
       },
       {
-        title: "HANDS-ON LAB",
-        subtitle: "Student-driven engineering sprints, mentorship, and real prototypes.",
+        title: "FROM LEARNING TO BUILDING",
+        subtitle: "Practice, vetted mentors, real industry briefs, and tangible proof.",
       },
       {
-        title: "BUILT FOR INDUSTRY",
-        subtitle: "Working demonstrations and documented portfolios that stand out.",
+        title: "FEATURED WORK & NEWS",
+        subtitle: "Explore student-built prototypes, partners, and latest lab updates.",
       },
     ],
-    ctaLabel: "EXPLORE HOME",
+    ctaLabel: "GO TO HOME",
   },
   "/about": {
     blocks: [
       {
-        title: "VISION",
-        subtitle: "Developing capable, confident, and industry-ready student builders.",
+        title: "HODOS LAB IDENTITY",
+        subtitle: "The path from academic theory to real-world engineering confidence.",
       },
       {
-        title: "WHAT WE OFFER",
-        subtitle: "Technical workshops, expert mentorship, competitions, and real briefs.",
+        title: "VISION & MISSION",
+        subtitle: "Developing capable, confident, and industry-ready student graduates.",
       },
       {
-        title: "OUR JOURNEY",
-        subtitle: "From Practice and Mentors to Industry collaboration and Proof.",
+        title: "LEADERSHIP & MEMBERS",
+        subtitle: "Meet the core team, engineers, designers, and operations leads.",
       },
     ],
-    ctaLabel: "READ ABOUT HODOS LAB",
+    ctaLabel: "EXPLORE ABOUT",
   },
   "/workshops": {
     blocks: [
       {
-        title: "UPCOMING SESSIONS",
-        subtitle: "Hands-on technical sprints using modern engineering tools.",
+        title: "UPCOMING WORKSHOPS",
+        subtitle: "Hands-on technical sprints using modern industry tools.",
       },
       {
-        title: "PRACTICAL LEARNING",
-        subtitle: "Move from architecture sketches to deployed prototypes in one session.",
+        title: "PREVIOUS WORKSHOPS",
+        subtitle: "Archive of engineering, Git workflow, and design system sessions.",
       },
       {
-        title: "PAST ARCHIVE",
-        subtitle: "Explore previous Git, design systems, and applied AI workshops.",
+        title: "TRAINING ACTIVITIES",
+        subtitle: "Structured lab sessions taking teams from concept to prototype.",
       },
     ],
-    ctaLabel: "VIEW ALL WORKSHOPS",
+    ctaLabel: "VIEW WORKSHOPS",
   },
-  "/projects": {
+  "/our-work": {
     blocks: [
       {
-        title: "SOFTWARE & AI",
-        subtitle: "Functional web platforms and applied AI tools built by student teams.",
+        title: "PROJECTS",
+        subtitle: "Software, AI, and hardware-adjacent prototypes with GitHub & team info.",
       },
       {
-        title: "OPEN REPOSITORIES",
-        subtitle: "Every project showcases live previews, GitHub code, and LinkedIn links.",
+        title: "ACHIEVEMENTS & AWARDS",
+        subtitle: "National innovation sprints, demo days, and industry recognition.",
       },
       {
-        title: "THE BUILDERS",
-        subtitle: "Meet the students behind each prototype and explore their roles.",
+        title: "SUCCESS STORIES",
+        subtitle: "Tangible outcomes and verified portfolios built by HODOS LAB squads.",
       },
     ],
-    ctaLabel: "VIEW ALL PROJECTS",
+    ctaLabel: "EXPLORE OUR WORK",
   },
-  "/achievements": {
+  "/get-involved": {
     blocks: [
       {
-        title: "FEATURED MILESTONES",
-        subtitle: "Hackathon wins, national innovation sprints, and demo day honors.",
+        title: "JOIN HODOS LAB",
+        subtitle: "Apply to join our next student builder cohort and technical tracks.",
       },
       {
-        title: "MEASURED IMPACT",
-        subtitle: "Workshops delivered, prototypes shipped, and active student builders.",
+        title: "PARTNERSHIPS",
+        subtitle: "Collaborate with student teams on real-world industry project briefs.",
       },
       {
-        title: "INDUSTRY RECOGNITION",
-        subtitle: "Real project briefs validated alongside vetted industry mentors.",
+        title: "CONTACT US",
+        subtitle: `${SITE_CONFIG.contact.email} · ${SITE_CONFIG.contact.instagramHandle}`,
       },
     ],
-    ctaLabel: "EXPLORE ACHIEVEMENTS",
-  },
-  "/members": {
-    blocks: [
-      {
-        title: "CORE TEAM",
-        subtitle: "Student leadership guiding technical direction and lab culture.",
-      },
-      {
-        title: "TECHNICAL & CREATIVE",
-        subtitle: "Software engineers, AI builders, and product designers collaborating.",
-      },
-      {
-        title: "OPERATIONS",
-        subtitle: "Organizing venues, mentor sessions, and community demo days.",
-      },
-    ],
-    ctaLabel: "MEET THE TEAM",
-  },
-  "/news": {
-    blocks: [
-      {
-        title: "COHORT UPDATES",
-        subtitle: "Announcements on applications, demo days, and new initiatives.",
-      },
-      {
-        title: "EVENT RECAPS",
-        subtitle: "Highlights from recent technical sprints and campus workshops.",
-      },
-      {
-        title: "MENTOR NETWORK",
-        subtitle: "Industry practitioners joining HODOS LAB to guide student teams.",
-      },
-    ],
-    ctaLabel: "READ LATEST NEWS",
-  },
-  "/contact": {
-    blocks: [
-      {
-        title: "WRITE TO US",
-        subtitle: SITE_CONFIG.contact.email,
-      },
-      {
-        title: "FOLLOW HODOS LAB",
-        subtitle: `${SITE_CONFIG.contact.instagramHandle} · LinkedIn · YouTube`,
-      },
-      {
-        title: "COLLABORATE",
-        subtitle: "Partner with student builders on real-world industry briefs.",
-      },
-    ],
-    ctaLabel: "OPEN CONTACT PAGE",
-  },
-  "/join": {
-    blocks: [
-      {
-        title: "APPLY TO BUILD",
-        subtitle: "Join a student squad and work on practical technical briefs.",
-      },
-      {
-        title: "MENTOR GUIDANCE",
-        subtitle: "Receive direct feedback from experienced industry professionals.",
-      },
-      {
-        title: "PROOF OF SKILL",
-        subtitle: "Graduate with deployed projects and a verified engineering portfolio.",
-      },
-    ],
-    ctaLabel: "APPLY TO JOIN US",
+    ctaLabel: "GET INVOLVED",
   },
 };
 
@@ -194,7 +125,6 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
 
-  // Close menu on Escape key and lock background scroll while open
   useEffect(() => {
     if (!menuOpen) {
       setHoveredHref(null);
@@ -215,7 +145,7 @@ export function Navbar() {
 
   const activePreviewKey =
     hoveredHref ??
-    (OVERLAY_LINKS.find((l) =>
+    (PRIMARY_NAV_LINKS.find((l) =>
       l.href === "/" ? pathname === "/" : pathname.startsWith(l.href)
     )?.href ??
       "/");
@@ -226,7 +156,6 @@ export function Navbar() {
       {/* Persistent minimal top bar sitting above both Hero and Menu Overlay */}
       <header className="absolute inset-x-0 top-0 z-50">
         <div className="mx-auto flex h-24 max-w-[1440px] items-center justify-between px-6 sm:px-10 lg:px-14">
-          {/* Far left: Crisp inline vector HODOS LAB wordmark with subtle sheen */}
           <Link
             href="/"
             aria-label="HODOS LAB Home"
@@ -236,7 +165,7 @@ export function Navbar() {
             <HodosWordmark className="h-6 w-auto select-none sm:h-[26px]" />
           </Link>
 
-          {/* Far right: Morphing MENU <-> CLOSE toggle (no capsule/box) */}
+          {/* Morphing MENU <-> CLOSE toggle (calm 700ms ease) */}
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
@@ -245,10 +174,9 @@ export function Navbar() {
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             className="group relative inline-flex cursor-pointer items-center gap-3.5 rounded-sm text-[#FEE7D1] focus:outline-none focus-visible:ring-2 focus-visible:ring-copper/70"
           >
-            {/* Crossfading MENU / CLOSE label */}
             <span className="relative h-5 w-14 overflow-hidden text-right font-body text-sm font-semibold uppercase tracking-[0.16em]">
               <span
-                className={`absolute inset-0 flex items-center justify-end transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`absolute inset-0 flex items-center justify-end transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   menuOpen
                     ? "-translate-y-2.5 opacity-0"
                     : "translate-y-0 opacity-100 group-hover:text-[#D56630]"
@@ -257,7 +185,7 @@ export function Navbar() {
                 MENU
               </span>
               <span
-                className={`absolute inset-0 flex items-center justify-end text-[#D56630] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`absolute inset-0 flex items-center justify-end text-[#D56630] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   menuOpen
                     ? "translate-y-0 opacity-100"
                     : "translate-y-2.5 opacity-0"
@@ -267,27 +195,26 @@ export function Navbar() {
               </span>
             </span>
 
-            {/* 3 unequal horizontal bars that smoothly morph into an X */}
             <span
               aria-hidden="true"
               className="relative flex h-5 w-8 flex-col items-start justify-center"
             >
               <span
-                className={`absolute left-0 h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`absolute left-0 h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   menuOpen
                     ? "top-[9px] w-6 rotate-45 bg-[#FEE7D1]"
                     : "top-[2px] w-6 group-hover:w-7 group-hover:bg-[#D56630]"
                 }`}
               />
               <span
-                className={`absolute left-0 top-[9px] h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-350 ease-out ${
+                className={`absolute left-0 top-[9px] h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-500 ease-out ${
                   menuOpen
                     ? "w-0 opacity-0"
                     : "w-8 opacity-100 group-hover:bg-[#D56630]"
                 }`}
               />
               <span
-                className={`absolute left-0 h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`absolute left-0 h-[2.5px] rounded-full bg-[#FEE7D1] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   menuOpen
                     ? "top-[9px] w-6 -rotate-45 bg-[#FEE7D1]"
                     : "top-[16px] w-4.5 group-hover:w-6 group-hover:bg-[#D56630]"
@@ -298,14 +225,14 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Full-screen BridgeHub-style top-down curtain overlay */}
+      {/* Full-screen top-down curtain overlay (unhurried 850ms slide) */}
       <div
         id="hodos-navigation-overlay"
         role="dialog"
         aria-modal="true"
         aria-label="Site navigation"
         aria-hidden={!menuOpen}
-        className={`fixed inset-0 z-40 flex flex-col justify-between bg-[#4B0118] pt-24 text-[#FEE7D1] transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`fixed inset-0 z-40 flex flex-col justify-between bg-[#4B0118] pt-24 text-[#FEE7D1] transition-all duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
           menuOpen
             ? "pointer-events-auto visible translate-y-0 opacity-100"
             : "pointer-events-none invisible -translate-y-full opacity-0"
@@ -313,13 +240,13 @@ export function Navbar() {
       >
         {/* Split 2-column editorial body */}
         <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 overflow-y-auto px-6 sm:px-10 lg:grid-cols-12 lg:px-14">
-          {/* Left column: Clean vertical navigation links (NO numbers) */}
+          {/* Left column: 5 clean uppercase routes (NO numbers) */}
           <nav
-            aria-label="Full navigation"
+            aria-label="Main navigation"
             className="flex flex-col justify-center py-6 lg:col-span-4 lg:border-r lg:border-[#FEE7D1]/12 lg:pr-10"
           >
-            <ul className="space-y-2.5 sm:space-y-3">
-              {OVERLAY_LINKS.map((link, index) => {
+            <ul className="space-y-4 sm:space-y-5">
+              {PRIMARY_NAV_LINKS.map((link, index) => {
                 const isCurrent =
                   link.href === "/"
                     ? pathname === "/"
@@ -331,12 +258,12 @@ export function Navbar() {
                   <li
                     key={link.href}
                     style={{
-                      transitionDelay: menuOpen ? `${120 + index * 35}ms` : "0ms",
+                      transitionDelay: menuOpen ? `${180 + index * 65}ms` : "0ms",
                     }}
-                    className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       menuOpen
                         ? "translate-y-0 opacity-100"
-                        : "translate-y-4 opacity-0"
+                        : "translate-y-5 opacity-0"
                     }`}
                   >
                     <Link
@@ -345,7 +272,7 @@ export function Navbar() {
                       onMouseEnter={() => setHoveredHref(link.href)}
                       onFocus={() => setHoveredHref(link.href)}
                       onClick={() => setMenuOpen(false)}
-                      className={`inline-block font-display text-2xl font-bold uppercase tracking-tight transition-colors duration-200 sm:text-3xl ${
+                      className={`inline-block font-display text-3xl font-bold uppercase tracking-tight transition-colors duration-300 sm:text-4xl ${
                         isHighlighted
                           ? "text-[#D56630]"
                           : "text-[#FEE7D1]/45 hover:text-[#FEE7D1]"
@@ -359,39 +286,41 @@ export function Navbar() {
             </ul>
           </nav>
 
-          {/* Right column: Centered editorial preview blocks (BridgeHub-style) */}
+          {/* Right column: Centered editorial preview blocks with smooth dynamic entrance */}
           <div className="hidden lg:col-span-8 lg:flex lg:flex-col lg:items-center lg:justify-center lg:pl-12">
-            <div className="w-full max-w-2xl divide-y divide-[#FEE7D1]/10 text-center">
-              {preview.blocks.map((block, idx) => (
-                <div
-                  key={`${activePreviewKey}-${idx}`}
-                  style={{
-                    transitionDelay: menuOpen ? `${180 + idx * 55}ms` : "0ms",
-                  }}
-                  className={`py-7 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    menuOpen
-                      ? "translate-y-0 opacity-100"
-                      : "translate-y-4 opacity-0"
-                  }`}
-                >
-                  <h3 className="font-display text-2xl font-bold uppercase tracking-[0.04em] text-[#FEE7D1] xl:text-3xl">
-                    {block.title}
-                  </h3>
-                  <p className="mt-2 font-body text-xs tracking-wide text-[#FEE7D1]/55 sm:text-sm">
-                    {block.subtitle}
-                  </p>
+            {menuOpen && (
+              <div
+                key={activePreviewKey}
+                className="flex w-full max-w-2xl flex-col items-center text-center"
+              >
+                <div className="w-full divide-y divide-[#FEE7D1]/10">
+                  {preview.blocks.map((block, idx) => (
+                    <div
+                      key={`${activePreviewKey}-${idx}`}
+                      style={{ animationDelay: `${idx * 90}ms` }}
+                      className="animate-hodos-preview py-7"
+                    >
+                      <h3 className="font-display text-2xl font-bold uppercase tracking-[0.04em] text-[#FEE7D1] xl:text-3xl">
+                        {block.title}
+                      </h3>
+                      <p className="mt-2 font-body text-xs tracking-wide text-[#FEE7D1]/55 sm:text-sm">
+                        {block.subtitle}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
 
-            <Link
-              href={activePreviewKey}
-              tabIndex={menuOpen ? 0 : -1}
-              onClick={() => setMenuOpen(false)}
-              className="mt-4 inline-block border-b border-[#FEE7D1]/45 pb-1 font-body text-xs font-semibold uppercase tracking-[0.22em] text-[#FEE7D1]/85 transition-colors hover:border-[#D56630] hover:text-[#D56630]"
-            >
-              {preview.ctaLabel}
-            </Link>
+                <Link
+                  href={activePreviewKey}
+                  tabIndex={menuOpen ? 0 : -1}
+                  onClick={() => setMenuOpen(false)}
+                  style={{ animationDelay: "280ms" }}
+                  className="animate-hodos-preview mt-4 inline-block border-b border-[#FEE7D1]/45 pb-1 font-body text-xs font-semibold uppercase tracking-[0.22em] text-[#FEE7D1]/85 transition-colors duration-300 hover:border-[#D56630] hover:text-[#D56630]"
+                >
+                  {preview.ctaLabel}
+                </Link>
+              </div>
+            )}
           </div>
         </div>
 
