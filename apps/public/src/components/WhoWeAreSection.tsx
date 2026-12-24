@@ -147,13 +147,13 @@ export function WhoWeAreSection() {
   const { navigateWithTransition } = usePageTransition();
 
   return (
-    <section className="border-b border-[#4B0118]/12 bg-[#F5F0E7] text-[#211D1C]">
-      <div className="mx-auto max-w-[1440px] px-6 py-20 sm:px-10 sm:py-24 lg:px-14 lg:py-28">
+    <section className="flex min-h-svh items-center border-b border-[#4B0118]/12 bg-[#F5F0E7] text-[#211D1C]">
+      <div className="mx-auto w-full max-w-[1440px] px-6 py-20 sm:px-10 sm:py-24 lg:px-16 lg:py-24">
         {/* Top Row: Stacked WHO WE ARE + 2x2 Pillar Cards */}
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
           {/* Left: Bold Stacked Display Title */}
-          <div className="lg:col-span-4">
-            <h2 className="font-display text-[3.4rem] font-extrabold uppercase leading-[0.9] tracking-[-0.025em] sm:text-[4.2rem] xl:text-[4.75rem]">
+          <div className="lg:col-span-5">
+            <h2 className="font-display text-[3.8rem] font-extrabold uppercase leading-[0.89] tracking-[-0.025em] sm:text-[4.8rem] lg:text-[5.4rem] xl:text-[6.2rem]">
               <span className="block text-[#4B0118]">
                 <SplitRollWord word="WHO" />
               </span>
@@ -167,11 +167,11 @@ export function WhoWeAreSection() {
           </div>
 
           {/* Right: 2x2 Pillar Cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-7">
             {PILLARS.map((pillar) => (
               <div
                 key={`${pillar.line1}-${pillar.line2}`}
-                className="group flex items-center gap-5 rounded-2xl border border-[#4B0118]/12 bg-[#FBF7EF]/85 px-6 py-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D56630]/45 hover:bg-[#FBF7EF] hover:shadow-[0_14px_32px_-18px_rgba(75,1,24,0.22)]"
+                className="group flex items-center gap-5 rounded-2xl border border-[#4B0118]/12 bg-[#FBF7EF]/90 px-7 py-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D56630]/45 hover:bg-[#FBF7EF] hover:shadow-[0_14px_32px_-18px_rgba(75,1,24,0.22)] sm:py-8"
               >
                 <div className="text-[#4B0118] transition-colors duration-300 group-hover:text-[#D56630]">
                   {pillar.icon}
@@ -179,10 +179,10 @@ export function WhoWeAreSection() {
 
                 <span
                   aria-hidden="true"
-                  className="h-10 w-px shrink-0 bg-[#4B0118]/12"
+                  className="h-11 w-px shrink-0 bg-[#4B0118]/14"
                 />
 
-                <div className="font-heading text-base font-bold leading-snug text-[#4B0118] sm:text-[17px]">
+                <div className="font-heading text-base font-bold leading-snug text-[#4B0118] sm:text-lg">
                   <span className="block">{pillar.line1}</span>
                   <span className="block">{pillar.line2}</span>
                 </div>
@@ -192,11 +192,11 @@ export function WhoWeAreSection() {
         </div>
 
         {/* Horizontal Divider Rule */}
-        <hr className="my-12 border-t border-[#4B0118]/20" />
+        <hr className="my-12 border-t border-[#4B0118]/20 lg:my-16" />
 
         {/* Bottom Row: Editorial Description + Underlined CTA */}
         <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
-          <p className="max-w-3xl font-body text-base leading-relaxed text-[#211D1C]/85 sm:text-lg">
+          <p className="max-w-3xl font-body text-base leading-relaxed text-[#211D1C]/85 sm:text-xl sm:leading-relaxed">
             HODOS LAB is a student-driven technical innovation lab that bridges
             academic learning and real-world industry experience. We empower
             students through hands-on projects, expert mentorship, industry
