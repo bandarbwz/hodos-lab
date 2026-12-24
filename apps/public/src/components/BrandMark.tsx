@@ -40,12 +40,12 @@ export function BrandLogo({
 }
 
 /**
- * Inline pure-vector 3D-styled HODOS LAB "H" emblem.
- * Features softened rounded outer corners, smooth S-curve transitions,
- * a subtle extruded 3D depth layer, and a warm-ivory satin surface gradient.
+ * Inline pure-vector subtle 3D-styled HODOS LAB "H" emblem.
+ * Keeps softened rounded corners and smooth S-curve transitions with a
+ * whisper-light 2.5px dimensional rim and gentle satin-ivory gradient that
+ * integrates cleanly with the Deep Burgundy (#4B0118) background.
  */
 export function HodosEmblem({ className = "" }: { className?: string }) {
-  // Exact concentric S-curve H geometry with softened 14px outer corners & 8px tip fillets
   const topRightPillar =
     "M 415 202 C 415 210 409 211 403 203 A 128 128 0 0 0 314 148 C 308 146 306 142 306 135 L 306 14 A 14 14 0 0 1 320 0 L 401 0 A 14 14 0 0 1 415 14 Z";
   const mainSCurve =
@@ -55,7 +55,7 @@ export function HodosEmblem({ className = "" }: { className?: string }) {
 
   return (
     <svg
-      viewBox="-8 -8 442 432"
+      viewBox="-4 -4 426 414"
       shapeRendering="geometricPrecision"
       role="img"
       aria-label="HODOS LAB Emblem"
@@ -63,7 +63,7 @@ export function HodosEmblem({ className = "" }: { className?: string }) {
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        {/* Subtle warm-ivory satin 3D face gradient */}
+        {/* Gentle satin Warm Ivory gradient */}
         <linearGradient
           id="hodos-h-face"
           x1="0%"
@@ -71,61 +71,42 @@ export function HodosEmblem({ className = "" }: { className?: string }) {
           x2="100%"
           y2="100%"
         >
-          <stop offset="0%" stopColor="#FFF7ED" />
-          <stop offset="52%" stopColor="#FEE7D1" />
-          <stop offset="100%" stopColor="#DFBFA2" />
+          <stop offset="0%" stopColor="#FFF8F0" />
+          <stop offset="55%" stopColor="#FEE7D1" />
+          <stop offset="100%" stopColor="#F2D4B8" />
         </linearGradient>
 
-        {/* Extruded 3D side/depth gradient */}
-        <linearGradient
-          id="hodos-h-depth"
-          x1="0%"
-          y1="0%"
-          x2="100%"
-          y2="100%"
-        >
-          <stop offset="0%" stopColor="#A2432D" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#26000B" stopOpacity="0.95" />
-        </linearGradient>
-
-        {/* Soft ambient shadow behind the 3D emblem */}
+        {/* Whisper-soft integrated shadow */}
         <filter
           id="hodos-h-shadow"
-          x="-15%"
-          y="-15%"
-          width="140%"
-          height="140%"
+          x="-10%"
+          y="-10%"
+          width="125%"
+          height="125%"
         >
           <feDropShadow
             dx="0"
-            dy="14"
-            stdDeviation="12"
-            floodColor="#1C0008"
-            floodOpacity="0.55"
+            dy="4"
+            stdDeviation="5"
+            floodColor="#2A000C"
+            floodOpacity="0.22"
           />
         </filter>
       </defs>
 
-      {/* Extruded 3D depth back-layer */}
-      <g transform="translate(8, 10)" filter="url(#hodos-h-shadow)">
-        <path d={topRightPillar} fill="url(#hodos-h-depth)" />
-        <path d={mainSCurve} fill="url(#hodos-h-depth)" />
-        <path d={bottomLeftPillar} fill="url(#hodos-h-depth)" />
+      {/* Subtle 2.5px warm-copper dimensional rim */}
+      <g transform="translate(2.5, 3)" opacity="0.34" filter="url(#hodos-h-shadow)">
+        <path d={topRightPillar} fill="#A2432D" />
+        <path d={mainSCurve} fill="#A2432D" />
+        <path d={bottomLeftPillar} fill="#A2432D" />
       </g>
 
-      {/* Intermediate bevel step for smooth 3D edge */}
-      <g transform="translate(4, 5)">
-        <path d={topRightPillar} fill="#C69D7E" fillOpacity="0.45" />
-        <path d={mainSCurve} fill="#C69D7E" fillOpacity="0.45" />
-        <path d={bottomLeftPillar} fill="#C69D7E" fillOpacity="0.45" />
-      </g>
-
-      {/* Crisp foreground satin-ivory 3D face */}
+      {/* Clean foreground satin-ivory face */}
       <g
         fill="url(#hodos-h-face)"
         stroke="#FFFDF9"
-        strokeOpacity="0.35"
-        strokeWidth="1"
+        strokeOpacity="0.25"
+        strokeWidth="0.75"
       >
         <path d={topRightPillar} />
         <path d={mainSCurve} />
