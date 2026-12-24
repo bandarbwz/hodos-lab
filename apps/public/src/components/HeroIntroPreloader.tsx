@@ -10,8 +10,8 @@
  *      sliding smoothly in beside the symbol.
  *   4. (2.9s–3.5s) The intro lifts/dissolves smoothly into the live Hero.
  *
- * Plays once per browser session (`sessionStorage`) on opening the site,
- * supports click-to-skip, and skips immediately under `prefers-reduced-motion`.
+ * Plays every time the Home page (`/`) loads or refreshes, supports click-to-skip,
+ * and skips immediately under `prefers-reduced-motion`.
  */
 "use client";
 
@@ -37,7 +37,7 @@ export function HeroIntroPreloader() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (prefersReducedMotion || sessionStorage.getItem("hodos_intro_seen")) {
+    if (prefersReducedMotion) {
       setPhase("done");
       return;
     }
@@ -48,7 +48,6 @@ export function HeroIntroPreloader() {
     const tWordmark = window.setTimeout(() => setPhase("wordmark"), 1650);
     const tExit = window.setTimeout(() => setPhase("exit"), 2900);
     const tDone = window.setTimeout(() => {
-      sessionStorage.setItem("hodos_intro_seen", "1");
       setPhase("done");
     }, 3550);
 
@@ -76,7 +75,6 @@ export function HeroIntroPreloader() {
     <div
       aria-hidden="true"
       onClick={() => {
-        sessionStorage.setItem("hodos_intro_seen", "1");
         setPhase("done");
       }}
       className={`fixed inset-0 z-[60] cursor-pointer overflow-hidden bg-[#4B0118] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
