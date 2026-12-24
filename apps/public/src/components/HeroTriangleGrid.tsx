@@ -1,19 +1,18 @@
 /**
  * @file apps/public/src/components/HeroTriangleGrid.tsx
  * @description
- * Interactive + autonomous equilateral triangle lattice for the HODOS LAB
+ * Dynamic, interactive equilateral triangle lattice for the HODOS LAB
  * opening Hero section (`#4B0118`).
  *
  * Behavior:
- * 1. Draws a pure, single-density equilateral triangle wireframe lattice
- *    (`#660D22`) so every filled triangle stays 100% inside its exact cell
- *    and never spills across grid lines.
- * 2. Ambient autonomous motion: sparse, well-spaced triangles gently breathe
- *    in and out across the canvas using calm brand tones (`#A2432D`, `#D98D6E`,
- *    `#660D22`) at low opacity.
+ * 1. Pure single-density equilateral triangle wireframe lattice (`#660D22`)
+ *    so every filled triangle stays 100% inside its exact cell.
+ * 2. Autonomous top-to-bottom wave animation + automatic color shifting:
+ *    A smooth diagonal/vertical wave sweeps from top to bottom across the
+ *    grid while triangles smoothly cycle through Muted Copper (#A2432D),
+ *    Warm Copper (#D56630), Soft Rose (#D98D6E), and Dark Burgundy (#660D22).
  * 3. Interactive mouse response: moving the cursor illuminates nearby
- *    triangles smoothly inside their exact boundaries and fades them out
- *    gradually as the cursor moves away.
+ *    triangles with the same luminous brand colors and fades smoothly.
  */
 "use client";
 
@@ -25,14 +24,12 @@ interface TriangleCell {
   cx: number;
   cy: number;
   pts: [number, number, number, number, number, number];
-  /** Assigned brand tint for interactive & ambient shading. */
-  rgb: [number, number, number];
-  /** Current interactive glow intensity [0..1]. */
+  /** Interactive hover glow intensity [0..1]. */
   glow: number;
-  /** Ambient wave phase (only active on sparse ambient cells). */
-  ambientPhase: number;
-  /** Ambient peak alpha (0 for non-ambient cells). */
-  ambientMax: number;
+  /** Per-cell phase offset for organic wave & color cycling. */
+  phase: number;
+  /** Per-cell sparsity factor so not every cell lights up at once. */
+  sparsity: number;
 }
 
 const SIDE = 74;
@@ -40,23 +37,33 @@ const HALF = SIDE / 2;
 const TRI_H = (SIDE * Math.sqrt(3)) / 2;
 
 // Approved reference palette RGB tuples
-const COPPER: [number, number, number] = [162, 67, 45]; // #A2432D
-const WARM_COPPER: [number, number, number] = [213, 102, 48]; // #D56630
-const SOFT_ROSE: [number, number, number] = [217, 141, 110]; // #D98D6E
-const DARK_BURGUNDY: [number, number, number] = [102, 13, 34]; // #660D22
-
-const PALETTE: [number, number, number][] = [
-  COPPER,
-  COPPER,
-  SOFT_ROSE,
-  WARM_COPPER,
-  DARK_BURGUNDY,
+const COLOR_STOPS: [number, number, number][] = [
+  [102, 13, 34],   // #660D22 Dark Burgundy
+  [162, 67, 45],   // #A2432D Muted Copper
+  [213, 102, 48],  // #D56630 Warm Copper
+  [217, 141, 110], // #D98D6E Soft Rose
 ];
 
-/** Deterministic hash in [0, 1) so ambient triangle placement is non-repeating. */
+/** Deterministic hash in [0, 1) for non-repeating cell variation. */
 function hashCell(col: number, row: number): number {
   const n = Math.sin(col * 127.1 + row * 311.7) * 43758.5453123;
   return n - Math.floor(n);
+}
+
+/** Smoothly interpolates across COLOR_STOPS for a parameter u in [0, 1]. */
+function samplePalette(u: number): [number, number, number] {
+  const wrapped = ((u % 1) + 1) % 1;
+  const scaled = wrapped * COLOR_STOPS.length;
+  const idx = Math.floor(scaled) % COLOR_STOPS.length;
+  const next = (idx + 1) % COLOR_STOPS.length;
+  const f = scaled - Math.floor(scaled);
+  const c0 = COLOR_STOPS[idx];
+  const c1 = COLOR_STOPS[next];
+  return [
+    Math.round(c0[0] + (c1[0] - c0[0]) * f),
+    Math.round(c0[1] + (c1[1] - c0[1]) * f),
+    Math.round(c0[2] + (c1[2] - c0[2]) * f),
+  ];
 }
 
 export function HeroTriangleGrid() {
@@ -78,7 +85,6 @@ export function HeroTriangleGrid() {
     let cells: TriangleCell[] = [];
     let rafId = 0;
 
-    // Pointer position relative to canvas (-9999 when outside)
     const pointer = { x: -9999, y: -9999, active: false };
 
     function buildGrid() {
@@ -101,8 +107,6 @@ export function HeroTriangleGrid() {
 
         for (let col = -1; col <= cols; col++) {
           const xCenter = col * HALF;
-          // Single-density equilateral lattice parity:
-          // row 0, col 1 is UP; row 1, col 1 is DOWN, etc.
           const isUp = (((col + row) % 2) + 2) % 2 === 1;
 
           const pts: [number, number, number, number, number, number] = isUp
@@ -112,22 +116,15 @@ export function HeroTriangleGrid() {
           const cx = xCenter;
           const cy = isUp ? yTop + TRI_H * 0.66 : yTop + TRI_H * 0.34;
 
-          const h = hashCell(col, row);
-          const colorIdx = Math.floor(hashCell(col + 19, row + 7) * PALETTE.length);
-
-          // ~9% of cells participate in calm autonomous breathing
-          const isAmbient = h > 0.91;
-
           nextCells.push({
             col,
             row,
             cx,
             cy,
             pts,
-            rgb: PALETTE[colorIdx],
             glow: 0,
-            ambientPhase: hashCell(col + 5, row + 31) * Math.PI * 2,
-            ambientMax: isAmbient ? 0.14 + hashCell(col, row + 13) * 0.16 : 0,
+            phase: hashCell(col + 5, row + 31) * Math.PI * 2,
+            sparsity: hashCell(col, row),
           });
         }
       }
@@ -140,22 +137,20 @@ export function HeroTriangleGrid() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
-      const t = timeMs * 0.0009;
-      const hoverRadius = 175;
+      const t = timeMs * 0.001;
+      const hoverRadius = 185;
 
-      // 1. Draw pure equilateral triangle wireframe lattice (no double crossing)
+      // 1. Draw pure equilateral triangle wireframe lattice
       ctx.beginPath();
       const rows = Math.ceil(height / TRI_H) + 2;
       const cols = Math.ceil(width / SIDE) + 2;
 
-      // Horizontal lines
       for (let r = 0; r <= rows; r++) {
         const y = r * TRI_H;
         ctx.moveTo(0, y);
         ctx.lineTo(width, y);
       }
 
-      // 60-degree & 120-degree diagonal lines forming exact equilateral triangles
       for (let r = 0; r < rows; r++) {
         const y0 = r * TRI_H;
         const y1 = (r + 1) * TRI_H;
@@ -168,46 +163,58 @@ export function HeroTriangleGrid() {
         }
       }
 
-      ctx.strokeStyle = "rgba(102, 13, 34, 0.58)";
+      ctx.strokeStyle = "rgba(102, 13, 34, 0.56)";
       ctx.lineWidth = 0.75;
       ctx.stroke();
 
-      // 2. Draw ambient + interactive filled triangles (strictly inside each cell)
+      // 2. Top-to-bottom flowing wave + automatic color shifting + mouse glow
       for (let i = 0; i < cells.length; i++) {
         const cell = cells[i];
 
-        // Compute interactive target glow from cursor distance
+        // Smooth cursor illumination
         let targetGlow = 0;
         if (pointer.active && !prefersReducedMotion) {
-          const dx = cell.cx - pointer.x;
-          const dy = cell.cy - pointer.y;
-          const dist = Math.hypot(dx, dy);
+          const dist = Math.hypot(cell.cx - pointer.x, cell.cy - pointer.y);
           if (dist < hoverRadius) {
-            targetGlow = Math.pow(1 - dist / hoverRadius, 1.5);
+            targetGlow = Math.pow(1 - dist / hoverRadius, 1.45);
           }
         }
 
-        // Smooth rise & calm decay
         if (targetGlow > cell.glow) {
           cell.glow += (targetGlow - cell.glow) * 0.28;
         } else {
-          cell.glow *= 0.93;
+          cell.glow *= 0.92;
           if (cell.glow < 0.004) cell.glow = 0;
         }
 
-        // Autonomous ambient breathing alpha
-        const ambientAlpha =
-          cell.ambientMax > 0
-            ? prefersReducedMotion
-              ? cell.ambientMax * 0.75
-              : cell.ambientMax * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t + cell.ambientPhase)))
-            : 0;
+        // Top-to-bottom wave with gentle horizontal ripple
+        // Subtracting t*1.15 from cy*0.0065 moves crests downward from top to bottom
+        const waveArg =
+          cell.cy * 0.0065 -
+          t * 1.15 +
+          Math.sin(cell.cx * 0.004 + t * 0.6) * 0.8 +
+          cell.phase * 0.25;
+        const wave = 0.5 + 0.5 * Math.sin(waveArg);
 
-        const interactiveAlpha = cell.glow * 0.42;
-        const alpha = Math.min(0.55, ambientAlpha + interactiveAlpha);
+        // Keep wave calm & selective (only cells above sparsity threshold glow strongly)
+        const waveAlpha =
+          cell.sparsity > 0.68
+            ? prefersReducedMotion
+              ? 0.14
+              : Math.pow(wave, 2.2) * (0.14 + (cell.sparsity - 0.68) * 0.55)
+            : prefersReducedMotion
+              ? 0
+              : Math.pow(wave, 3.4) * 0.09;
+
+        const interactiveAlpha = cell.glow * 0.48;
+        const alpha = Math.min(0.58, waveAlpha + interactiveAlpha);
 
         if (alpha > 0.008) {
-          const [r, g, b] = cell.rgb;
+          // Automatic smooth color cycling over time + wave position
+          const colorCycle =
+            t * 0.14 + cell.cy * 0.0005 + cell.cx * 0.0003 + cell.phase * 0.1;
+          const [r, g, b] = samplePalette(colorCycle);
+
           ctx.beginPath();
           ctx.moveTo(cell.pts[0], cell.pts[1]);
           ctx.lineTo(cell.pts[2], cell.pts[3]);
