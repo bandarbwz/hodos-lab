@@ -19,12 +19,30 @@ function LogoAGlyph() {
     <svg
       viewBox="0 0 100 100"
       aria-hidden="true"
-      className="inline-block h-[0.76em] w-[0.82em] align-baseline"
+      className="inline-block h-[0.76em] w-[0.76em] align-baseline"
       fill="currentColor"
     >
       <path d="M 41 4 L 59 4 L 98 98 L 76 98 L 50 32 L 24 98 L 2 98 Z" />
     </svg>
   );
+}
+
+/**
+ * Compensates for lost font kerning when splitting words into per-character
+ * animated spans (especially tight uppercase pairs like CT, WT, AT, TA, TI).
+ */
+function getOpticalKernClass(prev: string | undefined, curr: string): string {
+  if (!prev) return "";
+  const pair = `${prev}${curr}`;
+  if (pair === "WT") return "-ml-[0.06em]";
+  if (pair === "CT") return "-ml-[0.04em]";
+  if (pair === "AT" || pair === "TA" || pair === "LT" || pair === "RT") {
+    return "-ml-[0.03em]";
+  }
+  if (pair === "RA" || pair === "CA" || pair === "AC" || pair === "OW") {
+    return "-ml-[0.02em]";
+  }
+  return "";
 }
 
 export function SplitRollWord({
@@ -42,12 +60,13 @@ export function SplitRollWord({
       {chars.map((char, idx) => {
         const glyph =
           useLogoA && char === "A" ? <LogoAGlyph /> : char;
+        const kernClass = getOpticalKernClass(chars[idx - 1], char);
 
         return (
           <span
             key={idx}
             aria-hidden="true"
-            className="relative inline-block overflow-hidden"
+            className={`relative inline-block overflow-hidden ${kernClass}`}
           >
             {/* Primary visible glyph — rolls up and out on hover */}
             <span

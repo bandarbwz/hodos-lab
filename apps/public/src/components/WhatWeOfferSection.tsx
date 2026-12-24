@@ -351,22 +351,31 @@ export function WhatWeOfferSection() {
     <section
       id="what-we-offer"
       aria-label="What We Offer"
-      className="relative scroll-mt-20 bg-[#F5F0E7] pt-6 pb-20 sm:pt-8 sm:pb-28"
+      className="relative scroll-mt-20 bg-[#F5F0E7] pt-0 pb-20 sm:pb-28"
     >
-      {/* Section Header — styled consistently with WHO WE ARE */}
+      {/* Top Divider + Editorial Meta Row (matching reference layout) */}
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <div className="border-b border-[#4B0118]/15 pb-8">
-          <p className="font-heading text-xs font-semibold uppercase tracking-[0.24em] text-[#D56630] sm:text-sm">
-            WHAT WE OFFER
-          </p>
-          <h2 className="mt-3 font-display text-[clamp(2.35rem,4.6vw,4rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.03em]">
-            <span className="flex flex-wrap gap-x-3.5 text-[#4B0118] sm:gap-x-5">
+        <div className="border-t border-[#4B0118]/18 pt-4">
+          <div className="flex items-center justify-between">
+            <span className="font-heading text-xs font-medium tracking-[0.2em] text-[#4B0118]/45">
+              02
+            </span>
+            <p className="font-heading text-xs font-semibold uppercase tracking-[0.24em] text-[#4B0118]/40 sm:text-sm">
+              WHAT WE OFFER
+            </p>
+          </div>
+        </div>
+
+        {/* Centered Two-Line Display Heading (long top line, shorter bottom line) */}
+        <div className="pt-12 pb-10 text-center sm:pt-16 sm:pb-12">
+          <h2 className="font-display text-[clamp(2.25rem,5vw,4.35rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em]">
+            <span className="flex flex-wrap items-center justify-center gap-x-3.5 text-[#4B0118] sm:gap-x-5">
               <SplitRollWord word="BUILT" />
               <SplitRollWord word="FOR" />
-            </span>
-            <span className="flex flex-wrap gap-x-3.5 text-[#D56630] sm:gap-x-5">
               <SplitRollWord word="PRACTICAL" useLogoA />
-              <SplitRollWord word="GROWTH" />
+            </span>
+            <span className="mt-1 flex flex-wrap items-center justify-center text-[#D56630]">
+              <SplitRollWord word="GROWTH." />
             </span>
           </h2>
         </div>
@@ -438,19 +447,20 @@ export function WhatWeOfferSection() {
                   }`}
                 >
                   <div className="grid h-full grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-                    {/* Left Column: Consistent aligned Index + Title, Description, WHO-WE-ARE-style CTA */}
+                    {/* Left Column: Inline Number with Dot beside Title at matching scale, Description, CTA */}
                     <div className="flex h-full flex-col justify-between lg:col-span-6">
                       <div>
-                        <span
-                          style={{ color: card.accent }}
-                          className="block font-heading text-sm font-bold tracking-[0.2em]"
-                        >
-                          {card.num}
-                        </span>
-
-                        <h3 className="mt-3 font-display text-2xl font-extrabold uppercase leading-[1.06] tracking-[-0.02em] sm:text-3xl lg:text-[2.1rem]">
-                          {card.title}
-                        </h3>
+                        <div className="flex items-start gap-3.5 sm:gap-4">
+                          <span
+                            style={{ color: card.accent }}
+                            className="shrink-0 font-display text-2xl font-extrabold leading-[1.06] tracking-[-0.02em] sm:text-3xl lg:text-[2.1rem]"
+                          >
+                            {card.num}.
+                          </span>
+                          <h3 className="font-display text-2xl font-extrabold uppercase leading-[1.06] tracking-[-0.02em] sm:text-3xl lg:text-[2.1rem]">
+                            {card.title}
+                          </h3>
+                        </div>
 
                         <p
                           style={{ color: card.mutedInk }}
