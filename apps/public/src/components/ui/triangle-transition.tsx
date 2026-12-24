@@ -4,12 +4,11 @@
  * HODOS LAB Equilateral Triangle Page Transition.
  *
  * Behavior:
- * - From the click origin, 72px SVG equilateral triangles expand in a smooth,
- *   snappy wave (`400ms` + `220ms` spread) to cover the viewport.
- * - While covered (brief `320ms` beat during route swap), the triangles
- *   flow continuously through HODOS LAB's Intro gradient (`#4B0118` -> `#7A1530`
- *   -> `#A2432D` -> `#D56630` -> `#D98D6E` -> `#FEE7D1`) with NO text overlay.
- * - Triangles shrink back outward in the same smooth wave to reveal the page.
+ * - Snappy, glitch-free 72px SVG equilateral triangle wave (`300ms` + `150ms`
+ *   spread) expanding from click origin with GPU-accelerated transforms.
+ * - While covered (`140ms` beat), triangles drift calmly (`0.16/s`) through
+ *   HODOS LAB's Intro gradient (`#4B0118` -> `#D56630` -> `#FEE7D1`).
+ * - Hides host BEFORE cancelling animations to guarantee zero end-frame flash.
  */
 "use client";
 
@@ -49,7 +48,7 @@ const VIEW_W = 1440;
 const VIEW_H = 840;
 const SIDE = 72;
 const HALF = SIDE / 2;
-const TRI_H = (SIDE * Math.sqrt(3)) / 2; // ~62.3538
+const TRI_H = (SIDE * Math.sqrt(3)) / 2;
 
 const SCENE = "cubic-bezier(0.76, 0, 0.24, 1)";
 
@@ -83,7 +82,7 @@ function hashCell(col: number, row: number): number {
 
 export function TriangleTransition({
   ref,
-  duration = 400,
+  duration = 300,
   className = "",
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -158,22 +157,32 @@ export function TriangleTransition({
       const delay = (i: number) => {
         const c = cells[i];
         if (!c) return 0;
-        return (Math.hypot(c.cx - ox, c.cy - oy) / far) * 220;
+        return (Math.hypot(c.cx - ox, c.cy - oy) / far) * 150;
       };
 
-      // Continuous Intro-style gradient flow across the triangles during transition
+      // Reset all polygons cleanly to initial colors and scale(0) before showing host
+      nodes.forEach((n, i) => {
+        n.getAnimations().forEach((a) => a.cancel());
+        n.style.transform = "scale(0)";
+        const c = cells[i];
+        if (c) {
+          n.setAttribute("fill", sampleSmoothGradient(c.spatial * 0.85 + 0.06 + c.jitter));
+        }
+      });
+
+      // Calm, gentle color drift across the triangles
       let rafId = 0;
       const startTime = performance.now();
       const tickColors = (now: number) => {
         const elapsed = (now - startTime) / 1000;
-        const shift = elapsed * 0.45;
+        const shift = elapsed * 0.16;
         for (let i = 0; i < cells.length; i++) {
           const poly = polyRefs.current[i];
           if (!poly) continue;
           const c = cells[i];
           poly.setAttribute(
             "fill",
-            sampleSmoothGradient(c.spatial * 0.95 + shift + c.jitter)
+            sampleSmoothGradient(c.spatial * 0.85 + 0.06 + shift + c.jitter)
           );
         }
         rafId = window.requestAnimationFrame(tickColors);
@@ -197,6 +206,8 @@ export function TriangleTransition({
           )
         );
 
+      // Wait one paint frame so initial scale(0) is committed before revealing host
+      await new Promise((r) => window.requestAnimationFrame(r));
       host.style.visibility = "visible";
       host.style.pointerEvents = "auto";
       if (!reduced) {
@@ -206,16 +217,21 @@ export function TriangleTransition({
       await play(true);
       await swap();
 
-      // Brief, smooth beat letting the Intro-style flowing triangles shine
+      // Short, smooth beat while covered
       if (!reduced) {
-        await new Promise((r) => window.setTimeout(r, 320));
+        await new Promise((r) => window.setTimeout(r, 140));
       }
 
       await play(false);
-      window.cancelAnimationFrame(rafId);
-      nodes.forEach((n) => n.getAnimations().forEach((a) => a.cancel()));
+
+      // Hide host FIRST before cancelling animations to prevent any 1-frame flash
       host.style.visibility = "hidden";
       host.style.pointerEvents = "";
+      window.cancelAnimationFrame(rafId);
+      nodes.forEach((n) => {
+        n.getAnimations().forEach((a) => a.cancel());
+        n.style.transform = "scale(0)";
+      });
       busy.current = false;
     },
   }));
@@ -245,11 +261,12 @@ export function TriangleTransition({
               }}
               data-tri
               points={cell.points}
-              fill={sampleSmoothGradient(cell.spatial * 0.95 + cell.jitter)}
+              fill={sampleSmoothGradient(cell.spatial * 0.85 + 0.06 + cell.jitter)}
               style={{
                 transformOrigin: `${cell.cx.toFixed(1)}px ${cell.cy.toFixed(1)}px`,
                 transformBox: "view-box",
                 transform: "scale(0)",
+                willChange: "transform",
               }}
             />
           ))}
