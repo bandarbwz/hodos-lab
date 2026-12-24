@@ -388,9 +388,7 @@ export function HeroToWhoWeAre() {
               whoContentP > 0.05 ? "pointer-events-auto" : "pointer-events-none"
             }`}
           >
-            <hr className="my-8 border-t border-[#4B0118]/20 lg:my-10" />
-
-            <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="mt-8 flex flex-col items-start justify-between gap-6 lg:mt-10 lg:flex-row lg:items-end">
               <p className="max-w-3xl font-body text-sm leading-relaxed text-[#211D1C]/85 sm:text-base lg:text-lg">
                 HODOS LAB is a student-driven technical innovation lab that
                 bridges academic learning and real-world industry experience. We

@@ -353,11 +353,13 @@ export function WhatWeOfferSection() {
       aria-label="What We Offer"
       className="relative scroll-mt-20 bg-[#F5F0E7] pt-0 pb-20 sm:pb-28"
     >
-      {/* Section Header — left-aligned muted label, centered two-line heading */}
+      {/* Section Header — top divider, left-aligned muted label, centered two-line heading */}
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <p className="font-heading text-xs font-semibold uppercase tracking-[0.24em] text-[#4B0118]/45 sm:text-sm">
-          WHAT WE OFFER
-        </p>
+        <div className="border-t border-[#4B0118]/18 pt-6">
+          <p className="font-heading text-xs font-semibold uppercase tracking-[0.24em] text-[#4B0118]/45 sm:text-sm">
+            WHAT WE OFFER
+          </p>
+        </div>
 
         {/* Centered Two-Line Display Heading (long top line, shorter bottom line, no period) */}
         <div className="pt-5 pb-6 text-center sm:pt-6 sm:pb-8">
