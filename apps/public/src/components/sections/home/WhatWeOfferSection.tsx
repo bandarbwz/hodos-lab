@@ -285,9 +285,9 @@ function InteractiveFocusList({ card }: { card: OfferingCard }) {
               type="button"
               onClick={() => setActiveIndex(idx)}
               aria-expanded={isOpen}
-              className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left sm:px-6 sm:py-5"
+              className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left sm:gap-4 sm:px-6 sm:py-5"
             >
-              <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-3 sm:gap-3.5">
                 <span
                   style={{ color: card.accent }}
                   className="font-heading text-xs font-bold tracking-[0.14em]"
@@ -296,7 +296,7 @@ function InteractiveFocusList({ card }: { card: OfferingCard }) {
                 </span>
                 <span
                   style={{ color: card.ink }}
-                  className="font-heading text-sm font-bold tracking-[-0.01em] sm:text-base"
+                  className="font-heading text-[13px] font-bold tracking-[-0.01em] sm:text-base"
                 >
                   {item.title}
                 </span>
@@ -319,7 +319,7 @@ function InteractiveFocusList({ card }: { card: OfferingCard }) {
               <div className="overflow-hidden">
                 <p
                   style={{ color: card.mutedInk }}
-                  className="px-5 pb-5 pl-12 font-body text-sm leading-relaxed sm:px-6 sm:pb-5 sm:pl-13"
+                  className="px-4 pb-4 pl-10 font-body text-xs leading-relaxed sm:px-6 sm:pb-5 sm:pl-13 sm:text-sm"
                 >
                   {item.detail}
                 </p>
@@ -363,8 +363,8 @@ export function WhatWeOfferSection() {
 
         {/* Centered Two-Line Display Heading (long top line, shorter bottom line, no period) */}
         <div className="pt-5 pb-6 text-center sm:pt-6 sm:pb-8">
-          <h2 className="font-display text-[clamp(2.25rem,5vw,4.35rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.02em]">
-            <span className="flex flex-wrap items-center justify-center gap-x-3.5 text-[#4B0118] sm:gap-x-5">
+          <h2 className="font-display text-[clamp(1.75rem,7.8vw,4.35rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.02em]">
+            <span className="flex flex-wrap items-center justify-center gap-x-2.5 text-[#4B0118] sm:gap-x-5">
               <SplitRollWord word="BUILT" />
               <SplitRollWord word="FOR" />
               <SplitRollWord word="PRACTICAL" useLogoA />
@@ -377,10 +377,12 @@ export function WhatWeOfferSection() {
       </div>
 
       {/* Full-width Sticky-Cascade Folder Stack */}
-      <div className="mx-auto mt-2 max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <div className="relative flex flex-col gap-14 pb-6">
+      <div className="mx-auto mt-2 max-w-[1440px] px-4 sm:px-10 lg:px-14">
+        <div className="relative flex flex-col gap-10 pb-6 md:gap-14">
           {OFFERING_CARDS.map((card, index) => {
-            const stickyTopPx = 80 + index * 42;
+            const mobileStickyTopPx = 64 + index * 32;
+            const desktopStickyTopPx = 80 + index * 42;
+            const mobileOffsetPct = index * 15;
 
             return (
               <article
@@ -389,25 +391,31 @@ export function WhatWeOfferSection() {
                   cardRefs.current[index] = el;
                 }}
                 data-dark-nav-surface={card.isDark ? "true" : undefined}
-                style={{
-                  top: `${stickyTopPx}px`,
-                  zIndex: index + 1,
-                  scrollMarginTop: `${stickyTopPx}px`,
-                }}
-                className="sticky"
+                style={
+                  {
+                    "--sticky-top-mobile": `${mobileStickyTopPx}px`,
+                    "--sticky-top-desktop": `${desktopStickyTopPx}px`,
+                    zIndex: index + 1,
+                    scrollMarginTop: `${desktopStickyTopPx}px`,
+                  } as React.CSSProperties
+                }
+                className="sticky top-[var(--sticky-top-mobile)] md:top-[var(--sticky-top-desktop)]"
               >
-                {/* Angled Folder Tab — short crisp label so all 6 tabs interlock cleanly */}
+                {/* Angled Folder Tab — number-only on mobile (< md) so all 6 fit cleanly, number + label on md+ */}
                 <div className="relative z-10 flex items-end">
                   <button
                     type="button"
                     onClick={() => scrollToCard(index)}
-                    style={{
-                      marginLeft: `clamp(0px, ${card.tabOffsetPct}%, 72%)`,
-                      backgroundColor: card.tabSurface,
-                      color: card.ink,
-                      borderColor: card.border,
-                    }}
-                    className="group relative inline-flex cursor-pointer items-center gap-2.5 rounded-t-2xl border border-r-0 border-b-0 px-5 pt-3 pb-2.5 pr-7 text-left transition-colors duration-300"
+                    style={
+                      {
+                        "--tab-offset-mobile": `${mobileOffsetPct}%`,
+                        "--tab-offset-desktop": `${card.tabOffsetPct}%`,
+                        backgroundColor: card.tabSurface,
+                        color: card.ink,
+                        borderColor: card.border,
+                      } as React.CSSProperties
+                    }
+                    className="group relative ml-[var(--tab-offset-mobile)] inline-flex cursor-pointer items-center gap-2 rounded-t-xl border border-r-0 border-b-0 px-3.5 pt-2 pb-2 pr-5 text-left transition-colors duration-300 md:ml-[var(--tab-offset-desktop)] md:gap-2.5 md:rounded-t-2xl md:px-5 md:pt-3 md:pb-2.5 md:pr-7"
                   >
                     <span
                       style={{ color: card.accent }}
@@ -415,7 +423,7 @@ export function WhatWeOfferSection() {
                     >
                       {card.num}
                     </span>
-                    <span className="font-heading text-xs font-bold uppercase tracking-[0.06em] whitespace-nowrap sm:text-sm">
+                    <span className="hidden font-heading text-xs font-bold uppercase tracking-[0.06em] whitespace-nowrap md:inline md:text-sm">
                       {card.tabTitle}
                     </span>
                     {/* Angled folder-tab right bevel */}
@@ -425,7 +433,7 @@ export function WhatWeOfferSection() {
                         backgroundColor: card.tabSurface,
                         borderColor: card.border,
                       }}
-                      className="pointer-events-none absolute top-[-1px] -right-5 bottom-0 w-7 origin-bottom-left skew-x-[28deg] rounded-tr-md border-t border-r"
+                      className="pointer-events-none absolute top-[-1px] -right-4 bottom-0 w-5 origin-bottom-left skew-x-[28deg] rounded-tr-md border-t border-r md:-right-5 md:w-7"
                     />
                   </button>
                 </div>
@@ -437,35 +445,35 @@ export function WhatWeOfferSection() {
                     color: card.ink,
                     borderColor: card.border,
                   }}
-                  className={`relative -mt-px min-h-[400px] rounded-2xl border p-7 shadow-[0_-14px_38px_-18px_rgba(33,29,28,0.22)] sm:min-h-[430px] sm:p-10 lg:min-h-[440px] lg:p-12 ${
+                  className={`relative -mt-px rounded-2xl border p-5 shadow-[0_-14px_38px_-18px_rgba(33,29,28,0.22)] sm:p-8 md:min-h-[430px] md:p-10 lg:min-h-[440px] lg:p-12 ${
                     card.tabOffsetPct === 0 ? "rounded-tl-none" : ""
                   }`}
                 >
-                  <div className="grid h-full grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+                  <div className="grid h-full grid-cols-1 items-start gap-5 sm:gap-7 lg:grid-cols-12 lg:gap-12">
                     {/* Left Column: Inline Number with Dot beside Title at matching scale, Description, CTA */}
                     <div className="flex h-full flex-col justify-between lg:col-span-6">
                       <div>
-                        <div className="flex items-start gap-3.5 sm:gap-4">
+                        <div className="flex items-start gap-2.5 sm:gap-4">
                           <span
                             style={{ color: card.accent }}
-                            className="shrink-0 font-display text-2xl font-extrabold leading-[1.06] tracking-[-0.02em] sm:text-3xl lg:text-[2.1rem]"
+                            className="shrink-0 font-display text-xl font-extrabold leading-[1.06] tracking-[-0.02em] sm:text-3xl lg:text-[2.1rem]"
                           >
                             {card.num}.
                           </span>
-                          <h3 className="font-display text-2xl font-extrabold uppercase leading-[1.06] tracking-[-0.02em] sm:text-3xl lg:text-[2.1rem]">
+                          <h3 className="font-display text-xl font-extrabold uppercase leading-[1.06] tracking-[-0.02em] sm:text-3xl lg:text-[2.1rem]">
                             {card.title}
                           </h3>
                         </div>
 
                         <p
                           style={{ color: card.mutedInk }}
-                          className="mt-5 max-w-xl font-body text-sm leading-relaxed sm:text-base lg:text-[17px]"
+                          className="mt-3 max-w-xl font-body text-[13px] leading-relaxed sm:mt-5 sm:text-base lg:text-[17px]"
                         >
                           {card.description}
                         </p>
                       </div>
 
-                      <div className="mt-8 pt-2">
+                      <div className="mt-4 pt-1 sm:mt-8 sm:pt-2">
                         <a
                           href={card.ctaHref}
                           onClick={(e) => {

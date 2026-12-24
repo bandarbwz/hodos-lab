@@ -173,7 +173,7 @@ function HeadlineBlock({
   const mainColor = surfaceMode === "light" ? "#4B0118" : "#FEE7D1";
 
   return (
-    <div className="font-display text-[3.4rem] font-extrabold uppercase leading-[0.92] tracking-[-0.025em] sm:text-[4.6rem] md:text-[5.2rem] lg:text-[5.5rem] xl:text-[6.2rem]">
+    <div className="font-display text-[clamp(2.35rem,11.5vw,3.3rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.025em] sm:text-[4.6rem] md:text-[5.2rem] lg:text-[5.5rem] xl:text-[6.2rem]">
       <MorphLine
         heroWord="WHERE"
         whoWord="WHO"
@@ -300,15 +300,15 @@ export function HeroToWhoWeAre() {
         />
 
         {/* Layer 3: Dual-clipped Foreground Stage for Instant Color Inversion */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-col justify-center px-6 pt-14 sm:px-10 lg:px-14">
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-col justify-start px-5 pt-20 pb-6 sm:px-10 sm:pt-24 lg:justify-center lg:px-14 lg:pt-14 lg:pb-0">
           <p
             style={{ opacity: Math.max(0, 1 - progress * 2.8) }}
-            className="font-body text-xs font-medium uppercase tracking-[0.24em] text-[#FEE7D1]/65 sm:text-sm"
+            className="font-body text-[11px] font-medium uppercase tracking-[0.22em] text-[#FEE7D1]/65 sm:text-sm sm:tracking-[0.24em]"
           >
             HODOS LAB &nbsp;·&nbsp; CYBER JAYA &nbsp;·&nbsp; EST. 2027
           </p>
 
-          <div className="mt-4 grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="mt-3 grid w-full grid-cols-1 items-center gap-5 sm:mt-4 sm:gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Left: Dual-clipped Headline (instantly dark #4B0118 wherever the ivory sheet reaches!) */}
             <div ref={headlineRef} className="relative lg:col-span-5">
               {/* Warm Ivory version clipped ABOVE the rising sheet */}
@@ -336,16 +336,6 @@ export function HeroToWhoWeAre() {
               >
                 <HeadlineBlock switched={switched} surfaceMode="light" />
               </div>
-
-              {/* Mobile-only H emblem */}
-              <div
-                style={{ opacity: emblemOpacity.toFixed(3) }}
-                className={`mt-8 flex justify-center lg:hidden ${
-                  switched ? "hidden" : "flex"
-                }`}
-              >
-                <HodosEmblem className="animate-hodos-float h-auto w-[190px] select-none sm:w-[240px]" />
-              </div>
             </div>
 
             {/* Right: 2x2 Single-Line Pillar Cards (scroll-driven, zero ghosting on fast scroll) */}
@@ -354,23 +344,23 @@ export function HeroToWhoWeAre() {
                 opacity: whoContentP.toFixed(3),
                 transform: `translate3d(0, ${whoTranslateY.toFixed(1)}px, 0)`,
               }}
-              className={`grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7 will-change-transform ${
+              className={`grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4 lg:col-span-7 will-change-transform ${
                 whoContentP > 0.05 ? "pointer-events-auto" : "pointer-events-none"
               }`}
             >
               {PILLARS.map((pillar) => (
                 <div
                   key={pillar.label}
-                  className="group flex items-center gap-4 rounded-2xl border border-[#4B0118]/12 bg-[#FBF7EF]/92 px-6 py-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D56630]/45 hover:bg-[#FBF7EF] hover:shadow-[0_14px_32px_-18px_rgba(75,1,24,0.22)] sm:py-7"
+                  className="group flex items-center gap-3.5 rounded-xl border border-[#4B0118]/12 bg-[#FBF7EF]/92 px-4 py-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D56630]/45 hover:bg-[#FBF7EF] hover:shadow-[0_14px_32px_-18px_rgba(75,1,24,0.22)] sm:gap-4 sm:rounded-2xl sm:px-6 sm:py-6 lg:py-7"
                 >
-                  <div className="text-[#4B0118] transition-colors duration-300 group-hover:text-[#D56630]">
+                  <div className="scale-90 text-[#4B0118] transition-colors duration-300 group-hover:text-[#D56630] sm:scale-100">
                     {pillar.icon}
                   </div>
                   <span
                     aria-hidden="true"
-                    className="h-9 w-px shrink-0 bg-[#4B0118]/14"
+                    className="h-6 w-px shrink-0 bg-[#4B0118]/14 sm:h-9"
                   />
-                  <span className="whitespace-nowrap font-heading text-sm font-bold text-[#4B0118] sm:text-base xl:text-[17px]">
+                  <span className="whitespace-nowrap font-heading text-xs font-bold text-[#4B0118] sm:text-base xl:text-[17px]">
                     {pillar.label}
                   </span>
                 </div>
@@ -384,12 +374,12 @@ export function HeroToWhoWeAre() {
               opacity: whoContentP.toFixed(3),
               transform: `translate3d(0, ${whoTranslateY.toFixed(1)}px, 0)`,
             }}
-            className={`will-change-transform ${
+            className={`mt-5 lg:mt-10 will-change-transform ${
               whoContentP > 0.05 ? "pointer-events-auto" : "pointer-events-none"
             }`}
           >
-            <div className="mt-8 flex flex-col items-start justify-between gap-6 lg:mt-10 lg:flex-row lg:items-end">
-              <p className="max-w-3xl font-body text-sm leading-relaxed text-[#211D1C]/85 sm:text-base lg:text-lg">
+            <div className="flex flex-col items-start justify-between gap-4 sm:gap-6 lg:flex-row lg:items-end">
+              <p className="max-w-3xl font-body text-[13px] leading-relaxed text-[#211D1C]/85 sm:text-base lg:text-lg">
                 HODOS LAB is a student-driven technical innovation lab that
                 bridges academic learning and real-world industry experience. We
                 empower students through hands-on projects, expert mentorship,

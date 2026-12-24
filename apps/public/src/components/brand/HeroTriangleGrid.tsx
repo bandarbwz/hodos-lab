@@ -246,6 +246,7 @@ export function HeroTriangleGrid() {
               stroke="#7A1530"
               strokeOpacity="0.45"
               strokeWidth="0.7"
+              vectorEffect="non-scaling-stroke"
             />
             <line
               x1="0"
@@ -255,6 +256,7 @@ export function HeroTriangleGrid() {
               stroke="#7A1530"
               strokeOpacity="0.45"
               strokeWidth="0.7"
+              vectorEffect="non-scaling-stroke"
             />
             <path
               d={`M 0 ${TRI_H} L ${HALF} 0 L ${SIDE} ${TRI_H} M 0 ${TRI_H} L ${HALF} ${TRI_H * 2} L ${SIDE} ${TRI_H}`}
@@ -262,6 +264,7 @@ export function HeroTriangleGrid() {
               stroke="#7A1530"
               strokeOpacity="0.45"
               strokeWidth="0.7"
+              vectorEffect="non-scaling-stroke"
             />
           </pattern>
 
