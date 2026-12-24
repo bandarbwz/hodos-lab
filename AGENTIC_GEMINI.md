@@ -59,8 +59,8 @@ We build in strict, clean phases — **Frontend first → Admin Frontend → Bac
 ### In Progress (Next Up)
 - [ ] **Phase 1.1 — Home Page (`/`) Redesign (Section by Section)**
   - [x] Header / Minimal Top Bar (`HODOS LAB` left + plain `MENU` with 3 unequal bars right + full-screen navigation overlay)
-  - [x] Section 1: Opening Hero (`#500D24`, full-bleed equilateral triangle grid + calm scattered brand triangles, `HODOS LAB · CYBER JAYA · EST. 2027`, stacked `WHERE / SKILLS / MEET / INDUSTRY` in Montserrat ExtraBold, flat borderless original `H` emblem on right) — *ready for user review*
-  - [ ] Section 2: About Preview (Who We Are)
+  - [x] Section 1: Opening Hero (`#4B0118`, equilateral triangle grid, `WHERE / SKILLS / MEET / INDUSTRY` with SplitRollWord hover, floating 3D `H` emblem)
+  - [x] Section 2: Who We Are (`WhoWeAreSection.tsx` — stacked `WHO / WE / ARE` + 2x2 geometric icon pillar cards + divider + underlined `/about` CTA)
   - [ ] Section 3: Featured Workshops
   - [ ] Section 4: Featured Projects
   - [ ] Section 5: Achievements Highlight
@@ -111,3 +111,4 @@ We build in strict, clean phases — **Frontend first → Admin Frontend → Bac
 | 2026-12-25 | Glitch-Free Triangle Transition & Calmer Flow | Eliminated start/end animation flashes (pre-paint reset, `willChange: "transform"`, hiding host before cancelling animations), shortened hold delay to `140ms` (`300ms` wave + `150ms` spread), and slowed triangle color drift (`0.16/s`) for a calm, eye-friendly flow. |
 | 2026-12-25 | 60fps Canvas Triangle Transition (Silky Uncover) | Rewrote `TriangleTransition` onto a single HiDPI `<canvas>` (`<1ms/frame`) eliminating all SVG DOM frame drops and subpixel edge dots, with `520ms` cover, `200ms` hold, and a calmer `640ms` silky outward uncover wave. |
 | 2026-12-25 | Hero Split-Roll Text Hover Animation | Added `SplitRollWord.tsx` for staggered per-character vertical slot-roll hover animation (`24ms` stagger, `480ms` ease) on `WHERE / SKILLS / MEET / INDUSTRY` while preserving exact font, size, color, and alignment. |
+| 2026-12-25 | Home Section 2 — WHO WE ARE Redesign | Built `WhoWeAreSection.tsx` on Warm Ivory (`#F5F0E7`) with stacked `WHO / WE / ARE` (`#4B0118` & `#D56630`) + SplitRollWord hover, 2x2 geometric icon pillar cards, full-width rule, mission copy, and copper-underlined `/about` CTA wired to `TriangleTransition`. |
