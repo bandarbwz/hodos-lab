@@ -1,14 +1,30 @@
+/**
+ * @file apps/public/src/app/contact/page.tsx
+ * @description
+ * Public Contact Us Page (`/contact`).
+ * Displays official HODOS LAB channels from `src/config/site.ts` and submits
+ * messages via `submitContactMessage()` in `src/lib/contentService.ts`
+ * (wired to `POST /api/v1/public/contact-messages` in Phase 3).
+ */
 "use client";
 
 import React, { useState } from "react";
 import { CheckCircle2, Instagram, Linkedin, Mail, Youtube } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
+import { SITE_CONFIG } from "@/config/site";
+import { submitContactMessage } from "@/lib/contentService";
 
 export default function ContactPage() {
   const [sent, setSent] = useState(false);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    await submitContactMessage({
+      name: String(formData.get("name") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      message: String(formData.get("message") ?? ""),
+    });
     setSent(true);
   }
 
@@ -36,7 +52,7 @@ export default function ContactPage() {
 
             <div className="space-y-3">
               <a
-                href="mailto:hodos.lab@gmail.com"
+                href={`mailto:${SITE_CONFIG.contact.email}`}
                 className="flex items-center gap-3.5 rounded-2xl border border-burgundy/12 bg-cream p-4 transition-colors hover:border-burgundy/35"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-burgundy text-ivory">
@@ -47,13 +63,13 @@ export default function ContactPage() {
                     Email
                   </p>
                   <p className="text-sm font-semibold text-charcoal">
-                    hodos.lab@gmail.com
+                    {SITE_CONFIG.contact.email}
                   </p>
                 </div>
               </a>
 
               <a
-                href="https://instagram.com/hodos.lab"
+                href={SITE_CONFIG.contact.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-3.5 rounded-2xl border border-burgundy/12 bg-cream p-4 transition-colors hover:border-burgundy/35"
@@ -66,13 +82,13 @@ export default function ContactPage() {
                     Instagram
                   </p>
                   <p className="text-sm font-semibold text-charcoal">
-                    @hodos.lab
+                    {SITE_CONFIG.contact.instagramHandle}
                   </p>
                 </div>
               </a>
 
               <a
-                href="https://linkedin.com"
+                href={SITE_CONFIG.contact.linkedinUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-3.5 rounded-2xl border border-burgundy/12 bg-cream p-4 transition-colors hover:border-burgundy/35"
@@ -85,13 +101,13 @@ export default function ContactPage() {
                     LinkedIn
                   </p>
                   <p className="text-sm font-semibold text-charcoal">
-                    HODOS LAB
+                    {SITE_CONFIG.name}
                   </p>
                 </div>
               </a>
 
               <a
-                href="https://youtube.com"
+                href={SITE_CONFIG.contact.youtubeUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-3.5 rounded-2xl border border-burgundy/12 bg-cream p-4 transition-colors hover:border-burgundy/35"
@@ -104,7 +120,7 @@ export default function ContactPage() {
                     YouTube
                   </p>
                   <p className="text-sm font-semibold text-charcoal">
-                    HODOS LAB
+                    {SITE_CONFIG.name}
                   </p>
                 </div>
               </a>

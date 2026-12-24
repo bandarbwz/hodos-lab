@@ -301,7 +301,7 @@ export const MOCK_NEWS: NewsItem[] = [
     title: "Save the Date: Spring Demo Day & Portfolio Showcase",
     summary:
       "Our next public showcase is in preparation — stay tuned for project announcements and mentor panels.",
-    publishedAt: "Coming Soon",
+    publishedAt: "Spring 2027",
     status: "coming_soon",
     isFeatured: false,
   },

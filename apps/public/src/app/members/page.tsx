@@ -1,9 +1,16 @@
+/**
+ * @file apps/public/src/app/members/page.tsx
+ * @description
+ * Public Members Page (`/members`).
+ * Displays HODOS LAB team members with department filters:
+ * `All`, `Core Team`, `Technical`, `Creative`, `Operations`.
+ */
 "use client";
 
 import React, { useState } from "react";
 import { Github, Linkedin } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
-import { MOCK_MEMBERS } from "@/data/mockContent";
+import { getPublicMembers } from "@/lib/contentService";
 import type { MemberDepartment } from "@hodos/shared";
 
 const DEPARTMENTS: Array<"All" | MemberDepartment> = [
@@ -16,8 +23,9 @@ const DEPARTMENTS: Array<"All" | MemberDepartment> = [
 
 export default function MembersPage() {
   const [activeDept, setActiveDept] = useState<"All" | MemberDepartment>("All");
+  const members = getPublicMembers();
 
-  const filtered = MOCK_MEMBERS.filter((member) =>
+  const filtered = members.filter((member) =>
     activeDept === "All" ? true : member.department === activeDept
   );
 

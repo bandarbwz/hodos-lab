@@ -1,3 +1,10 @@
+/**
+ * @file apps/public/src/app/about/page.tsx
+ * @description
+ * Public About Page (`/about`).
+ * Presents HODOS LAB's identity, Vision & Mission, 6 core offerings, and the
+ * 4-stage "From Learning to Building" journey derived from official brand docs.
+ */
 import React from "react";
 import { PageHero } from "@/components/PageHero";
 

@@ -1,9 +1,17 @@
+/**
+ * @file apps/public/src/app/projects/page.tsx
+ * @description
+ * Public Projects Page (`/projects`).
+ * Confirmed filter tabs: `All`, `Software`, `AI`, `Other`.
+ * Each `ProjectCard` includes website preview, GitHub/LinkedIn/Site links,
+ * and an expandable list of student builders who created the project.
+ */
 "use client";
 
 import React, { useState } from "react";
 import { PageHero } from "@/components/PageHero";
 import { ProjectCard } from "@/components/ProjectCard";
-import { MOCK_PROJECTS } from "@/data/mockContent";
+import { getPublicProjects } from "@/lib/contentService";
 import type { ProjectCategory } from "@hodos/shared";
 
 const FILTERS: Array<"All" | ProjectCategory> = [
@@ -17,8 +25,9 @@ export default function ProjectsPage() {
   const [activeFilter, setActiveFilter] = useState<"All" | ProjectCategory>(
     "All"
   );
+  const projects = getPublicProjects();
 
-  const filtered = MOCK_PROJECTS.filter((project) =>
+  const filtered = projects.filter((project) =>
     activeFilter === "All" ? true : project.category === activeFilter
   );
 
@@ -50,7 +59,7 @@ export default function ProjectsPage() {
         </div>
 
         {/* Projects Grid */}
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}

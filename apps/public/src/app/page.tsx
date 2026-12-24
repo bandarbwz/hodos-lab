@@ -1,3 +1,21 @@
+/**
+ * @file apps/public/src/app/page.tsx
+ * @description
+ * HODOS LAB Public Home Page (`/`).
+ * Renders the 9 wireframe sections in order:
+ *   1. Hero
+ *   2. About Preview (Who We Are)
+ *   3. Featured Workshops
+ *   4. Featured Projects
+ *   5. Achievements Highlight
+ *   6. Members Preview
+ *   7. Latest News Preview
+ *   8. Partner Logo Bar (Home-only scrolling marquee)
+ *   9. Join Us CTA
+ *
+ * Data Access: All content is fetched via `src/lib/contentService.ts`
+ * so swapping to live Supabase/API data in Phase 3 requires zero UI changes.
+ */
 import React from "react";
 import Link from "next/link";
 import {
@@ -12,23 +30,23 @@ import { ConcentricArcs, DotGrid } from "@/components/BrandMark";
 import { ProjectCard } from "@/components/ProjectCard";
 import { StatusBadge } from "@/components/StatusBadge";
 import {
-  MOCK_ACHIEVEMENTS,
-  MOCK_ACHIEVEMENT_STATS,
-  MOCK_MEMBERS,
-  MOCK_NEWS,
-  MOCK_PARTNER_LOGOS,
-  MOCK_PROJECTS,
-  MOCK_WORKSHOPS,
-} from "@/data/mockContent";
+  getAchievementStats,
+  getFeaturedAchievement,
+  getFeaturedMembers,
+  getFeaturedProjects,
+  getFeaturedWorkshops,
+  getPublicNews,
+  getVisiblePartnerLogos,
+} from "@/lib/contentService";
 
 export default function HomePage() {
-  const featuredWorkshops = MOCK_WORKSHOPS.filter((w) => w.isFeatured).slice(0, 3);
-  const featuredProjects = MOCK_PROJECTS.filter((p) => p.isFeatured).slice(0, 3);
-  const featuredAchievement =
-    MOCK_ACHIEVEMENTS.find((a) => a.isFeatured) ?? MOCK_ACHIEVEMENTS[0];
-  const previewMembers = MOCK_MEMBERS.filter((m) => m.isFeatured).slice(0, 4);
-  const latestNews = MOCK_NEWS.slice(0, 3);
-  const visiblePartners = MOCK_PARTNER_LOGOS.filter((p) => p.isVisible);
+  const featuredWorkshops = getFeaturedWorkshops(3);
+  const featuredProjects = getFeaturedProjects(3);
+  const achievementStats = getAchievementStats();
+  const featuredAchievement = getFeaturedAchievement();
+  const previewMembers = getFeaturedMembers(4);
+  const latestNews = getPublicNews().slice(0, 3);
+  const visiblePartners = getVisiblePartnerLogos();
 
   return (
     <div>
@@ -213,7 +231,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 items-start gap-6 md:grid-cols-3">
             {featuredProjects.map((project) => (
               <ProjectCard key={project.id} project={project} />
             ))}
@@ -244,7 +262,7 @@ export default function HomePage() {
 
           {/* 4-cell hairline stat strip */}
           <div className="mt-10 grid grid-cols-2 divide-y divide-burgundy/12 overflow-hidden rounded-2xl border border-burgundy/12 bg-cream sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-            {MOCK_ACHIEVEMENT_STATS.map((stat) => (
+            {achievementStats.map((stat) => (
               <div key={stat.id} className="p-6 text-center">
                 <p className="font-heading text-3xl font-extrabold text-burgundy sm:text-4xl">
                   {stat.value}

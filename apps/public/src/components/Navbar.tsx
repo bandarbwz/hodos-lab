@@ -1,3 +1,10 @@
+/**
+ * @file apps/public/src/components/Navbar.tsx
+ * @description
+ * Global sticky navigation bar for the HODOS LAB Public Website.
+ * Consumes routes from `PRIMARY_NAV_LINKS` (`src/config/site.ts`) and renders
+ * a responsive mobile drawer on viewports below `lg`.
+ */
 "use client";
 
 import React, { useState } from "react";
@@ -5,17 +12,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { BrandLogo } from "./BrandMark";
-
-const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/workshops", label: "Workshops" },
-  { href: "/projects", label: "Projects" },
-  { href: "/achievements", label: "Achievements" },
-  { href: "/members", label: "Members" },
-  { href: "/news", label: "News" },
-  { href: "/contact", label: "Contact" },
-];
+import { PRIMARY_NAV_LINKS } from "@/config/site";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -24,6 +21,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-burgundy/10 bg-ivory/90 backdrop-blur-md">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Brand wordmark linking to Home */}
         <Link
           href="/"
           className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-burgundy rounded-md"
@@ -32,9 +30,9 @@ export function Navbar() {
           <BrandLogo variant="burgundy" className="h-6 w-[142px]" />
         </Link>
 
-        {/* Desktop navigation */}
+        {/* Desktop navigation links */}
         <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
-          {NAV_LINKS.map((link) => {
+          {PRIMARY_NAV_LINKS.map((link) => {
             const isActive =
               link.href === "/"
                 ? pathname === "/"
@@ -56,7 +54,7 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Desktop Join Us CTA */}
+        {/* Primary Join Us CTA (no login/account buttons per public-only spec) */}
         <div className="hidden lg:flex items-center">
           <Link
             href="/join"
@@ -66,7 +64,7 @@ export function Navbar() {
           </Link>
         </div>
 
-        {/* Mobile menu toggle */}
+        {/* Mobile menu toggle button */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
@@ -78,11 +76,11 @@ export function Navbar() {
         </button>
       </div>
 
-      {/* Mobile navigation drawer */}
+      {/* Responsive mobile navigation drawer */}
       {mobileOpen && (
         <div className="lg:hidden border-t border-burgundy/10 bg-cream px-4 pb-5 pt-3 shadow-lg">
           <nav aria-label="Mobile" className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => {
+            {PRIMARY_NAV_LINKS.map((link) => {
               const isActive =
                 link.href === "/"
                   ? pathname === "/"

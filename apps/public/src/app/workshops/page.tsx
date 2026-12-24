@@ -1,18 +1,26 @@
+/**
+ * @file apps/public/src/app/workshops/page.tsx
+ * @description
+ * Public Workshops Page (`/workshops`).
+ * Displays publicly eligible workshops with `All`, `Upcoming`, and `Past` tabs.
+ * Note: Workshop registration is intentionally excluded per project scope.
+ */
 "use client";
 
 import React, { useState } from "react";
 import { Calendar, MapPin } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { StatusBadge } from "@/components/StatusBadge";
-import { MOCK_WORKSHOPS } from "@/data/mockContent";
+import { getPublicWorkshops } from "@/lib/contentService";
 
 const TABS = ["All", "Upcoming", "Past"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function WorkshopsPage() {
   const [activeTab, setActiveTab] = useState<Tab>("All");
+  const workshops = getPublicWorkshops();
 
-  const filtered = MOCK_WORKSHOPS.filter((ws) => {
+  const filtered = workshops.filter((ws) => {
     if (activeTab === "All") return true;
     return ws.timing === activeTab.toLowerCase();
   });

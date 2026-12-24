@@ -1,13 +1,26 @@
+/**
+ * @file apps/public/src/app/achievements/page.tsx
+ * @description
+ * Public Achievements Page (`/achievements`).
+ * Renders the 4-metric stats strip, a highlighted Featured Achievement card
+ * with an award badge/mark beside it, and the remaining achievements grid.
+ */
 import React from "react";
 import { Award, Star } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { StatusBadge } from "@/components/StatusBadge";
-import { MOCK_ACHIEVEMENTS, MOCK_ACHIEVEMENT_STATS } from "@/data/mockContent";
+import {
+  getAchievementStats,
+  getFeaturedAchievement,
+  getPublicAchievements,
+} from "@/lib/contentService";
 
 export default function AchievementsPage() {
-  const featured =
-    MOCK_ACHIEVEMENTS.find((item) => item.isFeatured) ?? MOCK_ACHIEVEMENTS[0];
-  const others = MOCK_ACHIEVEMENTS.filter((item) => item.id !== featured?.id);
+  const stats = getAchievementStats();
+  const featured = getFeaturedAchievement();
+  const others = getPublicAchievements().filter(
+    (item) => item.id !== featured?.id
+  );
 
   return (
     <div>
@@ -20,7 +33,7 @@ export default function AchievementsPage() {
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         {/* Highlights / Stats */}
         <div className="grid grid-cols-2 divide-y divide-burgundy/12 overflow-hidden rounded-2xl border border-burgundy/12 bg-cream sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-          {MOCK_ACHIEVEMENT_STATS.map((stat) => (
+          {stats.map((stat) => (
             <div key={stat.id} className="p-6 text-center">
               <p className="font-heading text-3xl font-extrabold text-burgundy sm:text-4xl">
                 {stat.value}

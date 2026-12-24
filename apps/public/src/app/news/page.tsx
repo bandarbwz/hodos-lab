@@ -1,11 +1,19 @@
+/**
+ * @file apps/public/src/app/news/page.tsx
+ * @description
+ * Public News Page (`/news`).
+ * Confirmed product rule: NO category tabs or filters — all eligible news items
+ * are displayed directly (featured story first, followed by the news grid).
+ */
 import React from "react";
 import { PageHero } from "@/components/PageHero";
 import { StatusBadge } from "@/components/StatusBadge";
-import { MOCK_NEWS } from "@/data/mockContent";
+import { getPublicNews } from "@/lib/contentService";
 
 export default function NewsPage() {
-  const featured = MOCK_NEWS.find((item) => item.isFeatured) ?? MOCK_NEWS[0];
-  const rest = MOCK_NEWS.filter((item) => item.id !== featured?.id);
+  const allNews = getPublicNews();
+  const featured = allNews.find((item) => item.isFeatured) ?? allNews[0];
+  const rest = allNews.filter((item) => item.id !== featured?.id);
 
   return (
     <div>

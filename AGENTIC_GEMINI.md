@@ -1,0 +1,91 @@
+# AGENTIC GEMINI — Live Project Log & Roadmap
+
+> **Purpose:** This file is maintained continuously throughout our collaboration on **HODOS LAB**. Every architectural decision, completed milestone, current task, and upcoming step is recorded here and pushed directly to GitHub so the repository always reflects the exact state of the project.
+
+---
+
+## Project Identity & Links
+- **Project:** HODOS LAB (Public Website + Admin Platform)
+- **Repository:** https://github.com/bandarbwz/hodos-lab (Public)
+- **Local Workspace:** `/Users/bandarkhaled/.gemini/antigravity/scratch/hodos-lab`
+- **Brand Palette:** Deep Burgundy `#500D24` · Warm Ivory `#F5F0E7` · Pale Cream `#FBF7EF` · Charcoal `#211D1C` · Copper Orange `#D88A4B`
+- **Typography:** `Sora` (Headings) · `Manrope` (Body)
+- **Design Reference:** https://bridgehub.my/ (architectural pacing & flow, adapted to HODOS LAB identity)
+
+---
+
+## Agreed Working Method (How We Build Together)
+
+We build in strict, clean phases — **Frontend first → Admin Frontend → Backend & Database → Vercel Deployment**:
+
+1. **Phase 1 — Public Website Frontend (`apps/public`) — Page by Page, Section by Section**
+   - We redesign and refine the Public Website **one page at a time**, and inside each page **one section at a time**, getting approval on each section before moving on.
+   - **Starting Point:** **Home Page (`/`)** — we will spend focused time here first until every section is clean, cohesive, and approved.
+   - After Home is approved, we move page by page through the remaining 8 pages:
+     1. Home (`/`) — *Priority #1*
+     2. About (`/about`)
+     3. Workshops (`/workshops`)
+     4. Projects (`/projects`)
+     5. Achievements (`/achievements`)
+     6. Members (`/members`)
+     7. News (`/news`)
+     8. Join Us (`/join`)
+     9. Contact Us (`/contact`)
+2. **Phase 2 — Admin Platform Frontend (`apps/admin`)**
+   - Separate Next.js app for the single administrator (Overview, Content CRUD, Media Manager, Partner Logo Bar, Submissions Review, Settings).
+3. **Phase 3 — Backend & Database (Supabase + Next.js Route Handlers)**
+   - Committed SQL migrations, RLS policies, Supabase Storage buckets, single-admin Supabase Auth, `/api/v1/*` Route Handlers, and swapping `contentService.ts` from mock data to live API/DB.
+4. **Phase 4 — Manual QA & Vercel Deployment**
+   - Deploy `hodoslab.com` (`apps/public`) and `admin.hodoslab.com` (`apps/admin`) on Vercel, configure environment variables, custom domains, and scheduled publishing.
+
+---
+
+## Confirmed Product Decisions (Locked)
+- **Projects Filters:** Exactly `All`, `Software`, `AI`, `Other`.
+- **Projects Content:** Include GitHub link, LinkedIn link, website screenshot/preview, and the builders (team members) inside the project with a button + brief info about each person.
+- **Achievements:** Highlighted/Featured achievement with a visible badge/mark next to it.
+- **News:** No categories and no filters — display all news directly as-is.
+- **Detail Pages:** Will be designed step by step together after core pages are shaped.
+- **Public Visibility:** `draft` is hidden; `coming_soon` shows a badge; `published` shows normally.
+
+---
+
+## Progress Tracker
+
+### Completed
+- [x] Reviewed all 11 Codex documentation files and all 11 HODOS LAB brand identity assets + static wireframe.
+- [x] Inspected `https://bridgehub.my/` for layout rhythm and UX reference.
+- [x] Created public GitHub monorepo (`bandarbwz/hodos-lab`) with `apps/public`, `apps/admin`, `packages/shared`, and `docs/codex`.
+- [x] Scaffolded Next.js 15 + React 19 + TypeScript (strict) + Tailwind CSS v4 in `apps/public` with HODOS LAB brand tokens and fonts (`Sora` & `Manrope`).
+- [x] Built initial navigable skeleton for all 9 Public Website routes and verified locally on `http://localhost:3000`.
+- [x] Established clean System Architecture (`ARCHITECTURE.md`), decoupled Data Service Layer (`src/lib/contentService.ts`), centralized Site Config (`src/config/site.ts`), and full JSDoc/code comments across the codebase.
+- [x] Created `AGENTIC_GEMINI.md` as our live repository log.
+
+### In Progress (Next Up)
+- [ ] **Phase 1.1 — Home Page (`/`) Redesign (Section by Section)**
+  - [ ] Header / Navigation Bar
+  - [ ] Section 1: Hero
+  - [ ] Section 2: About Preview (Who We Are)
+  - [ ] Section 3: Featured Workshops
+  - [ ] Section 4: Featured Projects
+  - [ ] Section 5: Achievements Highlight
+  - [ ] Section 6: Members Preview
+  - [ ] Section 7: Latest News Preview
+  - [ ] Section 8: Partner Logo Bar
+  - [ ] Section 9: Join Us CTA
+  - [ ] Footer
+
+### Remaining Roadmap
+- [ ] **Phase 1.2–1.9:** Redesign remaining 8 Public Website pages (`About`, `Workshops`, `Projects`, `Achievements`, `Members`, `News`, `Join Us`, `Contact Us`) section by section.
+- [ ] **Phase 2:** Scaffold & build `apps/admin` Frontend.
+- [ ] **Phase 3:** Supabase PostgreSQL migrations, Storage, Auth, and `/api/v1/*` Route Handlers + live connection.
+- [ ] **Phase 4:** Manual QA checklist (`docs/codex/08_MANUAL_TEST_PLAN.md`) & Vercel production deployment.
+
+---
+
+## Change Log
+| Date | Milestone | Notes |
+|---|---|---|
+| 2026-12-24 | Initial Monorepo & GitHub Repo | Created `bandarbwz/hodos-lab` (Public), imported `docs/codex` and brand logos. |
+| 2026-12-24 | Initial Public Skeleton | Built 9 navigable routes on Next.js 15 + Tailwind v4, verified on `localhost:3000`. |
+| 2026-12-24 | Architecture & Code Comments Upgrade | Added `ARCHITECTURE.md`, `AGENTIC_GEMINI.md`, `src/lib/contentService.ts`, `src/config/site.ts`, and JSDoc/architecture comments across all files. |

@@ -1,8 +1,17 @@
+/**
+ * @file apps/public/src/app/join/page.tsx
+ * @description
+ * Public Join Us Page (`/join`).
+ * Explains the 3-step onboarding flow and collects student applications.
+ * Submits through `submitJoinApplication()` in `src/lib/contentService.ts`
+ * (wired to `POST /api/v1/public/join-applications` in Phase 3).
+ */
 "use client";
 
 import React, { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
+import { submitJoinApplication } from "@/lib/contentService";
 
 const INTEREST_OPTIONS = [
   "Software Engineering",
@@ -24,8 +33,17 @@ export default function JoinPage() {
     );
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    await submitJoinApplication({
+      fullName: String(formData.get("fullName") ?? ""),
+      universityEmail: String(formData.get("universityEmail") ?? ""),
+      facultyProgramme: String(formData.get("faculty") ?? ""),
+      yearOfStudy: String(formData.get("yearOfStudy") ?? ""),
+      areasOfInterest: selectedInterests,
+      motivation: String(formData.get("motivation") ?? ""),
+    });
     setSubmitted(true);
   }
 

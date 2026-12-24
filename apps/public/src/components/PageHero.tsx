@@ -1,9 +1,18 @@
+/**
+ * @file apps/public/src/components/PageHero.tsx
+ * @description
+ * Reusable dark Deep Burgundy hero header shared across inner public pages
+ * (About, Workshops, Projects, Achievements, Members, News, Join Us, Contact).
+ */
 import React from "react";
 import { ConcentricArcs, DotGrid } from "./BrandMark";
 
 interface PageHeroProps {
+  /** Small uppercase section label displayed in Copper Orange. */
   eyebrow: string;
+  /** Main page H1 headline. */
   title: string;
+  /** Concise supporting description beneath the title. */
   subtitle: string;
 }
 

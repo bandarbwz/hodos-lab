@@ -1,3 +1,12 @@
+/**
+ * @file apps/public/src/components/ProjectCard.tsx
+ * @description
+ * Displays a student-built HODOS LAB project with:
+ * - Website screenshot / visual preview frame
+ * - Category badge (`Software` | `AI` | `Other`) + optional `Coming Soon` badge
+ * - Direct links to GitHub, LinkedIn, and Live Site
+ * - Expandable "Project Team" drawer showing each builder's role, bio, and links
+ */
 "use client";
 
 import React, { useState } from "react";
@@ -14,6 +23,7 @@ import type { ProjectItem } from "@hodos/shared";
 import { StatusBadge } from "./StatusBadge";
 
 export function ProjectCard({ project }: { project: ProjectItem }) {
+  // Controls the inline team-member breakdown inside this card
   const [showBuilders, setShowBuilders] = useState(false);
 
   return (
@@ -64,7 +74,7 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
           {project.summary}
         </p>
 
-        {/* Project Links: GitHub, LinkedIn, Website */}
+        {/* External links: GitHub, LinkedIn, Live Website */}
         <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-burgundy/10 pt-4">
           {project.githubUrl && (
             <a
@@ -102,7 +112,7 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
           )}
         </div>
 
-        {/* Builders section with toggle button */}
+        {/* Project Team (builders) expandable section */}
         {project.builders.length > 0 && (
           <div className="mt-4 border-t border-burgundy/10 pt-4">
             <button

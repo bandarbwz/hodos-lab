@@ -1,3 +1,11 @@
+/**
+ * @file apps/public/src/components/StatusBadge.tsx
+ * @description
+ * Renders the public-facing publishing status indicator.
+ * - `published`:   No extra badge required.
+ * - `coming_soon`: Displays a "Coming Soon" pill badge.
+ * - `draft`:       Never reaches public components (filtered in `contentService.ts`).
+ */
 import React from "react";
 import { Clock } from "lucide-react";
 import type { PublishStatus } from "@hodos/shared";
