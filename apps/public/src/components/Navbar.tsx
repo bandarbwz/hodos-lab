@@ -22,6 +22,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HodosWordmark } from "./HodosWordmark";
+import { usePageTransition } from "./TransitionProvider";
 import { PRIMARY_NAV_LINKS, SITE_CONFIG } from "@/config/site";
 
 const ROUTE_PREVIEWS: Record<
@@ -72,6 +73,7 @@ const ROUTE_PREVIEWS: Record<
 
 export function Navbar() {
   const pathname = usePathname();
+  const { navigateWithTransition } = usePageTransition();
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
 
@@ -109,7 +111,9 @@ export function Navbar() {
           <Link
             href="/"
             aria-label="HODOS LAB Home"
-            onClick={() => setMenuOpen(false)}
+            onClick={(e) =>
+              navigateWithTransition("/", "Home", e, () => setMenuOpen(false))
+            }
             className="inline-flex items-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-copper/70"
           >
             <HodosWordmark className="h-6 w-auto select-none sm:h-[26px]" />
@@ -221,7 +225,11 @@ export function Navbar() {
                       tabIndex={menuOpen ? 0 : -1}
                       onMouseEnter={() => setHoveredHref(link.href)}
                       onFocus={() => setHoveredHref(link.href)}
-                      onClick={() => setMenuOpen(false)}
+                      onClick={(e) =>
+                        navigateWithTransition(link.href, link.label, e, () =>
+                          setMenuOpen(false)
+                        )
+                      }
                       className={`inline-block font-display text-3xl font-bold uppercase tracking-tight transition-colors duration-300 sm:text-4xl ${
                         isHighlighted
                           ? "text-[#D56630]"
@@ -260,7 +268,14 @@ export function Navbar() {
                 <Link
                   href={activePreviewKey}
                   tabIndex={menuOpen ? 0 : -1}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={(e) => {
+                    const targetLabel =
+                      PRIMARY_NAV_LINKS.find((l) => l.href === activePreviewKey)
+                        ?.label ?? "HODOS LAB";
+                    navigateWithTransition(activePreviewKey, targetLabel, e, () =>
+                      setMenuOpen(false)
+                    );
+                  }}
                   style={{ animationDelay: "280ms" }}
                   className="animate-hodos-preview mt-4 inline-block border-b border-[#FEE7D1]/45 pb-1 font-body text-xs font-semibold uppercase tracking-[0.22em] text-[#FEE7D1]/85 transition-colors duration-300 hover:border-[#D56630] hover:text-[#D56630]"
                 >

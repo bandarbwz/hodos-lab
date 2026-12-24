@@ -4,13 +4,17 @@
  * Global footer for all 9 HODOS LAB Public Website routes.
  * Pulls brand copy, links, and contact handles from `src/config/site.ts`.
  */
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { Instagram, Linkedin, Mail, Youtube } from "lucide-react";
 import { BrandLogo, ConcentricArcs } from "./BrandMark";
+import { usePageTransition } from "./TransitionProvider";
 import { FOOTER_LINKS, SITE_CONFIG } from "@/config/site";
 
 export function Footer() {
+  const { navigateWithTransition } = usePageTransition();
   return (
     <footer className="relative overflow-hidden bg-burgundy text-ivory">
       {/* Decorative copper concentric arcs from HODOS LAB visual identity */}
@@ -76,6 +80,7 @@ export function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    onClick={(e) => navigateWithTransition(item.href, item.label, e)}
                     className="text-ivory/80 transition-colors hover:text-ivory"
                   >
                     {item.label}
@@ -95,6 +100,7 @@ export function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    onClick={(e) => navigateWithTransition(item.href, item.label, e)}
                     className="text-ivory/80 transition-colors hover:text-ivory"
                   >
                     {item.label}

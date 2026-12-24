@@ -11,6 +11,7 @@ import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { HeroIntroPreloader } from "@/components/HeroIntroPreloader";
+import { TransitionProvider } from "@/components/TransitionProvider";
 import { SITE_CONFIG } from "@/config/site";
 
 const sora = Sora({
@@ -53,10 +54,12 @@ export default function RootLayout({
       className={`${sora.variable} ${montserrat.variable} ${manrope.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-ivory text-charcoal selection:bg-burgundy selection:text-ivory">
-        <HeroIntroPreloader />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <TransitionProvider>
+          <HeroIntroPreloader />
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </TransitionProvider>
       </body>
     </html>
   );
