@@ -1,22 +1,24 @@
 /**
  * @file apps/public/src/components/ui/triangle-transition.tsx
  * @description
- * HODOS LAB Equilateral Triangle Page Transition (adapted from @reacthive/tile-transition).
+ * HODOS LAB Equilateral Triangle Page Transition.
  *
- * Behavior:
- * - From the exact (x, y) click point, equilateral triangles grow outward in a
- *   circular wave using HODOS LAB's burgundy & copper palette (`#4B0118`,
- *   `#5E0820`, `#6E0F27`, `#7A1530`, `#942B2D`).
- * - Once the screen is covered, the destination route swaps underneath, the
- *   new page's name (`HOME`, `ABOUT`, `WORKSHOPS`, `OUR WORK`, `GET INVOLVED`)
- *   appears cleanly in Warm Ivory (`#FEE7D1`), and the triangles shrink back
- *   outward in the same wave to reveal the new page.
+ * Visual & Motion Fidelity:
+ * - Uses the EXACT same 72px SVG equilateral triangle lattice as the Intro and
+ *   Hero so triangles fit edge-to-edge with zero gaps or scaling artifacts.
+ * - Colors match the full HODOS LAB Intro palette (`#4B0118`, `#7A1530`,
+ *   `#A2432D`, `#D56630`, `#D98D6E`, `#FEE7D1`) in a smooth diagonal gradient.
+ * - Triangles expand in a circular wave from the click origin, hold while the
+ *   destination page name (`ABOUT`, `WORKSHOPS`, `OUR WORK`, `GET INVOLVED`,
+ *   `HOME`) appears calmly in Montserrat ExtraBold (`#FEE7D1`), then shrink
+ *   outward to reveal the new page.
  */
 "use client";
 
 import React, {
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
   type Ref,
@@ -31,32 +33,49 @@ export type TriangleTransitionHandle = {
 
 type Props = {
   ref?: Ref<TriangleTransitionHandle>;
-  /** Approximate number of triangle columns across the wider viewport edge. */
-  tiles?: number;
   /** Milliseconds for one triangle to grow or shrink. */
   duration?: number;
   className?: string;
 };
 
-interface TriSpec {
-  left: number;
-  top: number;
+interface SvgTriCell {
+  id: number;
   cx: number;
   cy: number;
-  isUp: boolean;
-  color: string;
+  points: string;
+  fill: string;
 }
+
+const VIEW_W = 1440;
+const VIEW_H = 840;
+const SIDE = 72;
+const HALF = SIDE / 2;
+const TRI_H = (SIDE * Math.sqrt(3)) / 2; // ~62.3538
 
 const SCENE = "cubic-bezier(0.76, 0, 0.24, 1)";
 
-const HODOS_TRI_COLORS = [
-  "#4B0118",
-  "#4B0118",
-  "#5B061F",
-  "#680D25",
-  "#7A1530",
-  "#8C262E",
+const GRADIENT_STOPS: [number, number, number][] = [
+  [75, 1, 24],     // #4B0118 Deep Burgundy
+  [122, 21, 48],   // #7A1530 Berry Burgundy
+  [162, 67, 45],   // #A2432D Muted Copper
+  [213, 102, 48],  // #D56630 Warm Copper
+  [217, 141, 110], // #D98D6E Soft Rose
+  [254, 231, 209], // #FEE7D1 Warm Ivory
 ];
+
+function sampleSmoothGradient(u: number): string {
+  const wave = 0.5 - 0.5 * Math.cos(u * Math.PI);
+  const scaled = wave * (GRADIENT_STOPS.length - 1);
+  const idx = Math.floor(scaled);
+  const next = Math.min(GRADIENT_STOPS.length - 1, idx + 1);
+  const f = scaled - idx;
+  const c0 = GRADIENT_STOPS[idx];
+  const c1 = GRADIENT_STOPS[next];
+  const r = Math.round(c0[0] + (c1[0] - c0[0]) * f);
+  const g = Math.round(c0[1] + (c1[1] - c0[1]) * f);
+  const b = Math.round(c0[2] + (c1[2] - c0[2]) * f);
+  return `rgb(${r},${g},${b})`;
+}
 
 function hashCell(col: number, row: number): number {
   const n = Math.sin(col * 127.1 + row * 311.7) * 43758.5453123;
@@ -65,64 +84,57 @@ function hashCell(col: number, row: number): number {
 
 export function TriangleTransition({
   ref,
-  tiles = 10,
-  duration = 520,
+  duration = 580,
   className = "",
 }: Props) {
-  const host = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   const labelRef = useRef<HTMLParagraphElement>(null);
   const busy = useRef(false);
-  const [layout, setLayout] = useState<{
-    size: number;
-    triH: number;
-    items: TriSpec[];
-  }>({ size: 140, triH: 121.24, items: [] });
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const fit = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      const size = Math.max(110, Math.max(w, h) / tiles);
-      const half = size / 2;
-      const triH = (size * Math.sqrt(3)) / 2;
-      const cols = Math.ceil(w / half) + 2;
-      const rows = Math.ceil(h / triH) + 1;
-      const items: TriSpec[] = [];
+    setMounted(true);
+  }, []);
 
-      for (let row = 0; row < rows; row++) {
-        const top = row * triH;
-        for (let col = -1; col <= cols; col++) {
-          const left = col * half - half;
-          const isUp = (((col + row) % 2) + 2) % 2 === 1;
-          const cIdx = Math.floor(
-            hashCell(col + 7, row + 13) * HODOS_TRI_COLORS.length
-          );
-          items.push({
-            left,
-            top,
-            cx: left + half,
-            cy: top + (isUp ? triH * 0.66 : triH * 0.34),
-            isUp,
-            color: HODOS_TRI_COLORS[cIdx],
-          });
-        }
+  const cells = useMemo<SvgTriCell[]>(() => {
+    const rows = Math.ceil(VIEW_H / TRI_H) + 1;
+    const cols = Math.ceil(VIEW_W / HALF) + 1;
+    const list: SvgTriCell[] = [];
+    let id = 0;
+
+    for (let row = 0; row < rows; row++) {
+      const yTop = row * TRI_H;
+      const yBot = (row + 1) * TRI_H;
+
+      for (let col = -1; col <= cols; col++) {
+        const xCenter = col * HALF;
+        const isUp = (((col + row) % 2) + 2) % 2 === 1;
+        const cx = xCenter;
+        const cy = isUp ? yTop + TRI_H * 0.66 : yTop + TRI_H * 0.34;
+        const points = isUp
+          ? `${xCenter.toFixed(1)},${yTop.toFixed(1)} ${(xCenter - HALF).toFixed(1)},${yBot.toFixed(1)} ${(xCenter + HALF).toFixed(1)},${yBot.toFixed(1)}`
+          : `${(xCenter - HALF).toFixed(1)},${yTop.toFixed(1)} ${(xCenter + HALF).toFixed(1)},${yTop.toFixed(1)} ${xCenter.toFixed(1)},${yBot.toFixed(1)}`;
+
+        const spatial = (cx / VIEW_W) * 0.55 + (1 - cy / VIEW_H) * 0.45;
+        const jitter = (hashCell(col, row) - 0.5) * 0.08;
+        const fill = sampleSmoothGradient(spatial * 0.95 + 0.12 + jitter);
+
+        list.push({ id: id++, cx, cy, points, fill });
       }
+    }
 
-      setLayout({ size, triH, items });
-    };
-
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, [tiles]);
+    return list;
+  }, []);
 
   useImperativeHandle(ref, () => ({
     run: async (swap, options = {}) => {
       if (busy.current) return;
       busy.current = true;
 
-      const el = host.current;
-      if (!el) {
+      const host = hostRef.current;
+      const svg = svgRef.current;
+      if (!host || !svg) {
         await swap();
         busy.current = false;
         return;
@@ -131,20 +143,25 @@ export function TriangleTransition({
       const reduced = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
-      const nodes = [...el.querySelectorAll<HTMLElement>("[data-tri]")];
+      const nodes = [...svg.querySelectorAll<SVGPolygonElement>("[data-tri]")];
 
-      const ox = options.x ?? window.innerWidth / 2;
-      const oy = options.y ?? window.innerHeight / 2;
+      // Convert viewport click coordinates to SVG viewBox coordinates
+      const rect = svg.getBoundingClientRect();
+      const scaleX = VIEW_W / Math.max(1, rect.width);
+      const scaleY = VIEW_H / Math.max(1, rect.height);
+      const ox = (options.x ?? window.innerWidth / 2) * scaleX;
+      const oy = (options.y ?? window.innerHeight / 2) * scaleY;
+
       const far = Math.max(
-        ...[0, window.innerWidth].flatMap((x) =>
-          [0, window.innerHeight].map((y) => Math.hypot(x - ox, y - oy))
+        ...[0, VIEW_W].flatMap((x) =>
+          [0, VIEW_H].map((y) => Math.hypot(x - ox, y - oy))
         )
       );
 
       const delay = (i: number) => {
-        const item = layout.items[i];
-        if (!item) return 0;
-        return (Math.hypot(item.cx - ox, item.cy - oy) / far) * duration * 0.85;
+        const c = cells[i];
+        if (!c) return 0;
+        return (Math.hypot(c.cx - ox, c.cy - oy) / far) * duration * 0.75;
       };
 
       const play = (forward: boolean) =>
@@ -153,14 +170,8 @@ export function TriangleTransition({
             (n, i) =>
               n.animate(
                 forward
-                  ? [
-                      { transform: "scale(0)", opacity: 0.9 },
-                      { transform: "scale(1.12)", opacity: 1 },
-                    ]
-                  : [
-                      { transform: "scale(1.12)", opacity: 1 },
-                      { transform: "scale(0)", opacity: 0.9 },
-                    ],
+                  ? [{ transform: "scale(0)" }, { transform: "scale(1.06)" }]
+                  : [{ transform: "scale(1.06)" }, { transform: "scale(0)" }],
                 {
                   duration: reduced ? 1 : duration,
                   delay: reduced ? 0 : delay(i),
@@ -171,64 +182,86 @@ export function TriangleTransition({
           )
         );
 
-      el.style.visibility = "visible";
-      el.style.pointerEvents = "auto";
+      host.style.visibility = "visible";
+      host.style.pointerEvents = "auto";
 
       await play(true);
       await swap();
 
+      // Calm, unhurried page name reveal in Montserrat ExtraBold (#FEE7D1)
       if (labelRef.current && options.label && !reduced) {
         labelRef.current.textContent = options.label;
         await labelRef.current.animate(
           [
-            { opacity: 0, transform: "translateY(24%)" },
-            { opacity: 1, transform: "translateY(0%)", offset: 0.32 },
-            { opacity: 1, transform: "translateY(0%)", offset: 0.72 },
-            { opacity: 0, transform: "translateY(-24%)" },
+            { opacity: 0, transform: "translateY(18px) scale(0.96)" },
+            { opacity: 1, transform: "translateY(0px) scale(1)", offset: 0.34 },
+            { opacity: 1, transform: "translateY(0px) scale(1)", offset: 0.72 },
+            { opacity: 0, transform: "translateY(-14px) scale(0.98)" },
           ],
-          { duration: 880, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          { duration: 1450, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
         ).finished;
       }
 
       await play(false);
       nodes.forEach((n) => n.getAnimations().forEach((a) => a.cancel()));
-      el.style.visibility = "hidden";
-      el.style.pointerEvents = "";
+      host.style.visibility = "hidden";
+      host.style.pointerEvents = "";
       busy.current = false;
     },
   }));
 
+  if (!mounted) return null;
+
   return (
     <div
-      ref={host}
+      ref={hostRef}
       aria-hidden="true"
       className={`pointer-events-none fixed inset-0 z-[100] overflow-hidden ${className}`}
       style={{ visibility: "hidden" }}
     >
-      {layout.items.map((item, i) => (
-        <div
-          key={i}
-          data-tri
-          style={{
-            position: "absolute",
-            left: `${item.left}px`,
-            top: `${item.top}px`,
-            width: `${layout.size}px`,
-            height: `${layout.triH}px`,
-            backgroundColor: item.color,
-            clipPath: item.isUp
-              ? "polygon(50% 0%, 0% 100%, 100% 100%)"
-              : "polygon(0% 0%, 100% 0%, 50% 100%)",
-            transformOrigin: item.isUp ? "50% 66%" : "50% 34%",
-            transform: "scale(0)",
-          }}
-        />
-      ))}
+      <svg
+        ref={svgRef}
+        className="h-full w-full"
+        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+        preserveAspectRatio="xMidYMid slice"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          {/* Subtle center vignette so Warm Ivory page title always pops cleanly */}
+          <radialGradient id="hodos-trans-vignette" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stopColor="#3B0012" stopOpacity="0.48" />
+            <stop offset="65%" stopColor="#4B0118" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#4B0118" stopOpacity="0" />
+          </radialGradient>
+        </defs>
 
-      {/* Destination page title shown briefly while covered */}
+        <g>
+          {cells.map((cell) => (
+            <polygon
+              key={cell.id}
+              data-tri
+              points={cell.points}
+              fill={cell.fill}
+              style={{
+                transformOrigin: `${cell.cx.toFixed(1)}px ${cell.cy.toFixed(1)}px`,
+                transformBox: "view-box",
+                transform: "scale(0)",
+              }}
+            />
+          ))}
+        </g>
+
+        <rect
+          width={VIEW_W}
+          height={VIEW_H}
+          fill="url(#hodos-trans-vignette)"
+        />
+      </svg>
+
+      {/* Destination page title in Hero Montserrat ExtraBold (#FEE7D1) */}
       <p
         ref={labelRef}
-        className="pointer-events-none absolute inset-0 m-auto h-fit px-6 text-center font-display text-[clamp(2.5rem,7vw,5.75rem)] font-extrabold uppercase leading-none tracking-[-0.03em] text-[#FEE7D1] opacity-0"
+        className="pointer-events-none absolute inset-0 m-auto h-fit px-6 text-center font-display text-[clamp(3rem,8vw,6.5rem)] font-extrabold uppercase leading-none tracking-[-0.025em] text-[#FEE7D1] opacity-0"
       />
     </div>
   );
