@@ -63,7 +63,7 @@ export default function HomePage() {
               HODOS LAB &nbsp;·&nbsp; CYBER JAYA &nbsp;·&nbsp; EST. 2027
             </p>
 
-            <h1 className="mt-5 font-display text-[3.8rem] font-extrabold uppercase leading-[0.88] tracking-[-0.03em] sm:text-[5.2rem] md:text-[6.1rem] lg:text-[6.8rem] xl:text-[7.5rem]">
+            <h1 className="mt-5 font-display text-[3.5rem] font-black uppercase leading-[0.94] tracking-[-0.025em] sm:text-[4.8rem] md:text-[5.6rem] lg:text-[6.2rem] xl:text-[6.9rem]">
               <span className="block text-[#FEE7D1]">WHERE</span>
               <span className="block text-[#FEE7D1]">SKILLS</span>
               <span className="block text-[#FEE7D1]">MEET</span>

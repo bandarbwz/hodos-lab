@@ -1,156 +1,266 @@
 /**
  * @file apps/public/src/components/HeroTriangleGrid.tsx
  * @description
- * Full-bleed geometric equilateral triangle grid background for the HODOS LAB
- * opening Hero screen, matched to the approved reference palette:
- * - Deep Burgundy base: #4B0118
- * - Lattice lines: subtle #660D22 at low opacity
- * - Scattered filled triangles: Muted Copper (#A2432D), Soft Rose (#D98D6E),
- *   and Dark Burgundy (#660D22) at calm low opacity so they integrate into the
- *   background without competing with the foreground typography or H emblem.
+ * Interactive + autonomous equilateral triangle lattice for the HODOS LAB
+ * opening Hero section (`#4B0118`).
+ *
+ * Behavior:
+ * 1. Draws a pure, single-density equilateral triangle wireframe lattice
+ *    (`#660D22`) so every filled triangle stays 100% inside its exact cell
+ *    and never spills across grid lines.
+ * 2. Ambient autonomous motion: sparse, well-spaced triangles gently breathe
+ *    in and out across the canvas using calm brand tones (`#A2432D`, `#D98D6E`,
+ *    `#660D22`) at low opacity.
+ * 3. Interactive mouse response: moving the cursor illuminates nearby
+ *    triangles smoothly inside their exact boundaries and fades them out
+ *    gradually as the cursor moves away.
  */
-import React from "react";
+"use client";
 
-interface FilledTriangle {
-  /** Column index in the half-side lattice. */
+import React, { useEffect, useRef } from "react";
+
+interface TriangleCell {
   col: number;
-  /** Row index in the triangular lattice. */
   row: number;
-  /** Fill color from the approved reference palette. */
-  fill: string;
-  /** Low opacity so triangles blend naturally into #4B0118. */
-  opacity: number;
-  /** Optional scale variation around triangle centroid for subtle organic feel. */
-  scale?: number;
+  cx: number;
+  cy: number;
+  pts: [number, number, number, number, number, number];
+  /** Assigned brand tint for interactive & ambient shading. */
+  rgb: [number, number, number];
+  /** Current interactive glow intensity [0..1]. */
+  glow: number;
+  /** Ambient wave phase (only active on sparse ambient cells). */
+  ambientPhase: number;
+  /** Ambient peak alpha (0 for non-ambient cells). */
+  ambientMax: number;
 }
 
-/**
- * Equilateral triangle cell geometry tuned to the reference (1440×820 viewBox):
- * side = 68px, height = 68 * sqrt(3) / 2 ≈ 58.8897px.
- */
-const SIDE = 68;
+const SIDE = 74;
 const HALF = SIDE / 2;
-const H = 58.8897;
+const TRI_H = (SIDE * Math.sqrt(3)) / 2;
 
-/**
- * Non-repeating, well-spaced scattered triangles mapped from the reference
- * composition, alternating up/down orientations and subtle brand shades.
- */
-const SCATTERED_TRIANGLES: FilledTriangle[] = [
-  // Upper band
-  { col: 4, row: 2, fill: "#A2432D", opacity: 0.45 },
-  { col: 11, row: 2, fill: "#A2432D", opacity: 0.48 },
-  { col: 27, row: 2, fill: "#D98D6E", opacity: 0.24 },
-  { col: 39, row: 2, fill: "#A2432D", opacity: 0.48 },
+// Approved reference palette RGB tuples
+const COPPER: [number, number, number] = [162, 67, 45]; // #A2432D
+const WARM_COPPER: [number, number, number] = [213, 102, 48]; // #D56630
+const SOFT_ROSE: [number, number, number] = [217, 141, 110]; // #D98D6E
+const DARK_BURGUNDY: [number, number, number] = [102, 13, 34]; // #660D22
 
-  // Upper-mid band
-  { col: 21, row: 3, fill: "#A2432D", opacity: 0.45 },
-  { col: 33, row: 3, fill: "#A2432D", opacity: 0.45 },
-  { col: 2, row: 4, fill: "#660D22", opacity: 0.85 },
-  { col: 45, row: 4, fill: "#D98D6E", opacity: 0.22 },
-
-  // Middle band (ample breathing room around headline & H emblem)
-  { col: 29, row: 5, fill: "#D98D6E", opacity: 0.24 },
-  { col: 48, row: 6, fill: "#A2432D", opacity: 0.48 },
-  { col: 29, row: 9, fill: "#D98D6E", opacity: 0.24 },
-
-  // Lower-mid band
-  { col: 1, row: 10, fill: "#A2432D", opacity: 0.45 },
-  { col: 46, row: 10, fill: "#A2432D", opacity: 0.48 },
-  { col: 31, row: 11, fill: "#660D22", opacity: 0.88 },
-  { col: 16, row: 12, fill: "#660D22", opacity: 0.88 },
-  { col: 49, row: 12, fill: "#D98D6E", opacity: 0.24 },
-
-  // Bottom band
-  { col: 35, row: 13, fill: "#D98D6E", opacity: 0.22 },
-  { col: 10, row: 14, fill: "#A2432D", opacity: 0.5 },
-  { col: 20, row: 14, fill: "#D98D6E", opacity: 0.24 },
-  { col: 28, row: 14, fill: "#A2432D", opacity: 0.5 },
-  { col: 46, row: 14, fill: "#D98D6E", opacity: 0.24 },
-  { col: 3, row: 15, fill: "#D98D6E", opacity: 0.22 },
+const PALETTE: [number, number, number][] = [
+  COPPER,
+  COPPER,
+  SOFT_ROSE,
+  WARM_COPPER,
+  DARK_BURGUNDY,
 ];
 
-/**
- * Computes SVG polygon points for a triangle cell at (col, row)
- * so every filled triangle snaps cleanly into the equilateral lattice.
- */
-function getTrianglePoints(col: number, row: number): string {
-  const isUp = (col + row) % 2 === 0;
-  const xCenter = col * HALF;
-  const yTop = row * H;
-  const yBottom = (row + 1) * H;
-
-  if (isUp) {
-    return `${xCenter},${yTop} ${xCenter - HALF},${yBottom} ${xCenter + HALF},${yBottom}`;
-  }
-  return `${xCenter - HALF},${yTop} ${xCenter + HALF},${yTop} ${xCenter},${yBottom}`;
+/** Deterministic hash in [0, 1) so ambient triangle placement is non-repeating. */
+function hashCell(col: number, row: number): number {
+  const n = Math.sin(col * 127.1 + row * 311.7) * 43758.5453123;
+  return n - Math.floor(n);
 }
 
 export function HeroTriangleGrid() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let cells: TriangleCell[] = [];
+    let rafId = 0;
+
+    // Pointer position relative to canvas (-9999 when outside)
+    const pointer = { x: -9999, y: -9999, active: false };
+
+    function buildGrid() {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+
+      const cols = Math.ceil(width / HALF) + 2;
+      const rows = Math.ceil(height / TRI_H) + 2;
+      const nextCells: TriangleCell[] = [];
+
+      for (let row = 0; row < rows; row++) {
+        const yTop = row * TRI_H;
+        const yBot = (row + 1) * TRI_H;
+
+        for (let col = -1; col <= cols; col++) {
+          const xCenter = col * HALF;
+          // Single-density equilateral lattice parity:
+          // row 0, col 1 is UP; row 1, col 1 is DOWN, etc.
+          const isUp = (((col + row) % 2) + 2) % 2 === 1;
+
+          const pts: [number, number, number, number, number, number] = isUp
+            ? [xCenter, yTop, xCenter - HALF, yBot, xCenter + HALF, yBot]
+            : [xCenter - HALF, yTop, xCenter + HALF, yTop, xCenter, yBot];
+
+          const cx = xCenter;
+          const cy = isUp ? yTop + TRI_H * 0.66 : yTop + TRI_H * 0.34;
+
+          const h = hashCell(col, row);
+          const colorIdx = Math.floor(hashCell(col + 19, row + 7) * PALETTE.length);
+
+          // ~9% of cells participate in calm autonomous breathing
+          const isAmbient = h > 0.91;
+
+          nextCells.push({
+            col,
+            row,
+            cx,
+            cy,
+            pts,
+            rgb: PALETTE[colorIdx],
+            glow: 0,
+            ambientPhase: hashCell(col + 5, row + 31) * Math.PI * 2,
+            ambientMax: isAmbient ? 0.14 + hashCell(col, row + 13) * 0.16 : 0,
+          });
+        }
+      }
+
+      cells = nextCells;
+    }
+
+    function drawFrame(timeMs: number) {
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const t = timeMs * 0.0009;
+      const hoverRadius = 175;
+
+      // 1. Draw pure equilateral triangle wireframe lattice (no double crossing)
+      ctx.beginPath();
+      const rows = Math.ceil(height / TRI_H) + 2;
+      const cols = Math.ceil(width / SIDE) + 2;
+
+      // Horizontal lines
+      for (let r = 0; r <= rows; r++) {
+        const y = r * TRI_H;
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+      }
+
+      // 60-degree & 120-degree diagonal lines forming exact equilateral triangles
+      for (let r = 0; r < rows; r++) {
+        const y0 = r * TRI_H;
+        const y1 = (r + 1) * TRI_H;
+        const offset = r % 2 === 0 ? 0 : HALF;
+        for (let c = -1; c <= cols; c++) {
+          const x = c * SIDE + offset;
+          ctx.moveTo(x, y1);
+          ctx.lineTo(x + HALF, y0);
+          ctx.lineTo(x + SIDE, y1);
+        }
+      }
+
+      ctx.strokeStyle = "rgba(102, 13, 34, 0.58)";
+      ctx.lineWidth = 0.75;
+      ctx.stroke();
+
+      // 2. Draw ambient + interactive filled triangles (strictly inside each cell)
+      for (let i = 0; i < cells.length; i++) {
+        const cell = cells[i];
+
+        // Compute interactive target glow from cursor distance
+        let targetGlow = 0;
+        if (pointer.active && !prefersReducedMotion) {
+          const dx = cell.cx - pointer.x;
+          const dy = cell.cy - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < hoverRadius) {
+            targetGlow = Math.pow(1 - dist / hoverRadius, 1.5);
+          }
+        }
+
+        // Smooth rise & calm decay
+        if (targetGlow > cell.glow) {
+          cell.glow += (targetGlow - cell.glow) * 0.28;
+        } else {
+          cell.glow *= 0.93;
+          if (cell.glow < 0.004) cell.glow = 0;
+        }
+
+        // Autonomous ambient breathing alpha
+        const ambientAlpha =
+          cell.ambientMax > 0
+            ? prefersReducedMotion
+              ? cell.ambientMax * 0.75
+              : cell.ambientMax * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t + cell.ambientPhase)))
+            : 0;
+
+        const interactiveAlpha = cell.glow * 0.42;
+        const alpha = Math.min(0.55, ambientAlpha + interactiveAlpha);
+
+        if (alpha > 0.008) {
+          const [r, g, b] = cell.rgb;
+          ctx.beginPath();
+          ctx.moveTo(cell.pts[0], cell.pts[1]);
+          ctx.lineTo(cell.pts[2], cell.pts[3]);
+          ctx.lineTo(cell.pts[4], cell.pts[5]);
+          ctx.closePath();
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+
+      if (!prefersReducedMotion) {
+        rafId = window.requestAnimationFrame(drawFrame);
+      }
+    }
+
+    function handleMouseMove(e: MouseEvent) {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+        pointer.x = x;
+        pointer.y = y;
+        pointer.active = true;
+      } else {
+        pointer.active = false;
+      }
+    }
+
+    function handleMouseLeave() {
+      pointer.active = false;
+    }
+
+    buildGrid();
+    rafId = window.requestAnimationFrame(drawFrame);
+
+    window.addEventListener("resize", buildGrid);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    document.addEventListener("mouseleave", handleMouseLeave);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", buildGrid);
+      window.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseleave", handleMouseLeave);
+    };
+  }, []);
+
   return (
-    <div
+    <canvas
+      ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
-    >
-      <svg
-        className="h-full w-full"
-        viewBox="0 0 1440 820"
-        preserveAspectRatio="xMidYMid slice"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          {/* Thin, calm equilateral triangle lattice */}
-          <pattern
-            id="hodos-triangle-lattice"
-            width={SIDE}
-            height={H * 2}
-            patternUnits="userSpaceOnUse"
-          >
-            <line
-              x1="0"
-              y1="0"
-              x2={SIDE}
-              y2="0"
-              stroke="#660D22"
-              strokeOpacity="0.68"
-              strokeWidth="0.7"
-            />
-            <line
-              x1="0"
-              y1={H}
-              x2={SIDE}
-              y2={H}
-              stroke="#660D22"
-              strokeOpacity="0.68"
-              strokeWidth="0.7"
-            />
-            <path
-              d={`M 0 0 L ${HALF} ${H} L ${SIDE} 0 M 0 ${H * 2} L ${HALF} ${H} L ${SIDE} ${H * 2} M 0 ${H} L ${HALF} 0 L ${SIDE} ${H} M 0 ${H} L ${HALF} ${H * 2} L ${SIDE} ${H}`}
-              fill="none"
-              stroke="#660D22"
-              strokeOpacity="0.68"
-              strokeWidth="0.7"
-            />
-          </pattern>
-        </defs>
-
-        {/* Base equilateral lattice across the full viewport */}
-        <rect
-          width="100%"
-          height="100%"
-          fill="url(#hodos-triangle-lattice)"
-        />
-
-        {/* Calm, non-repetitive scattered triangles */}
-        {SCATTERED_TRIANGLES.map((tri, idx) => (
-          <polygon
-            key={idx}
-            points={getTrianglePoints(tri.col, tri.row)}
-            fill={tri.fill}
-            fillOpacity={tri.opacity}
-          />
-        ))}
-      </svg>
-    </div>
+      className="pointer-events-none absolute inset-0 h-full w-full"
+    />
   );
 }
