@@ -83,15 +83,29 @@ export function Navbar() {
   useEffect(() => {
     const checkSurface = () => {
       const vh = window.innerHeight || 900;
+      let isLight = false;
       if (pathname !== "/") {
-        setOnLightSurface(window.scrollY > 240);
+        isLight = window.scrollY > 240;
       } else {
         const runwayTotal = Math.max(1, vh * 0.9);
         const p = Math.min(1, Math.max(0, window.scrollY / runwayTotal));
         const sheetP = Math.min(1, Math.max(0, p / 0.65));
         const sheetTopPx = (1 - sheetP) * vh;
-        setOnLightSurface(sheetTopPx <= 48);
+        isLight = sheetTopPx <= 48;
       }
+      if (isLight) {
+        const darkEls = document.querySelectorAll<HTMLElement>(
+          '[data-dark-nav-surface="true"]',
+        );
+        for (const el of darkEls) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 48 && rect.bottom >= 16) {
+            isLight = false;
+            break;
+          }
+        }
+      }
+      setOnLightSurface(isLight);
     };
     checkSurface();
     window.addEventListener("scroll", checkSurface, { passive: true });

@@ -15,6 +15,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HeroToWhoWeAre } from "@/components/HeroToWhoWeAre";
+import { WhatWeOfferSection } from "@/components/WhatWeOfferSection";
 import { ProjectCard } from "@/components/ProjectCard";
 import { StatusBadge } from "@/components/StatusBadge";
 import {
@@ -96,46 +97,7 @@ export default function HomePage() {
       <HeroToWhoWeAre />
 
       {/* 3. WHAT WE OFFER */}
-      <section className="border-b border-burgundy/10 bg-cream/60 py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-copper">
-                What We Offer
-              </p>
-              <h2 className="mt-2 text-3xl font-bold text-burgundy">
-                Built for Practical Growth
-              </h2>
-            </div>
-            <Link
-              href="/workshops"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-burgundy hover:text-copper"
-            >
-              Explore workshops
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {OFFERINGS.map((item) => (
-              <div
-                key={item.num}
-                className="rounded-2xl border border-burgundy/12 bg-cream p-6"
-              >
-                <span className="font-heading text-sm font-bold text-copper">
-                  {item.num}
-                </span>
-                <h3 className="mt-2 text-lg font-bold text-charcoal">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <WhatWeOfferSection />
 
       {/* 4. FROM LEARNING TO BUILDING */}
       <section className="border-b border-burgundy/10 bg-ivory py-20">
