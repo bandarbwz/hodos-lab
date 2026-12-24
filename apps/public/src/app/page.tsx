@@ -15,6 +15,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HodosEmblem } from "@/components/BrandMark";
+import { HeroIntroPreloader } from "@/components/HeroIntroPreloader";
 import { HeroTriangleGrid } from "@/components/HeroTriangleGrid";
 import { ProjectCard } from "@/components/ProjectCard";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -93,6 +94,9 @@ export default function HomePage() {
 
   return (
     <div>
+      {/* Stepped color-wipe branded intro on initial site open */}
+      <HeroIntroPreloader />
+
       {/* 1. HERO SECTION — Full-screen opening screen */}
       <section className="relative flex min-h-screen items-center overflow-hidden bg-[#4B0118] text-[#FEE7D1]">
         <HeroTriangleGrid />
