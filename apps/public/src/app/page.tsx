@@ -17,6 +17,7 @@ import { ArrowRight } from "lucide-react";
 import { HodosEmblem } from "@/components/BrandMark";
 import { HeroTriangleGrid } from "@/components/HeroTriangleGrid";
 import { ProjectCard } from "@/components/ProjectCard";
+import { SplitRollWord } from "@/components/SplitRollWord";
 import { StatusBadge } from "@/components/StatusBadge";
 import {
   getFeaturedProjects,
@@ -104,10 +105,18 @@ export default function HomePage() {
 
           <div className="mt-5 flex w-full flex-col items-start justify-between gap-12 lg:flex-row lg:items-center lg:gap-12">
             <h1 className="font-display text-[3.5rem] font-extrabold uppercase leading-[0.94] tracking-[-0.02em] sm:text-[4.8rem] md:text-[5.6rem] lg:text-[6.2rem] xl:text-[6.85rem]">
-              <span className="block text-[#FEE7D1]">WHERE</span>
-              <span className="block text-[#FEE7D1]">SKILLS</span>
-              <span className="block text-[#FEE7D1]">MEET</span>
-              <span className="block text-[#D56630]">INDUSTRY</span>
+              <span className="block text-[#FEE7D1]">
+                <SplitRollWord word="WHERE" />
+              </span>
+              <span className="block text-[#FEE7D1]">
+                <SplitRollWord word="SKILLS" />
+              </span>
+              <span className="block text-[#FEE7D1]">
+                <SplitRollWord word="MEET" />
+              </span>
+              <span className="block text-[#D56630]">
+                <SplitRollWord word="INDUSTRY" />
+              </span>
             </h1>
 
             <div className="flex w-full justify-center lg:w-auto lg:justify-end lg:pr-4">
