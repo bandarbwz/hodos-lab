@@ -10,12 +10,15 @@
  *      sliding smoothly in beside the symbol.
  *   4. (2.9s–3.5s) The intro lifts/dissolves smoothly into the live Hero.
  *
- * Plays every time the Home page (`/`) loads or refreshes, supports click-to-skip,
- * and skips immediately under `prefers-reduced-motion`.
+ * Trigger Rule:
+ * - Plays ONLY on a full browser page load or browser refresh when on `/`.
+ * - Never replays during client-side SPA navigation (e.g., clicking `HOME`
+ *   in the `MENU` from `/about`), tracked via module-level `hasBooted`.
  */
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { HodosEmblem } from "./BrandMark";
 import { HodosWordmark } from "./HodosWordmark";
 
@@ -27,17 +30,28 @@ const COLOR_STEPS = [
   { color: "#D56630", delay: "340ms" },
 ];
 
+/** Module-level flag: resets only on a full browser reload/refresh. */
+let hasBooted = false;
+
 export function HeroIntroPreloader() {
+  const pathname = usePathname();
   const [phase, setPhase] = useState<
     "idle" | "steps" | "merge" | "symbol" | "wordmark" | "exit" | "done"
   >("idle");
 
   useEffect(() => {
+    // Only run on the very first mount of the browser document AND only on `/`
+    if (hasBooted) {
+      setPhase("done");
+      return;
+    }
+    hasBooted = true;
+
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (prefersReducedMotion) {
+    if (pathname !== "/" || prefersReducedMotion) {
       setPhase("done");
       return;
     }
@@ -58,7 +72,7 @@ export function HeroIntroPreloader() {
       window.clearTimeout(tExit);
       window.clearTimeout(tDone);
     };
-  }, []);
+  }, [pathname]);
 
   if (phase === "done" || phase === "idle") return null;
 
