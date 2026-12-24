@@ -34,12 +34,7 @@ function LogoAGlyph() {
 function getOpticalKernClass(prev: string | undefined, curr: string): string {
   if (!prev) return "";
   const pair = `${prev}${curr}`;
-  if (pair === "WT") return "-ml-[0.06em]";
-  if (pair === "CT") return "-ml-[0.04em]";
   if (pair === "AT" || pair === "TA" || pair === "LT" || pair === "RT") {
-    return "-ml-[0.03em]";
-  }
-  if (pair === "RA" || pair === "CA" || pair === "AC" || pair === "OW") {
     return "-ml-[0.02em]";
   }
   return "";

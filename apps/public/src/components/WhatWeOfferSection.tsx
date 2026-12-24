@@ -353,36 +353,29 @@ export function WhatWeOfferSection() {
       aria-label="What We Offer"
       className="relative scroll-mt-20 bg-[#F5F0E7] pt-0 pb-20 sm:pb-28"
     >
-      {/* Top Divider + Editorial Meta Row (matching reference layout) */}
+      {/* Section Header — left-aligned muted label, centered two-line heading */}
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <div className="border-t border-[#4B0118]/18 pt-4">
-          <div className="flex items-center justify-between">
-            <span className="font-heading text-xs font-medium tracking-[0.2em] text-[#4B0118]/45">
-              02
-            </span>
-            <p className="font-heading text-xs font-semibold uppercase tracking-[0.24em] text-[#4B0118]/40 sm:text-sm">
-              WHAT WE OFFER
-            </p>
-          </div>
-        </div>
+        <p className="font-heading text-xs font-semibold uppercase tracking-[0.24em] text-[#4B0118]/45 sm:text-sm">
+          WHAT WE OFFER
+        </p>
 
-        {/* Centered Two-Line Display Heading (long top line, shorter bottom line) */}
-        <div className="pt-12 pb-10 text-center sm:pt-16 sm:pb-12">
-          <h2 className="font-display text-[clamp(2.25rem,5vw,4.35rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em]">
+        {/* Centered Two-Line Display Heading (long top line, shorter bottom line, no period) */}
+        <div className="pt-5 pb-6 text-center sm:pt-6 sm:pb-8">
+          <h2 className="font-display text-[clamp(2.25rem,5vw,4.35rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.02em]">
             <span className="flex flex-wrap items-center justify-center gap-x-3.5 text-[#4B0118] sm:gap-x-5">
               <SplitRollWord word="BUILT" />
               <SplitRollWord word="FOR" />
               <SplitRollWord word="PRACTICAL" useLogoA />
             </span>
             <span className="mt-1 flex flex-wrap items-center justify-center text-[#D56630]">
-              <SplitRollWord word="GROWTH." />
+              <SplitRollWord word="GROWTH" />
             </span>
           </h2>
         </div>
       </div>
 
       {/* Full-width Sticky-Cascade Folder Stack */}
-      <div className="mx-auto mt-10 max-w-[1440px] px-6 sm:px-10 lg:px-14">
+      <div className="mx-auto mt-2 max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="relative flex flex-col gap-14 pb-6">
           {OFFERING_CARDS.map((card, index) => {
             const stickyTopPx = 80 + index * 42;
