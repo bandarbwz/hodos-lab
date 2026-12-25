@@ -186,7 +186,7 @@ export function OurPartnersSection() {
       </div>
 
       {/* Seamless Marquee with overflow-x-clip (prevents horizontal page scroll while keeping popovers unclipped) */}
-      <div className="group/marquee relative mt-7 overflow-x-clip pt-72 -mt-72 pb-4">
+      <div className="group/marquee relative mt-7 overflow-x-clip pb-4">
         {/* Soft left/right edge fade */}
         <div
           aria-hidden="true"
