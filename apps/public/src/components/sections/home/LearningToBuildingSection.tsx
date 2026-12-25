@@ -220,12 +220,12 @@ export function LearningToBuildingSection() {
       ref={runwayRef}
       id="our-journey"
       aria-label="Our Journey: From Learning to Building"
-      className="relative h-[280svh] bg-[#F5F0E7] md:h-[310svh]"
+      className="relative h-[300svh] bg-[#F5F0E7] md:h-[340svh]"
     >
-      <div className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden pt-16 sm:pt-18">
+      <div className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden pt-20 pb-6 sm:pt-22 sm:pb-8">
         {/* Top Divider + Section Header */}
         <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-14">
-          <div className="border-t border-[#4B0118]/18 pt-4 sm:pt-5">
+          <div className="border-t border-[#4B0118]/18 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <p className="font-heading text-xs font-semibold uppercase tracking-[0.24em] text-[#4B0118]/45 sm:text-sm">
                 OUR JOURNEY
@@ -266,15 +266,15 @@ export function LearningToBuildingSection() {
           </div>
         </div>
 
-        {/* Scroll-Scrubbed Timeline (1 -> 2 -> 3 -> 4) */}
-        <div className="mx-auto w-full max-w-[1440px]">
+        {/* Scroll-Scrubbed Full-Page Timeline (1 -> 2 -> 3 -> 4) */}
+        <div className="mx-auto flex w-full max-w-[1440px] flex-1 items-center">
           <Timeline
             events={JOURNEY_EVENTS}
             value={activeStage}
             continuousProgress={continuousProgress}
             onSelectIndex={scrollToStage}
-            itemWidth={370}
-            height={440}
+            itemWidth={420}
+            height={520}
             aria-label="HODOS LAB Journey from Learning to Building"
           />
         </div>

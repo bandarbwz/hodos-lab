@@ -351,7 +351,7 @@ export function WhatWeOfferSection() {
     <section
       id="what-we-offer"
       aria-label="What We Offer"
-      className="relative scroll-mt-20 bg-[#F5F0E7] pt-0 pb-20 sm:pb-28"
+      className="relative scroll-mt-20 bg-[#F5F0E7] pt-0 pb-6 sm:pb-10"
     >
       {/* Section Header — top divider, left-aligned muted label, centered two-line heading */}
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
@@ -378,7 +378,7 @@ export function WhatWeOfferSection() {
 
       {/* Full-width Sticky-Cascade Folder Stack */}
       <div className="mx-auto mt-2 max-w-[1440px] px-4 sm:px-10 lg:px-14">
-        <div className="relative flex flex-col gap-8 pb-6 md:gap-14">
+        <div className="relative flex flex-col gap-8 pb-0 md:gap-14">
           {OFFERING_CARDS.map((card, index) => {
             const mobileStickyTopPx = 64 + index * 28;
             const desktopStickyTopPx = 80 + index * 42;
