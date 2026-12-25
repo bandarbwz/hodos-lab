@@ -18,7 +18,7 @@ import { HeroToWhoWeAre } from "@/components/sections/home/HeroToWhoWeAre";
 import { WhatWeOfferSection } from "@/components/sections/home/WhatWeOfferSection";
 import { LearningToBuildingSection } from "@/components/sections/home/LearningToBuildingSection";
 import { OurPartnersSection } from "@/components/sections/home/OurPartnersSection";
-import { ProjectCard } from "@/components/shared/ProjectCard";
+import { FeaturedProjectsSection } from "@/components/sections/home/FeaturedProjectsSection";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import {
   getFeaturedProjects,
@@ -106,33 +106,7 @@ export default function HomePage() {
       <OurPartnersSection />
 
       {/* 6. FEATURED PROJECTS */}
-      <section className="border-b border-burgundy/10 bg-ivory py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-copper">
-                Student-Built. Real Impact.
-              </p>
-              <h2 className="mt-2 text-3xl font-bold text-burgundy">
-                Featured Projects
-              </h2>
-            </div>
-            <Link
-              href="/our-work"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-burgundy hover:text-copper"
-            >
-              View all our work
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 items-start gap-6 md:grid-cols-3">
-            {featuredProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
-            ))}
-          </div>
-        </div>
-      </section>
+      <FeaturedProjectsSection projects={featuredProjects} />
 
       {/* 7. LATEST NEWS (No categories/filters) */}
       <section className="bg-cream/60 py-20">
