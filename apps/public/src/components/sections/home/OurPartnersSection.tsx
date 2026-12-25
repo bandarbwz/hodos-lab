@@ -11,10 +11,8 @@ type PartnerEntry = {
   summary?: string;
   website?: string;
   logoSrc?: string;
-  /** Render PNG silhouette in City University red (#C8102E) on light surface */
   redMaskLogo?: boolean;
   showBridgeWordmark?: boolean;
-  showImasWordmark?: boolean;
   comingSoon?: boolean;
   comingSoonSubtitle?: string;
 };
@@ -53,15 +51,11 @@ const PARTNERS: PartnerEntry[] = [
     redMaskLogo: true,
   },
   {
-    id: "imas",
+    id: "imas-upcoming",
     name: "IMAS International School",
-    role: "Academic Partner",
-    location: "Putrajaya, Malaysia",
-    summary:
-      "International Modern Arabic School offering bilingual Arabic & English British curriculum through Cambridge A-Levels.",
-    website: "https://imas.edu.my/",
     logoSrc: "/partners/imas.png",
-    showImasWordmark: true,
+    comingSoon: true,
+    comingSoonSubtitle: "International Modern Arabic School",
   },
   {
     id: "aws-upcoming",
@@ -135,30 +129,6 @@ function PartnerLogoDisplay({
     );
   }
 
-  if (partner.showImasWordmark && partner.logoSrc) {
-    return (
-      <div className="flex items-center justify-center gap-2.5">
-        <img
-          src={partner.logoSrc}
-          alt=""
-          className={large ? "h-12 w-12 object-contain" : "h-10 w-10 object-contain sm:h-11 sm:w-11"}
-        />
-        <div className="text-left">
-          <span
-            className={`block font-display font-extrabold uppercase tracking-[0.06em] text-[#1E3A5F] ${
-              large ? "text-base" : "text-sm"
-            }`}
-          >
-            IMAS
-          </span>
-          <span className="block font-heading text-[9px] font-semibold uppercase tracking-[0.12em] text-[#5A4746]">
-            International School
-          </span>
-        </div>
-      </div>
-    );
-  }
-
   if (partner.logoSrc) {
     return (
       <img
@@ -176,15 +146,29 @@ function PartnerLogoDisplay({
   return null;
 }
 
+/** Subtle HODOS LAB geometric triangle corner motif for frosted-glass popovers */
+function PopoverGeometricAccent() {
+  return (
+    <svg
+      viewBox="0 0 96 64"
+      aria-hidden="true"
+      className="pointer-events-none absolute top-0 right-0 h-14 w-20 opacity-35"
+      fill="none"
+    >
+      <polygon points="48,0 72,40 24,40" stroke="#4B0118" strokeOpacity="0.22" strokeWidth="0.9" />
+      <polygon points="72,0 96,40 48,40" fill="#D56630" fillOpacity="0.16" />
+      <polygon points="72,40 96,0 96,40" stroke="#4B0118" strokeOpacity="0.16" strokeWidth="0.9" />
+    </svg>
+  );
+}
+
 /**
  * Section 5: Partners & Collaborators
- * Compact, continuously scrolling marquee using official partner logos:
- * - Active: Creativity House, Bridge Hub, City University (red mark on light tile), IMAS
- * - Coming Soon: AWS, Google Developers, Microsoft (official SVGs lightly blurred under
- *   large translucent COMING SOON; hover/tap shows only "Coming Soon" + company name).
+ * Compact, seamless marquee with frosted-glass translucent cards & hover popovers:
+ * - Active: Creativity House, Bridge Hub, City University (red mark on translucent card)
+ * - Coming Soon: IMAS, AWS, Google Developer Groups, Microsoft (title-only popover)
  */
 export function OurPartnersSection() {
-  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [pinnedPartner, setPinnedPartner] = useState<PartnerEntry | null>(null);
 
   const marqueeItems = [...PARTNERS, ...PARTNERS];
@@ -203,8 +187,8 @@ export function OurPartnersSection() {
         </div>
       </div>
 
-      {/* Horizontal Marquee with vertical headroom so hover popovers never clip */}
-      <div className="relative mt-7 [clip-path:inset(-320px_0px_-24px_0px)]">
+      {/* Seamless Marquee (generous top clip inset so popovers are NEVER cut off) */}
+      <div className="relative mt-7 [clip-path:inset(-420px_0px_-28px_0px)]">
         {/* Soft left/right edge fade */}
         <div
           aria-hidden="true"
@@ -215,49 +199,38 @@ export function OurPartnersSection() {
           className="pointer-events-none absolute inset-y-0 right-0 z-20 w-10 bg-gradient-to-l from-[#F5F0E7] to-transparent sm:w-20"
         />
 
-        <div
-          className="animate-hodos-marquee gap-4 py-2 sm:gap-5"
-          style={{
-            animationPlayState: hoveredKey ? "paused" : "running",
-          }}
-        >
+        {/* Pure CSS hover-pause + pr-5 instead of gap between halves for a glitch-free 50% loop */}
+        <div className="animate-hodos-marquee py-2 will-change-transform">
           {marqueeItems.map((partner, idx) => {
             const itemKey = `${partner.id}-${idx}`;
-            const isActive = hoveredKey === itemKey;
 
             return (
               <div
                 key={itemKey}
-                onMouseEnter={() => setHoveredKey(itemKey)}
-                onMouseLeave={() => setHoveredKey(null)}
                 onClick={() =>
                   setPinnedPartner((prev) =>
                     prev?.id === partner.id ? null : partner,
                   )
                 }
-                className="relative shrink-0"
+                className="group/card relative shrink-0 pr-4 sm:pr-5"
               >
-                {/* Floating Popover Card on Hover (Desktop/Pointer) */}
-                <div
-                  className={`pointer-events-none absolute bottom-full left-1/2 z-30 mb-3.5 hidden w-72 -translate-x-1/2 rounded-2xl border border-[#4B0118]/18 bg-[#FBF7EF] p-5 shadow-[0_20px_45px_-18px_rgba(75,1,24,0.32)] transition-all duration-200 sm:block ${
-                    isActive
-                      ? "pointer-events-auto translate-y-0 opacity-100"
-                      : "translate-y-2 opacity-0"
-                  }`}
-                >
+                {/* Frosted-Glass Floating Popover on Hover (Desktop/Pointer) */}
+                <div className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-3.5 hidden w-72 -translate-x-1/2 translate-y-2 overflow-hidden rounded-2xl border border-[#4B0118]/16 bg-[#FBF7EF]/78 p-4 opacity-0 shadow-[0_20px_45px_-18px_rgba(75,1,24,0.28)] backdrop-blur-xl transition-all duration-200 group-hover/card:pointer-events-auto group-hover/card:translate-y-0 group-hover/card:opacity-100 sm:block">
+                  <PopoverGeometricAccent />
+
                   {partner.comingSoon ? (
-                    <div className="py-1 text-center">
+                    <div className="relative py-1 text-center">
                       <p className="font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-[#D56630]">
                         Coming Soon
                       </p>
-                      <h3 className="mt-1.5 font-display text-base font-extrabold uppercase tracking-[-0.01em] text-[#4B0118]">
+                      <h3 className="mt-1 font-display text-base font-extrabold uppercase tracking-[-0.01em] text-[#4B0118]">
                         {partner.name}
                       </h3>
                     </div>
                   ) : (
-                    <>
-                      {/* Large Centered Logo directly on popover (no white box) */}
-                      <div className="mb-4 flex justify-center border-b border-[#4B0118]/10 pb-4">
+                    <div className="relative">
+                      {/* Centered Logo directly on frosted glass */}
+                      <div className="mb-3 flex justify-center border-b border-[#4B0118]/10 pb-3">
                         <PartnerLogoDisplay partner={partner} large />
                       </div>
 
@@ -281,7 +254,7 @@ export function OurPartnersSection() {
                         </p>
                       ) : null}
                       {partner.website ? (
-                        <div className="mt-3 border-t border-[#4B0118]/10 pt-2.5">
+                        <div className="mt-3 border-t border-[#4B0118]/10 pt-2">
                           <a
                             href={partner.website}
                             target="_blank"
@@ -293,41 +266,32 @@ export function OurPartnersSection() {
                           </a>
                         </div>
                       ) : null}
-                    </>
+                    </div>
                   )}
-                  {/* Pointer caret */}
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r border-b border-[#4B0118]/18 bg-[#FBF7EF]"
-                  />
                 </div>
 
-                {/* Partner Logo Tile (all clean light/white surface) */}
+                {/* Translucent Frosted Partner Logo Tile */}
                 <button
                   type="button"
                   aria-label={partner.name}
-                  className={`group relative flex h-24 w-48 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border px-5 py-3 transition-all duration-300 sm:h-28 sm:w-56 ${
-                    isActive
-                      ? "-translate-y-1 border-[#D56630] bg-white shadow-[0_14px_30px_-14px_rgba(213,102,48,0.45)]"
-                      : "border-[#4B0118]/14 bg-[#FBF7EF] hover:border-[#4B0118]/30 hover:bg-white"
-                  }`}
+                  className="relative flex h-24 w-48 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-[#4B0118]/12 bg-[#FBF7EF]/55 px-5 py-3 backdrop-blur-md transition-all duration-300 group-hover/card:-translate-y-1 group-hover/card:border-[#D56630]/75 group-hover/card:bg-[#FBF7EF]/85 group-hover/card:shadow-[0_14px_30px_-14px_rgba(213,102,48,0.35)] sm:h-28 sm:w-56"
                 >
                   {partner.comingSoon ? (
                     <>
-                      {/* Official AWS / Google Developers / Microsoft logo lightly blurred behind */}
+                      {/* Official IMAS / AWS / Google Developers / Microsoft logo lightly blurred behind */}
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none flex flex-col items-center justify-center gap-1 blur-[2px] opacity-70 select-none"
+                        className="pointer-events-none flex flex-col items-center justify-center gap-1 blur-[2px] opacity-75 select-none"
                       >
                         {partner.logoSrc ? (
                           <img
                             src={partner.logoSrc}
                             alt=""
-                            className="max-h-9 w-auto max-w-[125px] object-contain"
+                            className="max-h-10 w-auto max-w-[140px] object-contain"
                           />
                         ) : null}
                         {partner.comingSoonSubtitle ? (
-                          <span className="font-heading text-[9px] font-bold uppercase tracking-[0.12em] text-[#211D1C]/75">
+                          <span className="font-heading text-[9px] font-bold uppercase tracking-[0.1em] text-[#211D1C]/75">
                             {partner.comingSoonSubtitle}
                           </span>
                         ) : null}
@@ -340,7 +304,7 @@ export function OurPartnersSection() {
                       </div>
                     </>
                   ) : (
-                    <div className="flex w-full items-center justify-center transition-transform duration-300 group-hover:scale-105">
+                    <div className="flex w-full items-center justify-center transition-transform duration-300 group-hover/card:scale-105">
                       <PartnerLogoDisplay partner={partner} />
                     </div>
                   )}
@@ -354,9 +318,10 @@ export function OurPartnersSection() {
       {/* Mobile Tap Info Card */}
       {pinnedPartner ? (
         <div className="mx-auto mt-4 max-w-md px-6 sm:hidden">
-          <div className="rounded-2xl border border-[#4B0118]/18 bg-[#FBF7EF] p-4 shadow-sm">
+          <div className="relative overflow-hidden rounded-2xl border border-[#4B0118]/16 bg-[#FBF7EF]/80 p-4 shadow-sm backdrop-blur-xl">
+            <PopoverGeometricAccent />
             {pinnedPartner.comingSoon ? (
-              <div className="flex items-center justify-between gap-2">
+              <div className="relative flex items-center justify-between gap-2">
                 <div>
                   <p className="font-heading text-[10px] font-bold uppercase tracking-[0.18em] text-[#D56630]">
                     Coming Soon
@@ -374,7 +339,7 @@ export function OurPartnersSection() {
                 </button>
               </div>
             ) : (
-              <>
+              <div className="relative">
                 <div className="mb-3 flex items-center justify-between border-b border-[#4B0118]/10 pb-3">
                   <PartnerLogoDisplay partner={pinnedPartner} large />
                   <button
@@ -404,7 +369,7 @@ export function OurPartnersSection() {
                     <ArrowUpRight className="h-3.5 w-3.5 text-[#D56630]" />
                   </a>
                 ) : null}
-              </>
+              </div>
             )}
           </div>
         </div>
