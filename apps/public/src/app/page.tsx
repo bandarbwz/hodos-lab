@@ -16,6 +16,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HeroToWhoWeAre } from "@/components/sections/home/HeroToWhoWeAre";
 import { WhatWeOfferSection } from "@/components/sections/home/WhatWeOfferSection";
+import { LearningToBuildingSection } from "@/components/sections/home/LearningToBuildingSection";
 import { ProjectCard } from "@/components/shared/ProjectCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import {
@@ -100,35 +101,7 @@ export default function HomePage() {
       <WhatWeOfferSection />
 
       {/* 4. FROM LEARNING TO BUILDING */}
-      <section className="border-b border-burgundy/10 bg-ivory py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-copper">
-            Our Journey
-          </p>
-          <h2 className="mt-2 text-3xl font-bold text-burgundy">
-            From Learning to Building
-          </h2>
-
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {JOURNEY_STAGES.map((step) => (
-              <div
-                key={step.stage}
-                className="rounded-2xl border border-burgundy/12 bg-cream p-6"
-              >
-                <p className="text-xs font-semibold uppercase tracking-widest text-copper">
-                  {step.stage}
-                </p>
-                <h3 className="mt-2 text-xl font-bold text-burgundy">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {step.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <LearningToBuildingSection />
 
       {/* 5. OUR PARTNERS (Partner Logo Bar) */}
       <section
