@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { Timeline, type TimelineEvent } from "@/components/ui/timeline";
 
@@ -31,7 +31,6 @@ function PracticeVisual() {
           </pattern>
         </defs>
         <rect width="320" height="200" fill="url(#journey-tri-grid)" />
-        {/* Highlighted architectural triangles */}
         <polygon points="80,103.92 100,69.28 120,103.92" fill="#A2432D" fillOpacity="0.72" />
         <polygon points="120,103.92 140,69.28 160,103.92" fill="#D56630" fillOpacity="0.88" />
         <polygon points="140,69.28 160,103.92 180,69.28" fill="#D88A4B" fillOpacity="0.62" />
@@ -54,10 +53,8 @@ function MentorsVisual() {
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        {/* Subtle coordinate hairlines */}
         <line x1="160" y1="0" x2="160" y2="200" stroke="#FEE7D1" strokeOpacity="0.1" strokeWidth="1" />
         <line x1="0" y1="100" x2="320" y2="100" stroke="#FEE7D1" strokeOpacity="0.1" strokeWidth="1" />
-        {/* Concentric mentorship arcs */}
         <circle cx="160" cy="100" r="24" fill="#D56630" fillOpacity="0.9" />
         <circle cx="160" cy="100" r="46" fill="none" stroke="#FEE7D1" strokeWidth="2" strokeOpacity="0.85" />
         <circle
@@ -72,7 +69,6 @@ function MentorsVisual() {
         />
         <circle cx="160" cy="100" r="96" fill="none" stroke="#FEE7D1" strokeWidth="1.25" strokeOpacity="0.3" />
         <circle cx="160" cy="100" r="124" fill="none" stroke="#FEE7D1" strokeWidth="1" strokeOpacity="0.14" />
-        {/* Accent nodes on the rings */}
         <circle cx="206" cy="100" r="4" fill="#FEE7D1" />
         <circle cx="110.5" cy="50.5" r="4" fill="#D88A4B" />
       </svg>
@@ -90,11 +86,9 @@ function IndustryVisual() {
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        {/* Layered isometric diamond planes */}
         <polygon points="160,18 242,66 160,114 78,66" fill="#4B0118" fillOpacity="0.1" stroke="#4B0118" strokeOpacity="0.22" strokeWidth="1.2" />
         <polygon points="160,44 242,92 160,140 78,92" fill="#A2432D" fillOpacity="0.22" stroke="#A2432D" strokeOpacity="0.55" strokeWidth="1.4" />
         <polygon points="160,70 242,118 160,166 78,118" fill="#4B0118" />
-        {/* Copper bridge vector across center plane */}
         <polygon points="160,82 216,115 160,148 104,115" fill="#D56630" />
         <polygon points="160,96 190,115 160,134 130,115" fill="#FEE7D1" />
       </svg>
@@ -112,17 +106,14 @@ function ProofVisual() {
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        {/* Ascending geometric foundation bars */}
         <rect x="44" y="138" width="16" height="32" rx="2" fill="#FEE7D1" fillOpacity="0.2" />
         <rect x="68" y="116" width="16" height="54" rx="2" fill="#FEE7D1" fillOpacity="0.38" />
         <rect x="92" y="92" width="16" height="78" rx="2" fill="#D88A4B" fillOpacity="0.72" />
         <rect x="116" y="64" width="16" height="106" rx="2" fill="#D56630" />
-        {/* Signature HODOS crossbar-less Apex */}
         <path
           d="M 196 36 L 218 36 L 268 170 L 240 170 L 207 78 L 174 170 L 146 170 Z"
           fill="#FEE7D1"
         />
-        {/* Subtle copper horizon line */}
         <line x1="36" y1="170" x2="284" y2="170" stroke="#D56630" strokeOpacity="0.45" strokeWidth="1.2" />
       </svg>
     </div>
@@ -170,71 +161,123 @@ const JOURNEY_EVENTS: TimelineEvent[] = [
 
 /**
  * Section 4: Our Journey — From Learning to Building
- * Draggable, flickable, keyboard-navigable Timeline styled in HODOS LAB's palette
- * with custom geometric brand visuals.
+ * Vertical scroll-pinned choreography: scrolling down pins the section and
+ * smoothly scrubs the Timeline across Stages 1 -> 2 -> 3 -> 4 before releasing
+ * into the next section.
  */
 export function LearningToBuildingSection() {
+  const runwayRef = useRef<HTMLDivElement>(null);
+  const [continuousProgress, setContinuousProgress] = useState(0);
   const [activeStage, setActiveStage] = useState("practice");
+
+  useEffect(() => {
+    let raf = 0;
+
+    const update = () => {
+      const el = runwayRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const total = Math.max(1, el.offsetHeight - window.innerHeight);
+      const scrolled = Math.min(total, Math.max(0, -rect.top));
+      const p = scrolled / total;
+      const trackPos = p * (JOURNEY_EVENTS.length - 1);
+      setContinuousProgress(trackPos);
+
+      const nearest = Math.min(
+        JOURNEY_EVENTS.length - 1,
+        Math.max(0, Math.round(trackPos)),
+      );
+      setActiveStage(JOURNEY_EVENTS[nearest].id);
+    };
+
+    const onScroll = () => {
+      window.cancelAnimationFrame(raf);
+      raf = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const scrollToStage = useCallback((index: number) => {
+    const el = runwayRef.current;
+    if (!el) return;
+    const runwayTop = el.getBoundingClientRect().top + window.scrollY;
+    const total = Math.max(1, el.offsetHeight - window.innerHeight);
+    const targetY =
+      runwayTop + (index / (JOURNEY_EVENTS.length - 1)) * total;
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  }, []);
 
   return (
     <section
+      ref={runwayRef}
       id="our-journey"
       aria-label="Our Journey: From Learning to Building"
-      className="relative bg-[#F5F0E7] pt-6 pb-20 sm:pt-8 sm:pb-28"
+      className="relative h-[280svh] bg-[#F5F0E7] md:h-[310svh]"
     >
-      {/* Top Divider + Section Header */}
-      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <div className="border-t border-[#4B0118]/18 pt-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="font-heading text-xs font-semibold uppercase tracking-[0.24em] text-[#4B0118]/45 sm:text-sm">
-              OUR JOURNEY
-            </p>
-            <div className="flex items-center gap-3">
-              {JOURNEY_EVENTS.map((ev, idx) => {
-                const isActive = ev.id === activeStage;
-                return (
-                  <button
-                    key={ev.id}
-                    type="button"
-                    onClick={() => setActiveStage(ev.id)}
-                    className={`cursor-pointer border-b-2 pb-0.5 font-heading text-xs font-bold tracking-[0.14em] transition-colors ${
-                      isActive
-                        ? "border-[#D56630] text-[#4B0118]"
-                        : "border-transparent text-[#4B0118]/35 hover:text-[#4B0118]/75"
-                    }`}
-                  >
-                    {idx + 1}
-                  </button>
-                );
-              })}
+      <div className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden pt-16 sm:pt-18">
+        {/* Top Divider + Section Header */}
+        <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-14">
+          <div className="border-t border-[#4B0118]/18 pt-4 sm:pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <p className="font-heading text-xs font-semibold uppercase tracking-[0.24em] text-[#4B0118]/45 sm:text-sm">
+                OUR JOURNEY
+              </p>
+              <div className="flex items-center gap-3">
+                {JOURNEY_EVENTS.map((ev, idx) => {
+                  const isActive = ev.id === activeStage;
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      onClick={() => scrollToStage(idx)}
+                      className={`cursor-pointer border-b-2 pb-0.5 font-heading text-xs font-bold tracking-[0.14em] transition-colors ${
+                        isActive
+                          ? "border-[#D56630] text-[#4B0118]"
+                          : "border-transparent text-[#4B0118]/35 hover:text-[#4B0118]/75"
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+          </div>
+
+          <div className="pt-3 pb-2 text-center sm:pt-4 sm:pb-3">
+            <h2 className="font-display text-[clamp(1.75rem,7.2vw,3.9rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.02em]">
+              <span className="flex flex-wrap items-center justify-center gap-x-2.5 text-[#4B0118] sm:gap-x-5">
+                <SplitRollWord word="FROM" />
+                <SplitRollWord word="LEARNING" useLogoA />
+              </span>
+              <span className="mt-1 flex flex-wrap items-center justify-center gap-x-2.5 text-[#D56630] sm:gap-x-5">
+                <SplitRollWord word="TO" />
+                <SplitRollWord word="BUILDING" />
+              </span>
+            </h2>
           </div>
         </div>
 
-        <div className="pt-5 pb-4 text-center sm:pt-6 sm:pb-6">
-          <h2 className="font-display text-[clamp(1.75rem,7.5vw,4.35rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.02em]">
-            <span className="flex flex-wrap items-center justify-center gap-x-2.5 text-[#4B0118] sm:gap-x-5">
-              <SplitRollWord word="FROM" />
-              <SplitRollWord word="LEARNING" useLogoA />
-            </span>
-            <span className="mt-1 flex flex-wrap items-center justify-center gap-x-2.5 text-[#D56630] sm:gap-x-5">
-              <SplitRollWord word="TO" />
-              <SplitRollWord word="BUILDING" />
-            </span>
-          </h2>
+        {/* Scroll-Scrubbed Timeline (1 -> 2 -> 3 -> 4) */}
+        <div className="mx-auto w-full max-w-[1440px]">
+          <Timeline
+            events={JOURNEY_EVENTS}
+            value={activeStage}
+            continuousProgress={continuousProgress}
+            onSelectIndex={scrollToStage}
+            itemWidth={370}
+            height={440}
+            aria-label="HODOS LAB Journey from Learning to Building"
+          />
         </div>
-      </div>
-
-      {/* Draggable Event Timeline */}
-      <div className="mx-auto max-w-[1440px]">
-        <Timeline
-          events={JOURNEY_EVENTS}
-          value={activeStage}
-          onValueChange={setActiveStage}
-          itemWidth={380}
-          height={520}
-          aria-label="HODOS LAB Journey from Learning to Building"
-        />
       </div>
     </section>
   );

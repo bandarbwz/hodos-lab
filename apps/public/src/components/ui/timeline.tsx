@@ -69,6 +69,10 @@ export interface TimelineProps {
   value?: string;
   defaultValue?: string;
   onValueChange?: (id: string) => void;
+  /** Optional continuous progress [0 .. events.length - 1] driven by vertical page scroll. */
+  continuousProgress?: number;
+  /** Optional callback when user clicks a card or uses arrow keys while externally controlled. */
+  onSelectIndex?: (index: number) => void;
   itemWidth?: number;
   height?: number;
   years?: boolean;
@@ -337,6 +341,8 @@ export function Timeline({
   value,
   defaultValue,
   onValueChange,
+  continuousProgress,
+  onSelectIndex,
   itemWidth = 360,
   height = 540,
   years = true,
@@ -388,7 +394,7 @@ export function Timeline({
   }, []);
 
   const stageWidth = width || 800;
-  const stageHeight = stageWidth < 640 ? Math.min(height, 440) : height;
+  const stageHeight = stageWidth < 640 ? Math.min(height, 380) : height;
   const cardWidth = Math.min(
     itemWidth,
     stageWidth * (stageWidth < 640 ? 0.68 : 0.36),
@@ -472,18 +478,29 @@ export function Timeline({
 
   const draggingRef = useRef(false);
   useEffect(() => {
+    if (continuousProgress !== undefined) {
+      stopGlide();
+      const clamped = clamp(continuousProgress, 0, last);
+      scroll.set(clamped);
+      commit(clamp(Math.round(clamped), 0, last));
+      return;
+    }
     if (draggingRef.current || glidingRef.current) return;
     if (clamp(Math.round(scroll.get()), 0, last) === activeIndex) return;
     glideTo(activeIndex);
-  }, [activeIndex, last, scroll, glideTo]);
+  }, [continuousProgress, activeIndex, last, scroll, glideTo, stopGlide, commit]);
 
   const select = useCallback(
     (index: number, focus = false) => {
       const target = clamp(index, 0, latest.current.last);
-      glideTo(target);
+      if (onSelectIndex) {
+        onSelectIndex(target);
+      } else {
+        glideTo(target);
+      }
       if (focus) buttonsRef.current[target]?.focus({ preventScroll: true });
     },
-    [glideTo],
+    [glideTo, onSelectIndex],
   );
 
   const onKeyDown = useCallback(
