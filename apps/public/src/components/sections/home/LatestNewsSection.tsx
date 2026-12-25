@@ -21,27 +21,25 @@ const IMAGE_PALETTES = [
 ];
 
 /**
- * Section 7: Latest News (Updates & Events)
- * Centered heading (no categories/filters, no Get Involved button),
- * scroll-stacked cards (`animated-cards-stack`) with:
- * - Date & status at the top
- * - Visual/image container with the news title inside it
- * - Summary description underneath
+ * Section 7: Latest News
+ * Centered compact header, shorter scroll runway, and taller portrait cards
+ * with date at top, tall portrait visual box containing the title, and a
+ * concise 1-2 line description underneath.
  */
 export function LatestNewsSection({ news }: LatestNewsSectionProps) {
   return (
     <section
       id="latest-news"
       aria-label="Latest News"
-      className="relative scroll-mt-16 bg-ivory pt-16 pb-16 sm:pt-10 sm:pb-24"
+      className="relative scroll-mt-16 bg-ivory pt-10 pb-8 sm:pt-8 sm:pb-12"
     >
-      {/* Centered Header */}
+      {/* Compact Centered Header */}
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <div className="border-t border-[#4B0118]/18 pt-6 text-center">
-          <p className="font-heading text-xs font-semibold uppercase tracking-[0.24em] text-[#D56630]">
-            Updates &amp; Events
+        <div className="border-t border-[#4B0118]/18 pt-4 text-center">
+          <p className="font-heading text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D56630]">
+            Latest Updates
           </p>
-          <h2 className="mt-2 font-display text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#4B0118] sm:text-5xl">
+          <h2 className="mt-1 font-display text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#4B0118] sm:text-4xl">
             <SplitRollWord word="Latest" />{" "}
             <span className="text-[#D56630]">
               <SplitRollWord word="News" />
@@ -50,41 +48,40 @@ export function LatestNewsSection({ news }: LatestNewsSectionProps) {
         </div>
       </div>
 
-      {/* Scroll-Driven Stacked News Cards */}
-      <ContainerScroll className="mt-4 h-[230svh] sm:h-[250svh]">
-        <div className="sticky top-0 flex h-svh w-full items-center justify-center overflow-hidden px-4 pt-16 sm:px-6 sm:pt-20">
-          <CardsContainer className="mx-auto h-[410px] w-full max-w-[440px] sm:h-[440px] sm:max-w-[500px]">
+      {/* Compact Scroll-Driven Portrait Stacked News Cards */}
+      <ContainerScroll className="mt-1 h-[175svh] sm:h-[190svh]">
+        <div className="sticky top-0 flex h-svh w-full items-center justify-center overflow-hidden px-4 pt-14 sm:px-6 sm:pt-16">
+          <CardsContainer className="mx-auto h-[490px] w-full max-w-[370px] sm:h-[530px] sm:max-w-[410px]">
             {news.map((item, index) => (
               <CardTransformed
                 key={item.id}
                 arrayLength={news.length}
                 index={index}
                 variant="light"
-                incrementY={12}
-                incrementZ={12}
-                incrementRotation={index % 2 === 0 ? -3.5 : 3.5}
+                incrementY={10}
+                incrementZ={10}
+                incrementRotation={index % 2 === 0 ? -3 : 3}
                 role="article"
-                className="items-stretch justify-between p-5 sm:p-6"
+                className="items-stretch justify-between gap-3 p-4 sm:p-5"
               >
                 {/* Top: Date + Status */}
-                <div className="flex w-full items-center justify-between gap-3">
-                  <span className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-[#5A4746]">
+                <div className="flex w-full shrink-0 items-center justify-between gap-3">
+                  <span className="font-heading text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A4746]">
                     {item.publishedAt}
                   </span>
                   <StatusBadge status={item.status} />
                 </div>
 
-                {/* Middle: Image / Visual Container with Title Inside */}
+                {/* Middle: Tall Portrait Image / Visual Box with Title Inside */}
                 <div
-                  className={`relative flex h-44 w-full flex-col justify-end overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-[#FEE7D1] sm:h-48 sm:p-6 ${
+                  className={`relative flex min-h-0 flex-1 flex-col justify-end overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-[#FEE7D1] sm:p-6 ${
                     IMAGE_PALETTES[index % IMAGE_PALETTES.length]
                   }`}
                 >
-                  {/* Subtle HODOS geometric corner lines */}
                   <svg
                     viewBox="0 0 180 120"
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-0 right-0 h-28 w-40 opacity-20"
+                    className="pointer-events-none absolute top-0 right-0 h-32 w-44 opacity-20"
                     fill="none"
                   >
                     <polygon
@@ -104,8 +101,8 @@ export function LatestNewsSection({ news }: LatestNewsSectionProps) {
                   </h3>
                 </div>
 
-                {/* Bottom: Description */}
-                <p className="font-body text-xs leading-relaxed text-[#5A4746] sm:text-sm">
+                {/* Bottom: Simple concise description */}
+                <p className="line-clamp-2 shrink-0 font-body text-xs leading-relaxed text-[#5A4746] sm:text-[13px]">
                   {item.summary}
                 </p>
               </CardTransformed>
