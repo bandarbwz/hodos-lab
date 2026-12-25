@@ -175,7 +175,7 @@ export function OurPartnersSection() {
     <section
       id="our-partners"
       aria-label="Partners and Collaborators"
-      className="relative bg-[#F5F0E7] py-12 sm:py-16"
+      className="relative bg-[#F5F0E7] pt-12 pb-4 sm:pt-16 sm:pb-6"
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="border-t border-[#4B0118]/18 pt-6 text-center">

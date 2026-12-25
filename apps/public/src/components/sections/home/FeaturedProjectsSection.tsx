@@ -361,38 +361,28 @@ export function FeaturedProjectsSection({
         <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-14">
           <div className="border-t border-[#4B0118]/18 pt-5">
             <div className="flex items-end justify-between gap-4">
-              <div>
-                <p className="font-heading text-xs font-semibold uppercase tracking-[0.22em] text-[#D56630]">
-                  Work
-                </p>
-                <h2 className="mt-1 font-display text-3xl font-extrabold tracking-[-0.03em] text-[#4B0118] sm:text-5xl">
-                  <SplitRollWord word="Featured" />{" "}
-                  <span className="text-[#D56630]">
-                    <SplitRollWord word="Projects." />
-                  </span>
-                </h2>
-              </div>
-
-              <div className="flex items-center gap-5">
-                <span className="whitespace-nowrap font-heading text-xs font-semibold tracking-[0.18em] text-[#4B0118]/55 tabular-nums sm:text-sm">
-                  0{activeIdx + 1} / 0{totalCards}
+              <h2 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-[#4B0118] sm:text-5xl">
+                <SplitRollWord word="Featured" />{" "}
+                <span className="text-[#D56630]">
+                  <SplitRollWord word="Projects" />
                 </span>
-                <a
-                  href="/our-work"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigateWithTransition("/our-work", "OUR WORK", e);
-                  }}
-                  className="group relative hidden items-center gap-1.5 pb-1 font-heading text-xs font-bold uppercase tracking-[0.14em] text-[#4B0118] sm:inline-flex"
-                >
-                  <span>View All</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[#D56630] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-[#D56630] transition-transform duration-300 group-hover:scale-x-100"
-                  />
-                </a>
-              </div>
+              </h2>
+
+              <a
+                href="/our-work"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateWithTransition("/our-work", "OUR WORK", e);
+                }}
+                className="group relative inline-flex items-center gap-1.5 pb-1 font-heading text-xs font-bold uppercase tracking-[0.14em] text-[#4B0118]"
+              >
+                <span>View All</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#D56630] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-[#D56630] transition-transform duration-300 group-hover:scale-x-100"
+                />
+              </a>
             </div>
           </div>
         </div>
