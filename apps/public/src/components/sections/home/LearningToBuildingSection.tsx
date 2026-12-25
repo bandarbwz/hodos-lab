@@ -359,6 +359,7 @@ export function LearningToBuildingSection() {
             value={activeStage}
             externalScroll={scrollMV}
             onSelectIndex={scrollToStage}
+            years={false}
             itemWidth={420}
             height={520}
             aria-label="HODOS LAB Journey from Learning to Building"
