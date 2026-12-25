@@ -31,13 +31,13 @@ function PracticeVisual() {
           </pattern>
         </defs>
         <rect width="320" height="200" fill="url(#journey-tri-grid)" />
-        <polygon points="80,103.92 100,69.28 120,103.92" fill="#A2432D" fillOpacity="0.72" />
-        <polygon points="120,103.92 140,69.28 160,103.92" fill="#D56630" fillOpacity="0.88" />
-        <polygon points="140,69.28 160,103.92 180,69.28" fill="#D88A4B" fillOpacity="0.62" />
-        <polygon points="160,103.92 180,69.28 200,103.92" fill="#FEE7D1" fillOpacity="0.88" />
-        <polygon points="120,103.92 140,138.56 160,103.92" fill="#8F1538" fillOpacity="0.85" />
-        <polygon points="160,103.92 180,138.56 200,103.92" fill="#D56630" fillOpacity="0.52" />
-        <polygon points="200,103.92 220,69.28 240,103.92" fill="#D98D6E" fillOpacity="0.45" />
+        <polygon points="80,103.92 100,69.28 120,103.92" fill="#A2432D" className="animate-hodos-geo-pulse" style={{ animationDelay: "0ms" }} />
+        <polygon points="120,103.92 140,69.28 160,103.92" fill="#D56630" className="animate-hodos-geo-pulse" style={{ animationDelay: "450ms" }} />
+        <polygon points="140,69.28 160,103.92 180,69.28" fill="#D88A4B" className="animate-hodos-geo-pulse" style={{ animationDelay: "900ms" }} />
+        <polygon points="160,103.92 180,69.28 200,103.92" fill="#FEE7D1" className="animate-hodos-geo-pulse" style={{ animationDelay: "1350ms" }} />
+        <polygon points="120,103.92 140,138.56 160,103.92" fill="#8F1538" className="animate-hodos-geo-pulse" style={{ animationDelay: "650ms" }} />
+        <polygon points="160,103.92 180,138.56 200,103.92" fill="#D56630" className="animate-hodos-geo-pulse" style={{ animationDelay: "1100ms" }} />
+        <polygon points="200,103.92 220,69.28 240,103.92" fill="#D98D6E" className="animate-hodos-geo-pulse" style={{ animationDelay: "1600ms" }} />
       </svg>
     </div>
   );
@@ -55,22 +55,24 @@ function MentorsVisual() {
       >
         <line x1="160" y1="0" x2="160" y2="200" stroke="#FEE7D1" strokeOpacity="0.1" strokeWidth="1" />
         <line x1="0" y1="100" x2="320" y2="100" stroke="#FEE7D1" strokeOpacity="0.1" strokeWidth="1" />
-        <circle cx="160" cy="100" r="24" fill="#D56630" fillOpacity="0.9" />
-        <circle cx="160" cy="100" r="46" fill="none" stroke="#FEE7D1" strokeWidth="2" strokeOpacity="0.85" />
-        <circle
-          cx="160"
-          cy="100"
-          r="70"
-          fill="none"
-          stroke="#D98D6E"
-          strokeWidth="1.75"
-          strokeDasharray="10 6"
-          strokeOpacity="0.7"
-        />
-        <circle cx="160" cy="100" r="96" fill="none" stroke="#FEE7D1" strokeWidth="1.25" strokeOpacity="0.3" />
+        <circle cx="160" cy="100" r="24" fill="#D56630" className="animate-hodos-geo-pulse" />
+        <g className="animate-hodos-geo-spin">
+          <circle cx="160" cy="100" r="46" fill="none" stroke="#FEE7D1" strokeWidth="2" strokeOpacity="0.85" />
+          <circle cx="206" cy="100" r="4" fill="#FEE7D1" />
+          <circle
+            cx="160"
+            cy="100"
+            r="70"
+            fill="none"
+            stroke="#D98D6E"
+            strokeWidth="1.75"
+            strokeDasharray="10 6"
+            strokeOpacity="0.75"
+          />
+          <circle cx="110.5" cy="50.5" r="4" fill="#D88A4B" />
+        </g>
+        <circle cx="160" cy="100" r="96" fill="none" stroke="#FEE7D1" strokeWidth="1.25" strokeOpacity="0.3" className="animate-hodos-geo-pulse" style={{ animationDelay: "800ms" }} />
         <circle cx="160" cy="100" r="124" fill="none" stroke="#FEE7D1" strokeWidth="1" strokeOpacity="0.14" />
-        <circle cx="206" cy="100" r="4" fill="#FEE7D1" />
-        <circle cx="110.5" cy="50.5" r="4" fill="#D88A4B" />
       </svg>
     </div>
   );
@@ -86,11 +88,13 @@ function IndustryVisual() {
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        <polygon points="160,18 242,66 160,114 78,66" fill="#4B0118" fillOpacity="0.1" stroke="#4B0118" strokeOpacity="0.22" strokeWidth="1.2" />
-        <polygon points="160,44 242,92 160,140 78,92" fill="#A2432D" fillOpacity="0.22" stroke="#A2432D" strokeOpacity="0.55" strokeWidth="1.4" />
-        <polygon points="160,70 242,118 160,166 78,118" fill="#4B0118" />
-        <polygon points="160,82 216,115 160,148 104,115" fill="#D56630" />
-        <polygon points="160,96 190,115 160,134 130,115" fill="#FEE7D1" />
+        <polygon points="160,18 242,66 160,114 78,66" fill="#4B0118" fillOpacity="0.1" stroke="#4B0118" strokeOpacity="0.22" strokeWidth="1.2" className="animate-hodos-geo-float" style={{ animationDelay: "0ms" }} />
+        <polygon points="160,44 242,92 160,140 78,92" fill="#A2432D" fillOpacity="0.22" stroke="#A2432D" strokeOpacity="0.55" strokeWidth="1.4" className="animate-hodos-geo-float" style={{ animationDelay: "450ms" }} />
+        <g className="animate-hodos-geo-float" style={{ animationDelay: "900ms" }}>
+          <polygon points="160,70 242,118 160,166 78,118" fill="#4B0118" />
+          <polygon points="160,82 216,115 160,148 104,115" fill="#D56630" />
+          <polygon points="160,96 190,115 160,134 130,115" fill="#FEE7D1" />
+        </g>
       </svg>
     </div>
   );
@@ -106,13 +110,14 @@ function ProofVisual() {
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        <rect x="44" y="138" width="16" height="32" rx="2" fill="#FEE7D1" fillOpacity="0.2" />
-        <rect x="68" y="116" width="16" height="54" rx="2" fill="#FEE7D1" fillOpacity="0.38" />
-        <rect x="92" y="92" width="16" height="78" rx="2" fill="#D88A4B" fillOpacity="0.72" />
-        <rect x="116" y="64" width="16" height="106" rx="2" fill="#D56630" />
+        <rect x="44" y="138" width="16" height="32" rx="2" fill="#FEE7D1" className="animate-hodos-step-1" />
+        <rect x="68" y="116" width="16" height="54" rx="2" fill="#FEE7D1" className="animate-hodos-step-2" />
+        <rect x="92" y="92" width="16" height="78" rx="2" fill="#D88A4B" className="animate-hodos-step-3" />
+        <rect x="116" y="64" width="16" height="106" rx="2" fill="#D56630" className="animate-hodos-step-4" />
         <path
           d="M 196 36 L 218 36 L 268 170 L 240 170 L 207 78 L 174 170 L 146 170 Z"
           fill="#FEE7D1"
+          className="animate-hodos-geo-pulse"
         />
         <line x1="36" y1="170" x2="284" y2="170" stroke="#D56630" strokeOpacity="0.45" strokeWidth="1.2" />
       </svg>

@@ -48,25 +48,46 @@
   }
 }
 
-/* Marquee animation for Partner Logo Bar */
-@keyframes hodos-marquee {
+/* Dual-track seamless marquee animation for Partner Logo Bar (zero loop seam) */
+@keyframes hodos-marquee-track {
   0% {
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-100%, 0, 0);
   }
 }
 
-.animate-hodos-marquee {
+.animate-hodos-marquee-track {
   display: flex;
-  width: max-content;
-  animation: hodos-marquee 28s linear infinite;
+  flex-shrink: 0;
+  animation: hodos-marquee-track 30s linear infinite;
+  will-change: transform;
 }
 
-.animate-hodos-marquee:hover {
+.group\/marquee:hover .animate-hodos-marquee-track {
   animation-play-state: paused;
 }
+
+/* Gentle geometric animations for Our Journey cards */
+@keyframes hodos-geo-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.95; }
+}
+
+@keyframes hodos-geo-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes hodos-geo-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.animate-hodos-geo-pulse { animation: hodos-geo-pulse 3.2s ease-in-out infinite; }
+.animate-hodos-geo-float { animation: hodos-geo-float 3.8s ease-in-out infinite; }
+.animate-hodos-geo-spin { animation: hodos-geo-spin 22s linear infinite; transform-origin: 160px 100px; }
 
 /* Gentle vertical floating animation for the Hero H emblem */
 @keyframes hodos-float {

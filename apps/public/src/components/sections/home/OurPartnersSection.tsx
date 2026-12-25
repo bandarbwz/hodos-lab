@@ -171,8 +171,6 @@ function PopoverGeometricAccent() {
 export function OurPartnersSection() {
   const [pinnedPartner, setPinnedPartner] = useState<PartnerEntry | null>(null);
 
-  const marqueeItems = [...PARTNERS, ...PARTNERS];
-
   return (
     <section
       id="our-partners"
@@ -187,8 +185,8 @@ export function OurPartnersSection() {
         </div>
       </div>
 
-      {/* Seamless Marquee (generous top clip inset so popovers are NEVER cut off) */}
-      <div className="relative mt-7 [clip-path:inset(-420px_0px_-28px_0px)]">
+      {/* Seamless Dual-Track Marquee (generous top clip inset so popovers are NEVER cut off) */}
+      <div className="group/marquee relative mt-7 flex overflow-visible [clip-path:inset(-420px_0px_-28px_0px)]">
         {/* Soft left/right edge fade */}
         <div
           aria-hidden="true"
@@ -199,14 +197,15 @@ export function OurPartnersSection() {
           className="pointer-events-none absolute inset-y-0 right-0 z-20 w-10 bg-gradient-to-l from-[#F5F0E7] to-transparent sm:w-20"
         />
 
-        {/* Pure CSS hover-pause + pr-5 instead of gap between halves for a glitch-free 50% loop */}
-        <div className="animate-hodos-marquee py-2 will-change-transform">
-          {marqueeItems.map((partner, idx) => {
-            const itemKey = `${partner.id}-${idx}`;
-
-            return (
+        {[0, 1].map((trackIdx) => (
+          <div
+            key={trackIdx}
+            aria-hidden={trackIdx === 1 || undefined}
+            className="animate-hodos-marquee-track py-2"
+          >
+            {PARTNERS.map((partner) => (
               <div
-                key={itemKey}
+                key={`${trackIdx}-${partner.id}`}
                 onClick={() =>
                   setPinnedPartner((prev) =>
                     prev?.id === partner.id ? null : partner,
@@ -229,7 +228,6 @@ export function OurPartnersSection() {
                     </div>
                   ) : (
                     <div className="relative">
-                      {/* Centered Logo directly on frosted glass */}
                       <div className="mb-3 flex justify-center border-b border-[#4B0118]/10 pb-3">
                         <PartnerLogoDisplay partner={partner} large />
                       </div>
@@ -270,24 +268,23 @@ export function OurPartnersSection() {
                   )}
                 </div>
 
-                {/* Translucent Frosted Partner Logo Tile */}
+                {/* Translucent Partner Logo Tile (no backdrop-blur on moving tiles so loop never glitches) */}
                 <button
                   type="button"
                   aria-label={partner.name}
-                  className="relative flex h-24 w-48 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-[#4B0118]/12 bg-[#FBF7EF]/55 px-5 py-3 backdrop-blur-md transition-all duration-300 group-hover/card:-translate-y-1 group-hover/card:border-[#D56630]/75 group-hover/card:bg-[#FBF7EF]/85 group-hover/card:shadow-[0_14px_30px_-14px_rgba(213,102,48,0.35)] sm:h-28 sm:w-56"
+                  className="relative flex h-24 w-48 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-[#4B0118]/12 bg-[#FBF7EF]/65 px-5 py-3 transition-all duration-300 group-hover/card:-translate-y-1 group-hover/card:border-[#D56630]/75 group-hover/card:bg-[#FBF7EF]/92 group-hover/card:shadow-[0_14px_30px_-14px_rgba(213,102,48,0.35)] sm:h-28 sm:w-56"
                 >
                   {partner.comingSoon ? (
                     <>
-                      {/* Official IMAS / AWS / Google Developers / Microsoft logo lightly blurred behind */}
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none flex flex-col items-center justify-center gap-1 blur-[2px] opacity-75 select-none"
+                        className="pointer-events-none flex flex-col items-center justify-center gap-1 blur-[1.8px] opacity-80 select-none"
                       >
                         {partner.logoSrc ? (
                           <img
                             src={partner.logoSrc}
                             alt=""
-                            className="max-h-10 w-auto max-w-[140px] object-contain"
+                            className="max-h-12 w-auto max-w-[164px] object-contain"
                           />
                         ) : null}
                         {partner.comingSoonSubtitle ? (
@@ -296,8 +293,7 @@ export function OurPartnersSection() {
                           </span>
                         ) : null}
                       </div>
-                      {/* Large translucent Coming Soon overlay */}
-                      <div className="absolute inset-0 flex items-center justify-center bg-[#F5F0E7]/20 backdrop-blur-[1px]">
+                      <div className="absolute inset-0 flex items-center justify-center bg-[#F5F0E7]/20">
                         <span className="font-display text-base font-extrabold uppercase tracking-[0.12em] text-[#4B0118]/45 sm:text-lg">
                           Coming Soon
                         </span>
@@ -310,9 +306,9 @@ export function OurPartnersSection() {
                   )}
                 </button>
               </div>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        ))}
       </div>
 
       {/* Mobile Tap Info Card */}
