@@ -1,16 +1,59 @@
 "use client";
 
+import { motion, useTransform } from "motion/react";
 import type { NewsItem } from "@hodos/shared";
+import { HodosWordmark } from "@/components/brand/HodosWordmark";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import {
   CardTransformed,
   CardsContainer,
   ContainerScroll,
+  useContainerScrollContext,
 } from "@/components/ui/animated-cards-stack";
 
 interface LatestNewsSectionProps {
   news: NewsItem[];
+}
+
+/**
+ * Large engraved/debossed HODOS LAB wordmark below the card stack.
+ * Shifts smoothly through HODOS LAB's brand palette as each news card peels up.
+ */
+function EngravedHodosMark() {
+  const { scrollYProgress } = useContainerScrollContext();
+  const engravedColor = useTransform(
+    scrollYProgress,
+    [0, 0.3, 0.6, 0.9],
+    ["#C7B6AC", "#D98D6E", "#D56630", "#4B0118"],
+  );
+
+  return (
+    <div
+      aria-hidden="true"
+      className="relative mt-auto flex w-full items-center justify-center pt-3 pb-1 select-none"
+    >
+      <div className="relative w-[220px] sm:w-[290px] lg:w-[340px]">
+        {/* Top-left inner recess shadow (carved depth) */}
+        <div className="pointer-events-none absolute inset-0 -translate-y-[1.5px] -translate-x-[1px] text-[#211D1C]/20">
+          <HodosWordmark className="h-auto w-full" />
+        </div>
+
+        {/* Bottom-right catchlight (embossed lower lip) */}
+        <div className="pointer-events-none absolute inset-0 translate-y-[1.5px] translate-x-[1px] text-white/90">
+          <HodosWordmark className="h-auto w-full" />
+        </div>
+
+        {/* Main scroll-reactive brand color fill */}
+        <motion.div
+          style={{ color: engravedColor }}
+          className="relative opacity-85"
+        >
+          <HodosWordmark className="h-auto w-full" />
+        </motion.div>
+      </div>
+    </div>
+  );
 }
 
 const IMAGE_PALETTES = [
@@ -22,8 +65,8 @@ const IMAGE_PALETTES = [
 
 /**
  * Section 7: Latest News
- * Keeps the centered header inside the sticky viewport right above the
- * portrait card stack so there is zero empty gap between heading and cards.
+ * Centered compact header, portrait stacked cards, and an engraved HODOS LAB
+ * wordmark underneath that shifts through brand colors as each card peels up.
  */
 export function LatestNewsSection({ news }: LatestNewsSectionProps) {
   return (
@@ -32,8 +75,8 @@ export function LatestNewsSection({ news }: LatestNewsSectionProps) {
       aria-label="Latest News"
       className="relative scroll-mt-16 bg-ivory"
     >
-      <ContainerScroll className="h-[180svh] sm:h-[195svh]">
-        <div className="sticky top-0 flex h-svh w-full flex-col items-center justify-start gap-9 overflow-hidden px-4 pt-18 pb-6 sm:gap-11 sm:px-6 sm:pt-22">
+      <ContainerScroll className="h-[185svh] sm:h-[200svh]">
+        <div className="sticky top-0 flex h-svh w-full flex-col items-center justify-start gap-6 overflow-hidden px-4 pt-18 pb-5 sm:gap-8 sm:px-6 sm:pt-20 sm:pb-6">
           {/* Compact Centered Header with clean breathing room */}
           <div className="mx-auto w-full max-w-[1440px] px-2 text-center sm:px-4 lg:px-8">
             <h2 className="font-display text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#4B0118] sm:text-4xl">
@@ -44,9 +87,9 @@ export function LatestNewsSection({ news }: LatestNewsSectionProps) {
             </h2>
           </div>
 
-          {/* Portrait Card Stack with balanced clearance below heading */}
+          {/* Portrait Card Stack */}
           <div className="flex w-full items-center justify-center">
-            <CardsContainer className="mx-auto h-[440px] w-full max-w-[360px] sm:h-[480px] sm:max-w-[400px]">
+            <CardsContainer className="mx-auto h-[410px] w-full max-w-[350px] sm:h-[445px] sm:max-w-[390px]">
               {news.map((item, index) => (
                 <CardTransformed
                   key={item.id}
@@ -104,6 +147,9 @@ export function LatestNewsSection({ news }: LatestNewsSectionProps) {
               ))}
             </CardsContainer>
           </div>
+
+          {/* Engraved HODOS LAB Wordmark shifting colors per card peel */}
+          <EngravedHodosMark />
         </div>
       </ContainerScroll>
     </section>
