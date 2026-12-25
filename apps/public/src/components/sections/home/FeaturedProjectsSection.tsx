@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   motion,
   type MotionValue,
@@ -156,44 +156,51 @@ function ProjectArtwork({
   );
 }
 
-/** Individual card with circular-arc 3D perspective motion matching the reference video */
+/** Individual card with 3D Cards Rotate Slider choreography (upper-right -> center -> lower-left) */
 function ShowcaseCard({
   card,
   index,
   totalCards,
   scrollProgress,
-  cardRef,
   onNavigate,
 }: {
   card: ShowcaseCardData;
   index: number;
   totalCards: number;
   scrollProgress: MotionValue<number>;
-  cardRef: (el: HTMLDivElement | null) => void;
   onNavigate: (e: React.MouseEvent<HTMLDivElement>) => void;
 }) {
-  // Distance in card units from center: negative = left, 0 = centered, positive = right
+  // Distance in card units from center: negative = exited left, 0 = centered, positive = entering right
   const offset = useTransform(
     scrollProgress,
     (p) => index - p * Math.max(1, totalCards - 1),
   );
-  const rotateY = useTransform(offset, [-1.5, 0, 1.5], [14, 0, -14]);
-  const arcY = useTransform(offset, (o) => Math.min(28, Math.abs(o) * 16));
-  const opacity = useTransform(offset, (o) =>
-    Math.max(0.42, 1 - Math.abs(o) * 0.45),
+  const x = useTransform(offset, (o) => o * 560);
+  const y = useTransform(offset, (o) => -o * 88);
+  const rotateY = useTransform(offset, [-1.6, 0, 1.6], [24, 0, -24]);
+  const rotateZ = useTransform(offset, [-1.6, 0, 1.6], [4, 0, -4]);
+  const scale = useTransform(offset, (o) =>
+    Math.max(0.84, 1 - Math.abs(o) * 0.1),
   );
+  const opacity = useTransform(offset, (o) =>
+    Math.max(0, 1 - Math.max(0, Math.abs(o) - 0.85) * 0.9),
+  );
+  const zIndex = useTransform(offset, (o) => 40 - Math.round(Math.abs(o) * 10));
 
   return (
     <motion.div
-      ref={cardRef}
       style={{
+        x,
+        y,
         rotateY,
-        y: arcY,
+        rotateZ,
+        scale,
         opacity,
-        transformPerspective: 1200,
+        zIndex,
+        transformPerspective: 1400,
       }}
       onClick={onNavigate}
-      className="mr-6 w-[84vw] max-w-[600px] shrink-0 cursor-pointer will-change-transform sm:mr-10 sm:w-[66vw] lg:w-[46vw]"
+      className="absolute left-1/2 top-1/2 -ml-[42vw] -mt-[170px] w-[84vw] max-w-[540px] shrink-0 cursor-pointer will-change-transform sm:-ml-[270px] sm:-mt-[195px] sm:w-[540px]"
     >
       <div className="overflow-hidden rounded-3xl border border-[#4B0118]/16 bg-[#FBF7EF] shadow-[0_24px_60px_-24px_rgba(75,1,24,0.22)] transition-shadow duration-300 hover:shadow-[0_28px_70px_-22px_rgba(75,1,24,0.3)]">
         {/* Landscape Visual Banner */}
@@ -279,10 +286,8 @@ export function FeaturedProjectsSection({
   projects,
 }: FeaturedProjectsSectionProps) {
   const runwayRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const { navigateWithTransition } = usePageTransition();
   const [activeIdx, setActiveIdx] = useState(0);
-  const [maxTravelPx, setMaxTravelPx] = useState(1920);
   const lastIdxRef = useRef(0);
 
   const cards: ShowcaseCardData[] = [
@@ -314,25 +319,10 @@ export function FeaturedProjectsSection({
 
   const totalCards = cards.length;
 
-  useLayoutEffect(() => {
-    const measure = () => {
-      const first = cardRefs.current[0];
-      const last = cardRefs.current[totalCards - 1];
-      if (!first || !last) return;
-      const dist = last.offsetLeft - first.offsetLeft;
-      if (dist > 0) setMaxTravelPx(dist);
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [totalCards]);
-
   const { scrollYProgress } = useScroll({
     target: runwayRef,
     offset: ["start start", "end end"],
   });
-
-  const trackX = useTransform(scrollYProgress, [0, 1], [0, -maxTravelPx]);
 
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     const idx = Math.min(
@@ -407,28 +397,20 @@ export function FeaturedProjectsSection({
           </div>
         </div>
 
-        {/* Circular-Arc 3D Horizontal Showcase Track */}
-        <div className="relative z-10 flex flex-1 items-center overflow-hidden">
-          <motion.div
-            style={{ x: trackX }}
-            className="flex w-full items-center pl-[8vw] sm:pl-[17vw] lg:pl-[27vw]"
-          >
-            {cards.map((card, idx) => (
-              <ShowcaseCard
-                key={card.id}
-                card={card}
-                index={idx}
-                totalCards={totalCards}
-                scrollProgress={scrollYProgress}
-                cardRef={(el) => {
-                  cardRefs.current[idx] = el;
-                }}
-                onNavigate={(e) =>
-                  navigateWithTransition("/our-work", "OUR WORK", e)
-                }
-              />
-            ))}
-          </motion.div>
+        {/* 3D Cards Rotate Slider Stage */}
+        <div className="relative z-10 flex-1 overflow-visible">
+          {cards.map((card, idx) => (
+            <ShowcaseCard
+              key={card.id}
+              card={card}
+              index={idx}
+              totalCards={totalCards}
+              scrollProgress={scrollYProgress}
+              onNavigate={(e) =>
+                navigateWithTransition("/our-work", "OUR WORK", e)
+              }
+            />
+          ))}
         </div>
 
         {/* Bottom Progress Indicators */}
