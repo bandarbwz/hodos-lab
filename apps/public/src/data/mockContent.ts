@@ -135,8 +135,9 @@ export const MOCK_PROJECTS: ProjectItem[] = [
     category: "Other",
     status: "coming_soon",
     isFeatured: true,
-    githubUrl: "https://github.com",
+    githubUrl: "https://github.com/bandarbwz/hodos-lab",
     linkedinUrl: "https://linkedin.com",
+    liveUrl: "https://hodoslab.com",
     builders: [
       {
         id: "b-5",
