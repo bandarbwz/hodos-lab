@@ -185,8 +185,8 @@ export function OurPartnersSection() {
         </div>
       </div>
 
-      {/* Seamless Dual-Track Marquee (generous top clip inset so popovers are NEVER cut off) */}
-      <div className="group/marquee relative mt-7 flex overflow-visible [clip-path:inset(-420px_0px_-28px_0px)]">
+      {/* Seamless Marquee with overflow-x-clip (prevents horizontal page scroll while keeping popovers unclipped) */}
+      <div className="group/marquee relative mt-7 overflow-x-clip pt-72 -mt-72 pb-4">
         {/* Soft left/right edge fade */}
         <div
           aria-hidden="true"
@@ -197,24 +197,21 @@ export function OurPartnersSection() {
           className="pointer-events-none absolute inset-y-0 right-0 z-20 w-10 bg-gradient-to-l from-[#F5F0E7] to-transparent sm:w-20"
         />
 
-        {[0, 1].map((trackIdx) => (
-          <div
-            key={trackIdx}
-            aria-hidden={trackIdx === 1 || undefined}
-            className="animate-hodos-marquee-track py-2"
-          >
-            {PARTNERS.map((partner) => (
+        <div className="animate-hodos-marquee-track py-2">
+          {[0, 1].map((trackIdx) =>
+            PARTNERS.map((partner) => (
               <div
                 key={`${trackIdx}-${partner.id}`}
+                aria-hidden={trackIdx === 1 || undefined}
                 onClick={() =>
                   setPinnedPartner((prev) =>
                     prev?.id === partner.id ? null : partner,
                   )
                 }
-                className="group/card relative shrink-0 pr-4 sm:pr-5"
+                className="group/card relative shrink-0 mr-4 sm:mr-5"
               >
                 {/* Frosted-Glass Floating Popover on Hover (Desktop/Pointer) */}
-                <div className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-3.5 hidden w-72 -translate-x-1/2 translate-y-2 overflow-hidden rounded-2xl border border-[#4B0118]/16 bg-[#FBF7EF]/78 p-4 opacity-0 shadow-[0_20px_45px_-18px_rgba(75,1,24,0.28)] backdrop-blur-xl transition-all duration-200 group-hover/card:pointer-events-auto group-hover/card:translate-y-0 group-hover/card:opacity-100 sm:block">
+                <div className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-3.5 hidden w-72 -translate-x-1/2 translate-y-2 overflow-hidden rounded-2xl border border-[#4B0118]/16 bg-[#FBF7EF]/85 p-4 opacity-0 shadow-[0_20px_45px_-18px_rgba(75,1,24,0.28)] backdrop-blur-xl transition-all duration-200 group-hover/card:pointer-events-auto group-hover/card:translate-y-0 group-hover/card:opacity-100 sm:block">
                   <PopoverGeometricAccent />
 
                   {partner.comingSoon ? (
@@ -268,17 +265,17 @@ export function OurPartnersSection() {
                   )}
                 </div>
 
-                {/* Translucent Partner Logo Tile (no backdrop-blur on moving tiles so loop never glitches) */}
+                {/* Partner Logo Tile (no live blur filter on moving tiles so marquee stays 60fps) */}
                 <button
                   type="button"
                   aria-label={partner.name}
-                  className="relative flex h-24 w-48 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-[#4B0118]/12 bg-[#FBF7EF]/65 px-5 py-3 transition-all duration-300 group-hover/card:-translate-y-1 group-hover/card:border-[#D56630]/75 group-hover/card:bg-[#FBF7EF]/92 group-hover/card:shadow-[0_14px_30px_-14px_rgba(213,102,48,0.35)] sm:h-28 sm:w-56"
+                  className="relative flex h-24 w-48 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-[#4B0118]/12 bg-[#FBF7EF]/70 px-5 py-3 transition-all duration-300 group-hover/card:-translate-y-1 group-hover/card:border-[#D56630]/75 group-hover/card:bg-[#FBF7EF] group-hover/card:shadow-[0_14px_30px_-14px_rgba(213,102,48,0.35)] sm:h-28 sm:w-56"
                 >
                   {partner.comingSoon ? (
                     <>
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none flex flex-col items-center justify-center gap-1 blur-[1.8px] opacity-80 select-none"
+                        className="pointer-events-none flex flex-col items-center justify-center gap-1 opacity-30 select-none"
                       >
                         {partner.logoSrc ? (
                           <img
@@ -288,13 +285,13 @@ export function OurPartnersSection() {
                           />
                         ) : null}
                         {partner.comingSoonSubtitle ? (
-                          <span className="font-heading text-[9px] font-bold uppercase tracking-[0.1em] text-[#211D1C]/75">
+                          <span className="font-heading text-[9px] font-bold uppercase tracking-[0.1em] text-[#211D1C]/80">
                             {partner.comingSoonSubtitle}
                           </span>
                         ) : null}
                       </div>
-                      <div className="absolute inset-0 flex items-center justify-center bg-[#F5F0E7]/20">
-                        <span className="font-display text-base font-extrabold uppercase tracking-[0.12em] text-[#4B0118]/45 sm:text-lg">
+                      <div className="absolute inset-0 flex items-center justify-center bg-[#F5F0E7]/35">
+                        <span className="font-display text-base font-extrabold uppercase tracking-[0.12em] text-[#4B0118]/55 sm:text-lg">
                           Coming Soon
                         </span>
                       </div>
@@ -306,9 +303,9 @@ export function OurPartnersSection() {
                   )}
                 </button>
               </div>
-            ))}
-          </div>
-        ))}
+            )),
+          )}
+        </div>
       </div>
 
       {/* Mobile Tap Info Card */}

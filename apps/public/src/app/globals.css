@@ -27,12 +27,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--hodos-ivory);
     color: var(--hodos-charcoal);
     font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -48,20 +50,21 @@
   }
 }
 
-/* Dual-track seamless marquee animation for Partner Logo Bar (zero loop seam) */
+/* Single-track integer-aligned marquee (zero drift, zero loop seam) */
 @keyframes hodos-marquee-track {
   0% {
-    transform: translate3d(0%, 0, 0);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translate3d(-100%, 0, 0);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 .animate-hodos-marquee-track {
   display: flex;
-  flex-shrink: 0;
-  animation: hodos-marquee-track 30s linear infinite;
+  width: max-content;
+  animation: hodos-marquee-track 32s linear infinite;
+  backface-visibility: hidden;
   will-change: transform;
 }
 
