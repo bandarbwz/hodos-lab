@@ -109,7 +109,7 @@ export default function HomePage() {
       <FeaturedProjectsSection projects={featuredProjects} />
 
       {/* 7. LATEST NEWS (No categories/filters) */}
-      <section className="bg-cream/60 py-20">
+      <section className="bg-ivory py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>

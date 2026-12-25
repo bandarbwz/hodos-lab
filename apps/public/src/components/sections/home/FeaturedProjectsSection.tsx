@@ -29,7 +29,7 @@ type ShowcaseCardData = {
   buildersCount: number;
 };
 
-/** Scroll-reactive concentric geometric rings on Warm Ivory (#F5F0E7) */
+/** Scroll-reactive concentric geometric rings strictly contained inside #featured-projects */
 function ConcentricStageBackdrop({
   scrollProgress,
 }: {
@@ -39,29 +39,33 @@ function ConcentricStageBackdrop({
   const shiftX = useTransform(scrollProgress, [0, 1], [40, -60]);
 
   return (
-    <motion.svg
-      style={{ rotate, x: shiftX }}
-      viewBox="0 0 1440 900"
-      shapeRendering="geometricPrecision"
-      className="pointer-events-none absolute -inset-12 size-[calc(100%+6rem)] origin-center"
-      preserveAspectRatio="xMidYMid slice"
+    <div
       aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 top-24 bottom-0 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_88%,transparent)]"
     >
-      {[180, 260, 340, 420, 500, 580, 660, 740, 820, 900, 980].map((r, i) => (
-        <circle
-          key={r}
-          cx="780"
-          cy="450"
-          r={r}
-          fill="none"
-          stroke={i % 3 === 0 ? "#D56630" : "#4B0118"}
-          strokeOpacity={i % 3 === 0 ? 0.14 : 0.08}
-          strokeWidth="1.15"
-          strokeDasharray={i % 4 === 1 ? "14 10" : undefined}
-          vectorEffect="non-scaling-stroke"
-        />
-      ))}
-    </motion.svg>
+      <motion.svg
+        style={{ rotate, x: shiftX }}
+        viewBox="0 0 1440 900"
+        shapeRendering="geometricPrecision"
+        className="absolute -inset-12 size-[calc(100%+6rem)] origin-center"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        {[180, 260, 340, 420, 500, 580, 660, 740, 820, 900, 980].map((r, i) => (
+          <circle
+            key={r}
+            cx="780"
+            cy="450"
+            r={r}
+            fill="none"
+            stroke={i % 3 === 0 ? "#D56630" : "#4B0118"}
+            strokeOpacity={i % 3 === 0 ? 0.14 : 0.08}
+            strokeWidth="1.15"
+            strokeDasharray={i % 4 === 1 ? "14 10" : undefined}
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+      </motion.svg>
+    </div>
   );
 }
 
@@ -352,9 +356,9 @@ export function FeaturedProjectsSection({
       ref={runwayRef}
       id="featured-projects"
       aria-label="Featured Projects"
-      className="relative h-[220svh] bg-[#F5F0E7] text-[#4B0118] md:h-[240svh]"
+      className="relative h-[220svh] overflow-x-clip bg-ivory text-[#4B0118] md:h-[240svh]"
     >
-      <div className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden pt-20 pb-7 sm:pt-22 sm:pb-9">
+      <div className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden bg-ivory pt-20 pb-7 sm:pt-22 sm:pb-9">
         <ConcentricStageBackdrop scrollProgress={scrollYProgress} />
 
         {/* Top Header Row */}
