@@ -39,8 +39,8 @@ const SIDE_SCALE = 1;
 const SIDE_Y_OFFSET = 22;
 const SIDE_DIM = 0.45;
 const YEAR_PARALLAX = 0.9;
-const YEAR_INSET = 0.3;
-const CARD_CENTER = 0.5;
+const YEAR_INSET = 0.08;
+const CARD_CENTER = 0.55;
 const GAP_TICKS = 5;
 const GAP_TICK_SPAN = 0.7;
 const TICK_SHORT = 0.13;
@@ -177,7 +177,7 @@ function TimelineCard({
       }}
     >
       <div className="relative -translate-y-1/2">
-        <div className="relative overflow-hidden rounded-3xl border border-[#4B0118]/18 bg-[#FBF7EF] shadow-[0_22px_50px_-24px_rgba(75,1,24,0.28)]">
+        <div className="relative overflow-hidden rounded-3xl border border-[#4B0118]/18 bg-[#FBF7EF] shadow-[0_10px_24px_-16px_rgba(75,1,24,0.12)]">
           <div className="px-4 pt-3.5 pb-2.5 sm:px-5 sm:pt-4">
             <p
               id={`${id}-date`}
@@ -290,7 +290,7 @@ function YearMark({
       style={{ x, top: fontSize * YEAR_INSET }}
     >
       <span
-        className="block -translate-x-1/2 font-display font-extrabold leading-none tracking-tighter text-[#4B0118]/[0.06] tabular-nums"
+        className="block -translate-x-1/2 font-display font-extrabold leading-none tracking-tighter text-[#4B0118]/25 tabular-nums"
         style={{ fontSize }}
       >
         {label}
