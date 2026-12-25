@@ -1,345 +1,289 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Building2, Globe, MapPin, Sparkles } from "lucide-react";
-import { SplitRollWord } from "@/components/shared/SplitRollWord";
+import { ArrowUpRight, MapPin, Sparkles } from "lucide-react";
 
 type PartnerEntry = {
   id: string;
   name: string;
   role: string;
   location: string;
-  description: string;
-  highlights: string[];
+  summary: string;
   website?: string;
+  logoSrc?: string;
+  darkTile?: boolean;
   comingSoon?: boolean;
-  logo: React.ReactNode;
+  upcomingBrand?: { title: string; subtitle: string };
 };
-
-function CreativityHouseLogo() {
-  return (
-    <div className="flex flex-col items-center gap-1.5 text-center">
-      <svg viewBox="0 0 48 36" className="h-7 w-9" fill="none" aria-hidden="true">
-        <path
-          d="M8 28L24 8L40 28"
-          stroke="#4B0118"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M16 28L24 18L32 28"
-          stroke="#D56630"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <span className="font-heading text-xs font-extrabold tracking-[-0.01em] text-[#4B0118] sm:text-sm">
-        Creativity House
-      </span>
-    </div>
-  );
-}
-
-function BridgeHubLogo() {
-  return (
-    <div className="flex flex-col items-center gap-1.5 text-center">
-      <svg viewBox="0 0 44 36" className="h-7 w-8" fill="none" aria-hidden="true">
-        <polygon
-          points="22,3 38,12 38,24 22,33 6,24 6,12"
-          stroke="#4B0118"
-          strokeWidth="2.6"
-        />
-        <polygon
-          points="22,10 31,15 31,21 22,26 13,21 13,15"
-          stroke="#D56630"
-          strokeWidth="2.2"
-        />
-      </svg>
-      <span className="font-heading text-xs font-extrabold tracking-[0.04em] text-[#4B0118] sm:text-sm">
-        BRIDGE HUB
-      </span>
-    </div>
-  );
-}
-
-function CityUniversityLogo() {
-  return (
-    <div className="flex flex-col items-center gap-1.5 text-center">
-      <svg viewBox="0 0 44 36" className="h-7 w-8" fill="none" aria-hidden="true">
-        <path
-          d="M22 4L38 11V19C38 26.5 31 31.5 22 34C13 31.5 6 26.5 6 19V11L22 4Z"
-          stroke="#4B0118"
-          strokeWidth="2.5"
-        />
-        <path d="M16 18H28M22 12V24" stroke="#D56630" strokeWidth="2.5" strokeLinecap="round" />
-      </svg>
-      <span className="font-heading text-xs font-extrabold tracking-[-0.01em] text-[#4B0118] sm:text-sm">
-        City University
-      </span>
-    </div>
-  );
-}
-
-function AwsPlaceholderLogo() {
-  return (
-    <div className="flex flex-col items-center gap-1 text-center">
-      <span className="font-display text-lg font-extrabold tracking-tight text-[#211D1C]">
-        AWS
-      </span>
-      <span className="font-heading text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D56630]">
-        Amazon Web Services
-      </span>
-    </div>
-  );
-}
-
-function GdgPlaceholderLogo() {
-  return (
-    <div className="flex flex-col items-center gap-1 text-center">
-      <span className="font-display text-base font-extrabold tracking-tight text-[#4B0118]">
-        &lt;GDG&gt;
-      </span>
-      <span className="font-heading text-[10px] font-semibold uppercase tracking-[0.1em] text-[#5A4746]">
-        Google Developer Groups
-      </span>
-    </div>
-  );
-}
-
-function ClubPlaceholderLogo() {
-  return (
-    <div className="flex flex-col items-center gap-1 text-center">
-      <span className="font-display text-base font-extrabold tracking-tight text-[#4B0118]">
-        TECH CLUB
-      </span>
-      <span className="font-heading text-[10px] font-semibold uppercase tracking-[0.12em] text-[#A2432D]">
-        University Chapter
-      </span>
-    </div>
-  );
-}
 
 const PARTNERS: PartnerEntry[] = [
   {
     id: "creativity-house",
     name: "Creativity House",
     role: "PMI Authorized Training Partner",
-    location: "Professional Certification & Training",
-    description:
-      "An accredited professional training provider and Project Management Institute (PMI) Authorized Training Partner specializing in PMP® and PMI-RMP® certification, live virtual cohorts, and practical career growth.",
-    highlights: [
-      "PMI Authorized Training Partner",
-      "PMP® & PMI-RMP® Certification Programs",
-      "Live Virtual & Corporate Training",
-    ],
+    location: "Professional Certification",
+    summary:
+      "Accredited training provider delivering PMP® & PMI-RMP® certification programs and live virtual cohorts.",
     website: "https://www.creativity-house.com/en",
-    logo: <CreativityHouseLogo />,
+    logoSrc: "/partners/creativity-house.png",
   },
   {
     id: "bridge-hub",
     name: "Bridge Hub",
     role: "Technology & Digital Products",
     location: "Cyberjaya, Malaysia",
-    description:
-      "A Cyberjaya-based technology company building digital products, web and mobile platforms, education systems, and workflow automation connecting institutions, students, and real-world industry.",
-    highlights: [
-      "Web, Mobile & Automation Systems",
-      "Bridge Lab & Education Platforms",
-      "Industry Briefs for Student Teams",
-    ],
+    summary:
+      "Cyberjaya technology company building digital products, education platforms, and automation systems.",
     website: "https://bridgehub.my/",
-    logo: <BridgeHubLogo />,
+    logoSrc: "/partners/bridgehub.png",
   },
   {
     id: "city-university",
     name: "City University Malaysia",
     role: "Higher Education Institution",
     location: "Petaling Jaya & Cyberjaya",
-    description:
-      "Established in 1984 and awarded full university status in 2016, City University Malaysia offers industry-driven programs across IT, Engineering, Design, and Business with a dedicated Cyberjaya campus.",
-    highlights: [
-      "Established 1984 · Cyberjaya Campus",
-      "IT, Engineering & Design Faculties",
-      "Industry-Driven Student Pathways",
-    ],
+    summary:
+      "Established in 1984 with a Cyberjaya campus offering industry-driven IT, Engineering, and Design programs.",
     website: "https://city.edu.my/",
-    logo: <CityUniversityLogo />,
+    logoSrc: "/partners/city-university.png",
+    darkTile: true,
   },
   {
     id: "aws-upcoming",
-    name: "Amazon Web Services (AWS)",
+    name: "Amazon Web Services",
     role: "Cloud Infrastructure Partner",
     location: "Coming Soon",
-    description:
-      "Cloud architecture workshops, hands-on sandbox labs, and student cloud certification pathways are currently in preparation.",
-    highlights: ["Cloud Architecture Labs", "Student Certification Track"],
+    summary:
+      "Cloud architecture workshops, sandbox labs, and student certification pathways are currently in preparation.",
     comingSoon: true,
-    logo: <AwsPlaceholderLogo />,
+    upcomingBrand: { title: "AWS", subtitle: "Amazon Web Services" },
   },
   {
     id: "gdg-campus-upcoming",
-    name: "Google Developer Groups on Campus",
+    name: "Google Developer Groups",
     role: "University Developer Community",
     location: "Coming Soon",
-    description:
-      "Joint campus developer sessions, study jams, and community hackathons with Google Developer Groups on Campus are coming soon.",
-    highlights: ["Campus Study Jams", "Community Hackathons"],
+    summary:
+      "Joint campus study jams, developer sessions, and community hackathons are coming soon.",
     comingSoon: true,
-    logo: <GdgPlaceholderLogo />,
+    upcomingBrand: { title: "GDG", subtitle: "Google Developers · Campus" },
   },
   {
     id: "campus-club-upcoming",
     name: "University Tech Club",
     role: "Student Innovation Partner",
     location: "Coming Soon",
-    description:
-      "Cross-campus student engineering collaborations, shared workshops, and technical showcases are currently being finalized.",
-    highlights: ["Student Collaborations", "Joint Tech Showcases"],
+    summary:
+      "Cross-campus student engineering collaborations and joint technical showcases are coming soon.",
     comingSoon: true,
-    logo: <ClubPlaceholderLogo />,
+    upcomingBrand: { title: "TECH CLUB", subtitle: "Campus Chapter" },
   },
 ];
 
 /**
  * Section 5: Our Partners & Collaborators
- * Interactive partner spotlight panel above 6 partner logo cards:
- * 3 active partners (Creativity House, Bridge Hub, City University) with
- * official website links + 3 frosted/blurred Coming Soon slots (AWS, GDG, Club).
+ * Compact, continuously scrolling marquee using official partner logos
+ * (Creativity House, Bridge Hub, City University) + 3 blurred Coming Soon cards
+ * (AWS, Google Developer Groups, Tech Club). Hovering or tapping any card
+ * pauses the marquee and reveals a compact floating info popover above it.
  */
 export function OurPartnersSection() {
-  const [selectedId, setSelectedId] = useState<string>("creativity-house");
-  const active = PARTNERS.find((p) => p.id === selectedId) ?? PARTNERS[0];
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const [pinnedPartner, setPinnedPartner] = useState<PartnerEntry | null>(null);
+
+  const marqueeItems = [...PARTNERS, ...PARTNERS];
 
   return (
     <section
       id="our-partners"
       aria-label="Our Partners and Collaborators"
-      className="relative bg-[#F5F0E7] pt-4 pb-20 sm:pt-6 sm:pb-28"
+      className="relative bg-[#F5F0E7] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        {/* Top Divider + Eyebrow */}
-        <div className="border-t border-[#4B0118]/18 pt-6">
-          <p className="font-heading text-xs font-semibold uppercase tracking-[0.24em] text-[#4B0118]/45 sm:text-sm">
-            OUR PARTNERS
+        <div className="flex flex-col gap-2 border-t border-[#4B0118]/18 pt-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-heading text-[11px] font-semibold uppercase tracking-[0.24em] text-[#4B0118]/50">
+              OUR PARTNERS
+            </p>
+            <h2 className="mt-1.5 font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-[#4B0118] sm:text-3xl">
+              Partners &amp; <span className="text-[#D56630]">Collaborators</span>
+            </h2>
+          </div>
+          <p className="font-body text-xs text-[#5A4746] sm:text-sm">
+            Hover or tap a partner to view details and official website.
           </p>
         </div>
+      </div>
 
-        {/* Centered Two-Line Heading */}
-        <div className="pt-5 pb-8 text-center sm:pt-6 sm:pb-10">
-          <h2 className="font-display text-[clamp(1.75rem,7.2vw,4.15rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.02em]">
-            <span className="flex flex-wrap items-center justify-center gap-x-2.5 text-[#4B0118] sm:gap-x-5">
-              <SplitRollWord word="PARTNERS" useLogoA />
-              <SplitRollWord word="&" />
-            </span>
-            <span className="mt-1 flex flex-wrap items-center justify-center text-[#D56630]">
-              <SplitRollWord word="COLLABORATORS" useLogoA />
-            </span>
-          </h2>
-        </div>
+      {/* Horizontal Marquee with vertical headroom so hover popovers never clip */}
+      <div className="relative mt-8 [clip-path:inset(-280px_0px_-24px_0px)]">
+        {/* Soft left/right edge fade */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-20 w-10 bg-gradient-to-r from-[#F5F0E7] to-transparent sm:w-20"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-20 w-10 bg-gradient-to-l from-[#F5F0E7] to-transparent sm:w-20"
+        />
 
-        {/* Spotlight Info Card (updates smoothly on hover or click, inspired by reference) */}
-        <div className="mx-auto max-w-4xl rounded-3xl border border-[#4B0118]/16 bg-[#FBF7EF] p-6 shadow-[0_20px_50px_-28px_rgba(75,1,24,0.22)] transition-all duration-300 sm:p-8 lg:p-10">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
-            <div className="flex-1">
-              <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.16em]">
-                <span className="inline-flex items-center gap-1.5 text-[#D56630]">
-                  <Building2 className="h-3.5 w-3.5" />
-                  {active.role}
-                </span>
-                <span className="text-[#4B0118]/25">·</span>
-                <span className="inline-flex items-center gap-1.5 text-[#5A4746]">
-                  <MapPin className="h-3.5 w-3.5 text-[#A2432D]" />
-                  {active.location}
-                </span>
-              </div>
+        <div
+          className="animate-hodos-marquee gap-4 py-2 sm:gap-5"
+          style={{
+            animationPlayState: hoveredKey ? "paused" : "running",
+          }}
+        >
+          {marqueeItems.map((partner, idx) => {
+            const itemKey = `${partner.id}-${idx}`;
+            const isActive = hoveredKey === itemKey;
 
-              <h3 className="mt-3 font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-[#4B0118] sm:text-3xl">
-                {active.name}
-              </h3>
-
-              <p className="mt-3 max-w-2xl font-body text-sm leading-relaxed text-[#5A4746] sm:text-base">
-                {active.description}
-              </p>
-
-              <div className="mt-5 flex flex-wrap gap-2">
-                {active.highlights.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-lg border border-[#4B0118]/12 bg-[#F5F0E7] px-3 py-1.5 font-heading text-xs font-semibold text-[#4B0118]"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="shrink-0 lg:pt-2">
-              {active.comingSoon ? (
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#D56630]/35 bg-[#D56630]/10 px-5 py-2.5 font-heading text-xs font-bold uppercase tracking-[0.14em] text-[#A2432D]">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Partnership Coming Soon
-                </span>
-              ) : active.website ? (
-                <a
-                  href={active.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 rounded-full bg-[#4B0118] px-5 py-3 font-heading text-xs font-bold uppercase tracking-[0.14em] text-[#FEE7D1] transition-colors duration-300 hover:bg-[#D56630]"
-                >
-                  <Globe className="h-3.5 w-3.5" />
-                  <span>Official Website</span>
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        {/* 6 Partner Selector Cards (3 Active + 3 Blurred Coming Soon) */}
-        <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
-          {PARTNERS.map((partner) => {
-            const isSelected = partner.id === active.id;
             return (
-              <button
-                key={partner.id}
-                type="button"
-                onClick={() => setSelectedId(partner.id)}
-                onMouseEnter={() => setSelectedId(partner.id)}
-                aria-pressed={isSelected}
-                className={`group relative flex h-28 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border p-4 transition-all duration-300 sm:h-32 ${
-                  isSelected
-                    ? "-translate-y-1 border-[#D56630] bg-[#FBF7EF] shadow-[0_14px_32px_-16px_rgba(213,102,48,0.4)]"
-                    : "border-[#4B0118]/14 bg-[#FBF7EF]/75 hover:-translate-y-0.5 hover:border-[#4B0118]/30 hover:bg-[#FBF7EF]"
-                }`}
+              <div
+                key={itemKey}
+                onMouseEnter={() => setHoveredKey(itemKey)}
+                onMouseLeave={() => setHoveredKey(null)}
+                onClick={() =>
+                  setPinnedPartner((prev) =>
+                    prev?.id === partner.id ? null : partner,
+                  )
+                }
+                className="relative shrink-0"
               >
-                {partner.comingSoon ? (
-                  <>
-                    {/* Blurred partner mark underneath */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none select-none blur-[5px] opacity-55 transition-opacity duration-300 group-hover:opacity-70"
-                    >
-                      {partner.logo}
-                    </div>
-                    {/* Frosted Coming Soon overlay */}
-                    <div className="absolute inset-0 flex items-center justify-center bg-[#F5F0E7]/35 backdrop-blur-[1.5px]">
-                      <span className="rounded-full border border-[#4B0118]/20 bg-[#4B0118] px-3 py-1 font-heading text-[10px] font-bold uppercase tracking-[0.14em] text-[#FEE7D1] shadow-sm">
-                        Coming Soon
+                {/* Floating Popover Card on Hover (Desktop/Pointer) */}
+                <div
+                  className={`pointer-events-none absolute bottom-full left-1/2 z-30 mb-3 hidden w-72 -translate-x-1/2 rounded-2xl border border-[#4B0118]/18 bg-[#FBF7EF] p-4 shadow-[0_20px_45px_-18px_rgba(75,1,24,0.32)] transition-all duration-200 sm:block ${
+                    isActive
+                      ? "pointer-events-auto translate-y-0 opacity-100"
+                      : "translate-y-2 opacity-0"
+                  }`}
+                >
+                  <p className="font-heading text-[10px] font-bold uppercase tracking-[0.16em] text-[#D56630]">
+                    {partner.role}
+                  </p>
+                  <h3 className="mt-1 font-display text-base font-extrabold uppercase tracking-[-0.01em] text-[#4B0118]">
+                    {partner.name}
+                  </h3>
+                  <p className="mt-1.5 flex items-center gap-1 font-body text-[11px] text-[#5A4746]">
+                    <MapPin className="h-3 w-3 shrink-0 text-[#A2432D]" />
+                    {partner.location}
+                  </p>
+                  <p className="mt-2 font-body text-xs leading-relaxed text-[#5A4746]">
+                    {partner.summary}
+                  </p>
+                  <div className="mt-3 pt-2 border-t border-[#4B0118]/10">
+                    {partner.comingSoon ? (
+                      <span className="inline-flex items-center gap-1.5 font-heading text-[11px] font-bold uppercase tracking-[0.12em] text-[#A2432D]">
+                        <Sparkles className="h-3 w-3" />
+                        Partnership Coming Soon
                       </span>
-                    </div>
-                  </>
-                ) : (
-                  <div className="transition-transform duration-300 group-hover:scale-[1.03]">
-                    {partner.logo}
+                    ) : partner.website ? (
+                      <a
+                        href={partner.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-heading text-xs font-bold text-[#4B0118] transition-colors hover:text-[#D56630]"
+                      >
+                        <span>Visit Official Website</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    ) : null}
                   </div>
-                )}
-              </button>
+                  {/* Pointer caret */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r border-b border-[#4B0118]/18 bg-[#FBF7EF]"
+                  />
+                </div>
+
+                {/* Partner Logo Tile */}
+                <button
+                  type="button"
+                  aria-label={partner.name}
+                  className={`group relative flex h-24 w-44 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border px-5 py-3 transition-all duration-300 sm:h-28 sm:w-52 ${
+                    partner.darkTile
+                      ? isActive
+                        ? "-translate-y-1 border-[#D56630] bg-[#4B0118] shadow-[0_14px_30px_-14px_rgba(213,102,48,0.45)]"
+                        : "border-[#4B0118] bg-[#4B0118] hover:border-[#D56630]/70"
+                      : isActive
+                        ? "-translate-y-1 border-[#D56630] bg-white shadow-[0_14px_30px_-14px_rgba(213,102,48,0.45)]"
+                        : "border-[#4B0118]/14 bg-[#FBF7EF] hover:border-[#4B0118]/30 hover:bg-white"
+                  }`}
+                >
+                  {partner.comingSoon && partner.upcomingBrand ? (
+                    <>
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none flex flex-col items-center text-center blur-[4.5px] opacity-55 select-none"
+                      >
+                        <span className="font-display text-base font-extrabold tracking-tight text-[#4B0118]">
+                          {partner.upcomingBrand.title}
+                        </span>
+                        <span className="font-heading text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5A4746]">
+                          {partner.upcomingBrand.subtitle}
+                        </span>
+                      </div>
+                      <div className="absolute inset-0 flex items-center justify-center bg-[#F5F0E7]/30 backdrop-blur-[1px]">
+                        <span className="rounded-full border border-[#4B0118]/20 bg-[#4B0118] px-3 py-1 font-heading text-[10px] font-bold uppercase tracking-[0.14em] text-[#FEE7D1]">
+                          Coming Soon
+                        </span>
+                      </div>
+                    </>
+                  ) : partner.logoSrc ? (
+                    <img
+                      src={partner.logoSrc}
+                      alt={partner.name}
+                      className="max-h-14 w-auto max-w-[148px] object-contain transition-transform duration-300 group-hover:scale-105 sm:max-h-16 sm:max-w-[164px]"
+                    />
+                  ) : null}
+                </button>
+              </div>
             );
           })}
         </div>
       </div>
+
+      {/* Mobile Tap Info Card (shown when tapping a logo on < sm screens) */}
+      {pinnedPartner ? (
+        <div className="mx-auto mt-4 max-w-md px-6 sm:hidden">
+          <div className="rounded-2xl border border-[#4B0118]/18 bg-[#FBF7EF] p-4 shadow-sm">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-heading text-[10px] font-bold uppercase tracking-[0.16em] text-[#D56630]">
+                  {pinnedPartner.role}
+                </p>
+                <h3 className="mt-0.5 font-display text-base font-extrabold uppercase text-[#4B0118]">
+                  {pinnedPartner.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPinnedPartner(null)}
+                className="font-heading text-xs font-bold text-[#5A4746]"
+              >
+                ✕
+              </button>
+            </div>
+            <p className="mt-2 font-body text-xs leading-relaxed text-[#5A4746]">
+              {pinnedPartner.summary}
+            </p>
+            {pinnedPartner.website ? (
+              <a
+                href={pinnedPartner.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-1 font-heading text-xs font-bold text-[#4B0118]"
+              >
+                <span>Visit Official Website</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#D56630]" />
+              </a>
+            ) : (
+              <p className="mt-3 font-heading text-[11px] font-bold uppercase tracking-[0.12em] text-[#A2432D]">
+                Partnership Coming Soon
+              </p>
+            )}
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
