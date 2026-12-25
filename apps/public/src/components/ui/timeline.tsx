@@ -35,8 +35,9 @@ const FLICK_MOMENTUM = 0.3;
 const MAX_FLICK_EVENTS = 4;
 const DRAG_THRESHOLD = 4;
 const RUBBER_BAND = 0.3;
-const SIDE_SCALE = 0.82;
-const SIDE_DIM = 0.42;
+const SIDE_SCALE = 1;
+const SIDE_Y_OFFSET = 22;
+const SIDE_DIM = 0.45;
 const YEAR_PARALLAX = 0.9;
 const YEAR_INSET = 0.3;
 const CARD_CENTER = 0.5;
@@ -111,8 +112,12 @@ function cardX(o: number, { step, near }: Geometry) {
   return Math.sign(o) * (a <= 1 ? a * near : near + (a - 1) * step);
 }
 
-function cardScale(o: number) {
-  return 1 - (1 - SIDE_SCALE) * Math.min(Math.abs(o), 1);
+function cardY(o: number) {
+  return SIDE_Y_OFFSET * Math.min(Math.abs(o), 1);
+}
+
+function cardScale(_o: number) {
+  return SIDE_SCALE;
 }
 
 type Geometry = {
@@ -147,7 +152,7 @@ function TimelineCard({
   const { cardWidth } = geometry;
   const offset = useTransform(scroll, (s) => index - s);
   const x = useTransform(offset, (o) => cardX(o, geometry));
-  const scale = useTransform(offset, cardScale);
+  const y = useTransform(offset, cardY);
   const zIndex = useTransform(
     offset,
     (o) => 100 - Math.round(Math.abs(o) * 10),
@@ -165,7 +170,7 @@ function TimelineCard({
       style={{
         top: `${CARD_CENTER * 100}%`,
         x,
-        scale,
+        y,
         zIndex,
         width: cardWidth,
         marginLeft: -cardWidth / 2,

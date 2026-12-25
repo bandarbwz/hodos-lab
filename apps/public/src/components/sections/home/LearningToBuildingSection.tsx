@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useMotionValue } from "motion/react";
+import { useCallback, useRef, useState } from "react";
+import { useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { Timeline, type TimelineEvent } from "@/components/ui/timeline";
 
@@ -266,49 +266,30 @@ const JOURNEY_EVENTS: TimelineEvent[] = [
  */
 export function LearningToBuildingSection() {
   const runwayRef = useRef<HTMLDivElement>(null);
-  const scrollMV = useMotionValue(0);
   const lastStageIdxRef = useRef(0);
   const [activeStage, setActiveStage] = useState("practice");
 
-  useEffect(() => {
-    let raf = 0;
+  // Synchronous compositor-synced scroll progress (zero RAF lag or jitter)
+  const { scrollYProgress } = useScroll({
+    target: runwayRef,
+    offset: ["start start", "end end"],
+  });
+  const scrollMV = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0, JOURNEY_EVENTS.length - 1],
+  );
 
-    const update = () => {
-      const el = runwayRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const total = Math.max(1, el.offsetHeight - window.innerHeight);
-      const scrolled = Math.min(total, Math.max(0, -rect.top));
-      const p = scrolled / total;
-      const trackPos = p * (JOURNEY_EVENTS.length - 1);
-
-      // Update MotionValue directly (0 React re-renders during scroll!)
-      scrollMV.set(trackPos);
-
-      const nearest = Math.min(
-        JOURNEY_EVENTS.length - 1,
-        Math.max(0, Math.round(trackPos)),
-      );
-      if (nearest !== lastStageIdxRef.current) {
-        lastStageIdxRef.current = nearest;
-        setActiveStage(JOURNEY_EVENTS[nearest].id);
-      }
-    };
-
-    const onScroll = () => {
-      window.cancelAnimationFrame(raf);
-      raf = window.requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [scrollMV]);
+  useMotionValueEvent(scrollMV, "change", (trackPos) => {
+    const nearest = Math.min(
+      JOURNEY_EVENTS.length - 1,
+      Math.max(0, Math.round(trackPos)),
+    );
+    if (nearest !== lastStageIdxRef.current) {
+      lastStageIdxRef.current = nearest;
+      setActiveStage(JOURNEY_EVENTS[nearest].id);
+    }
+  });
 
   const scrollToStage = useCallback((index: number) => {
     const el = runwayRef.current;
