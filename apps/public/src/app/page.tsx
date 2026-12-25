@@ -19,7 +19,7 @@ import { WhatWeOfferSection } from "@/components/sections/home/WhatWeOfferSectio
 import { LearningToBuildingSection } from "@/components/sections/home/LearningToBuildingSection";
 import { OurPartnersSection } from "@/components/sections/home/OurPartnersSection";
 import { FeaturedProjectsSection } from "@/components/sections/home/FeaturedProjectsSection";
-import { StatusBadge } from "@/components/shared/StatusBadge";
+import { LatestNewsSection } from "@/components/sections/home/LatestNewsSection";
 import {
   getFeaturedProjects,
   getPublicNews,
@@ -89,7 +89,7 @@ const JOURNEY_STAGES = [
 
 export default function HomePage() {
   const featuredProjects = getFeaturedProjects(3);
-  const latestNews = getPublicNews().slice(0, 3);
+  const latestNews = getPublicNews();
 
   return (
     <div>
@@ -109,49 +109,7 @@ export default function HomePage() {
       <FeaturedProjectsSection projects={featuredProjects} />
 
       {/* 7. LATEST NEWS (No categories/filters) */}
-      <section className="bg-ivory py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-copper">
-                Updates &amp; Events
-              </p>
-              <h2 className="mt-2 text-3xl font-bold text-burgundy">
-                Latest News
-              </h2>
-            </div>
-            <Link
-              href="/get-involved"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-burgundy hover:text-copper"
-            >
-              Get involved
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {latestNews.map((item) => (
-              <article
-                key={item.id}
-                className="flex flex-col rounded-2xl border border-burgundy/12 bg-cream p-6"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-muted">
-                    {item.publishedAt}
-                  </span>
-                  <StatusBadge status={item.status} />
-                </div>
-                <h3 className="mt-3 text-lg font-bold text-charcoal">
-                  {item.title}
-                </h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
-                  {item.summary}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <LatestNewsSection news={latestNews} />
     </div>
   );
 }
