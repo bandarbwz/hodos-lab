@@ -4,122 +4,169 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { Timeline, type TimelineEvent } from "@/components/ui/timeline";
 
-/** Stage 1: Equilateral triangle lattice with warm copper/ivory highlights */
+const PRACTICE_COLORS = ["#7E112F", "#9E1D34", "#B84225", "#D56630", "#D88A4B", "#FEE7D1"];
+
+const PRACTICE_TRIS = (() => {
+  const side = 64;
+  const half = side / 2;
+  const h = (side * Math.sqrt(3)) / 2; // ~55.43
+  const cols = Math.ceil(640 / half) + 2;
+  const rows = Math.ceil(400 / h) + 1;
+  const list: { key: string; points: string; fill: string; delay: number }[] = [];
+  for (let r = 0; r < rows; r++) {
+    const y0 = r * h;
+    const y1 = (r + 1) * h;
+    for (let c = -1; c < cols; c++) {
+      const cx = c * half;
+      const isUp = (((c + r) % 2) + 2) % 2 === 1;
+      const points = isUp
+        ? `${cx.toFixed(1)},${y0.toFixed(1)} ${(cx - half).toFixed(1)},${y1.toFixed(1)} ${(cx + half).toFixed(1)},${y1.toFixed(1)}`
+        : `${(cx - half).toFixed(1)},${y0.toFixed(1)} ${(cx + half).toFixed(1)},${y0.toFixed(1)} ${cx.toFixed(1)},${y1.toFixed(1)}`;
+      const idx = Math.abs(c * 7 + r * 13) % PRACTICE_COLORS.length;
+      const delay = ((c + 1) * 140 + r * 260) % 2600;
+      list.push({
+        key: `${r}-${c}`,
+        points,
+        fill: PRACTICE_COLORS[idx],
+        delay,
+      });
+    }
+  }
+  return list;
+})();
+
+/** Stage 1: Full-lattice animated equilateral triangles (640x400 geometricPrecision) */
 function PracticeVisual() {
   return (
     <div className="relative size-full overflow-hidden bg-[#4B0118]">
       <svg
-        viewBox="0 0 320 200"
+        viewBox="0 0 640 400"
+        shapeRendering="geometricPrecision"
         className="size-full"
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        <defs>
-          <pattern
-            id="journey-tri-grid"
-            width="40"
-            height="34.64"
-            patternUnits="userSpaceOnUse"
-          >
-            <path
-              d="M 0 34.64 L 20 0 L 40 34.64 Z M 20 0 L 40 34.64 L 60 0"
-              fill="none"
-              stroke="#7A1530"
-              strokeWidth="0.9"
-              strokeOpacity="0.65"
-            />
-          </pattern>
-        </defs>
-        <rect width="320" height="200" fill="url(#journey-tri-grid)" />
-        <polygon points="80,103.92 100,69.28 120,103.92" fill="#A2432D" className="animate-hodos-geo-pulse" style={{ animationDelay: "0ms" }} />
-        <polygon points="120,103.92 140,69.28 160,103.92" fill="#D56630" className="animate-hodos-geo-pulse" style={{ animationDelay: "450ms" }} />
-        <polygon points="140,69.28 160,103.92 180,69.28" fill="#D88A4B" className="animate-hodos-geo-pulse" style={{ animationDelay: "900ms" }} />
-        <polygon points="160,103.92 180,69.28 200,103.92" fill="#FEE7D1" className="animate-hodos-geo-pulse" style={{ animationDelay: "1350ms" }} />
-        <polygon points="120,103.92 140,138.56 160,103.92" fill="#8F1538" className="animate-hodos-geo-pulse" style={{ animationDelay: "650ms" }} />
-        <polygon points="160,103.92 180,138.56 200,103.92" fill="#D56630" className="animate-hodos-geo-pulse" style={{ animationDelay: "1100ms" }} />
-        <polygon points="200,103.92 220,69.28 240,103.92" fill="#D98D6E" className="animate-hodos-geo-pulse" style={{ animationDelay: "1600ms" }} />
+        {PRACTICE_TRIS.map((tri) => (
+          <polygon
+            key={tri.key}
+            points={tri.points}
+            fill={tri.fill}
+            stroke="#7A1530"
+            strokeWidth="1.2"
+            strokeOpacity="0.55"
+            className="animate-hodos-geo-pulse"
+            style={{ animationDelay: `${tri.delay}ms` }}
+          />
+        ))}
       </svg>
     </div>
   );
 }
 
-/** Stage 2: Concentric guiding arcs & geometric crosshairs */
+/** Stage 2: Razor-sharp orbiting concentric arcs (640x400 geometricPrecision) */
 function MentorsVisual() {
   return (
     <div className="relative size-full overflow-hidden bg-[#660D22]">
       <svg
-        viewBox="0 0 320 200"
+        viewBox="0 0 640 400"
+        shapeRendering="geometricPrecision"
         className="size-full"
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        <line x1="160" y1="0" x2="160" y2="200" stroke="#FEE7D1" strokeOpacity="0.1" strokeWidth="1" />
-        <line x1="0" y1="100" x2="320" y2="100" stroke="#FEE7D1" strokeOpacity="0.1" strokeWidth="1" />
-        <circle cx="160" cy="100" r="24" fill="#D56630" className="animate-hodos-geo-pulse" />
+        <line x1="320" y1="0" x2="320" y2="400" stroke="#FEE7D1" strokeOpacity="0.12" strokeWidth="1.5" />
+        <line x1="0" y1="200" x2="640" y2="200" stroke="#FEE7D1" strokeOpacity="0.12" strokeWidth="1.5" />
+        <circle cx="320" cy="200" r="46" fill="#D56630" className="animate-hodos-geo-pulse" />
         <g className="animate-hodos-geo-spin">
-          <circle cx="160" cy="100" r="46" fill="none" stroke="#FEE7D1" strokeWidth="2" strokeOpacity="0.85" />
-          <circle cx="206" cy="100" r="4" fill="#FEE7D1" />
+          <circle cx="320" cy="200" r="92" fill="none" stroke="#FEE7D1" strokeWidth="3.2" strokeOpacity="0.9" />
+          <circle cx="412" cy="200" r="8" fill="#FEE7D1" />
           <circle
-            cx="160"
-            cy="100"
-            r="70"
+            cx="320"
+            cy="200"
+            r="140"
             fill="none"
             stroke="#D98D6E"
-            strokeWidth="1.75"
-            strokeDasharray="10 6"
-            strokeOpacity="0.75"
+            strokeWidth="3"
+            strokeDasharray="18 12"
+            strokeOpacity="0.8"
           />
-          <circle cx="110.5" cy="50.5" r="4" fill="#D88A4B" />
+          <circle cx="221" cy="101" r="8" fill="#D88A4B" />
         </g>
-        <circle cx="160" cy="100" r="96" fill="none" stroke="#FEE7D1" strokeWidth="1.25" strokeOpacity="0.3" className="animate-hodos-geo-pulse" style={{ animationDelay: "800ms" }} />
-        <circle cx="160" cy="100" r="124" fill="none" stroke="#FEE7D1" strokeWidth="1" strokeOpacity="0.14" />
+        <circle
+          cx="320"
+          cy="200"
+          r="192"
+          fill="none"
+          stroke="#FEE7D1"
+          strokeWidth="2"
+          strokeOpacity="0.32"
+          className="animate-hodos-geo-pulse"
+          style={{ animationDelay: "800ms" }}
+        />
+        <circle cx="320" cy="200" r="248" fill="none" stroke="#FEE7D1" strokeWidth="1.5" strokeOpacity="0.16" />
       </svg>
     </div>
   );
 }
 
-/** Stage 3: Interlocking geometric planes & chevron bridge */
+/** Stage 3: Opening & color-shifting layered isometric planes (640x400 geometricPrecision) */
 function IndustryVisual() {
   return (
     <div className="relative size-full overflow-hidden bg-[#EAD7C7]">
       <svg
-        viewBox="0 0 320 200"
+        viewBox="0 0 640 400"
+        shapeRendering="geometricPrecision"
         className="size-full"
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        <polygon points="160,18 242,66 160,114 78,66" fill="#4B0118" fillOpacity="0.1" stroke="#4B0118" strokeOpacity="0.22" strokeWidth="1.2" className="animate-hodos-geo-float" style={{ animationDelay: "0ms" }} />
-        <polygon points="160,44 242,92 160,140 78,92" fill="#A2432D" fillOpacity="0.22" stroke="#A2432D" strokeOpacity="0.55" strokeWidth="1.4" className="animate-hodos-geo-float" style={{ animationDelay: "450ms" }} />
-        <g className="animate-hodos-geo-float" style={{ animationDelay: "900ms" }}>
-          <polygon points="160,70 242,118 160,166 78,118" fill="#4B0118" />
-          <polygon points="160,82 216,115 160,148 104,115" fill="#D56630" />
-          <polygon points="160,96 190,115 160,134 130,115" fill="#FEE7D1" />
+        <polygon
+          points="320,44 484,140 320,236 156,140"
+          fill="#4B0118"
+          stroke="#4B0118"
+          strokeOpacity="0.35"
+          strokeWidth="2.2"
+          className="animate-hodos-plane-top"
+        />
+        <polygon
+          points="320,104 484,200 320,296 156,200"
+          fill="#A2432D"
+          stroke="#A2432D"
+          strokeOpacity="0.65"
+          strokeWidth="2.4"
+          className="animate-hodos-plane-mid"
+        />
+        <g className="animate-hodos-plane-bot">
+          <polygon points="320,164 484,260 320,356 156,260" fill="#4B0118" />
+          <polygon points="320,188 432,254 320,320 208,254" fill="#D56630" />
+          <polygon points="320,214 380,254 320,294 260,254" fill="#FEE7D1" />
         </g>
       </svg>
     </div>
   );
 }
 
-/** Stage 4: HODOS LAB Apex (Λ) with ascending precision bars */
+/** Stage 4: Razor-sharp HODOS LAB Apex (Λ) with ascending precision bars (640x400 geometricPrecision) */
 function ProofVisual() {
   return (
     <div className="relative size-full overflow-hidden bg-[#211D1C]">
       <svg
-        viewBox="0 0 320 200"
+        viewBox="0 0 640 400"
+        shapeRendering="geometricPrecision"
         className="size-full"
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        <rect x="44" y="138" width="16" height="32" rx="2" fill="#FEE7D1" className="animate-hodos-step-1" />
-        <rect x="68" y="116" width="16" height="54" rx="2" fill="#FEE7D1" className="animate-hodos-step-2" />
-        <rect x="92" y="92" width="16" height="78" rx="2" fill="#D88A4B" className="animate-hodos-step-3" />
-        <rect x="116" y="64" width="16" height="106" rx="2" fill="#D56630" className="animate-hodos-step-4" />
+        <rect x="88" y="276" width="32" height="64" rx="4" fill="#FEE7D1" className="animate-hodos-step-1" />
+        <rect x="136" y="232" width="32" height="108" rx="4" fill="#FEE7D1" className="animate-hodos-step-2" />
+        <rect x="184" y="184" width="32" height="156" rx="4" fill="#D88A4B" className="animate-hodos-step-3" />
+        <rect x="232" y="128" width="32" height="212" rx="4" fill="#D56630" className="animate-hodos-step-4" />
         <path
-          d="M 196 36 L 218 36 L 268 170 L 240 170 L 207 78 L 174 170 L 146 170 Z"
+          d="M 392 72 L 436 72 L 536 340 L 480 340 L 414 156 L 348 340 L 292 340 Z"
           fill="#FEE7D1"
           className="animate-hodos-geo-pulse"
         />
-        <line x1="36" y1="170" x2="284" y2="170" stroke="#D56630" strokeOpacity="0.45" strokeWidth="1.2" />
+        <line x1="72" y1="340" x2="568" y2="340" stroke="#D56630" strokeOpacity="0.5" strokeWidth="2.4" />
       </svg>
     </div>
   );
