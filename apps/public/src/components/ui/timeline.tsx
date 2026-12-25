@@ -37,8 +37,8 @@ const DRAG_THRESHOLD = 4;
 const RUBBER_BAND = 0.3;
 const SIDE_SCALE = 0.72;
 const SIDE_DIM = 0.45;
-const YEAR_PARALLAX = 0.5;
-const YEAR_INSET = 0.33;
+const YEAR_PARALLAX = 0.9;
+const YEAR_INSET = 0.3;
 const CARD_CENTER = 0.5;
 const GAP_TICKS = 5;
 const GAP_TICK_SPAN = 0.7;
@@ -605,7 +605,7 @@ export function Timeline({
       marks.push({
         key: `${event.id}-${label}`,
         label,
-        position: i === 0 ? 0 : i - 0.5,
+        position: i,
       });
     });
     return marks;
@@ -639,7 +639,7 @@ export function Timeline({
               position={mark.position}
               step={step}
               label={mark.label}
-              fontSize={stageHeight * 0.22}
+              fontSize={stageHeight * 0.16}
             />
           ))
         : null}

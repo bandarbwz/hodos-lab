@@ -4,98 +4,127 @@ import { useState } from "react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { Timeline, type TimelineEvent } from "@/components/ui/timeline";
 
+/** Stage 1: Equilateral triangle lattice with warm copper/ivory highlights */
 function PracticeVisual() {
   return (
-    <div className="flex size-full flex-col justify-between bg-[#4B0118] p-4 text-[#FEE7D1] sm:p-5">
-      <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D98D6E]">
-        <span>LAB SESSIONS</span>
-        <span>01</span>
-      </div>
-      <div className="grid grid-cols-3 gap-2">
-        {["Build", "Test", "Iterate"].map((step, i) => (
-          <div
-            key={step}
-            className={`rounded-xl border px-2.5 py-3 text-center font-heading text-xs font-bold ${
-              i === 2
-                ? "border-[#D56630] bg-[#D56630]/20 text-[#FEE7D1]"
-                : "border-[#FEE7D1]/15 bg-[#FEE7D1]/8 text-[#FEE7D1]/90"
-            }`}
+    <div className="relative size-full overflow-hidden bg-[#4B0118]">
+      <svg
+        viewBox="0 0 320 200"
+        className="size-full"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <defs>
+          <pattern
+            id="journey-tri-grid"
+            width="40"
+            height="34.64"
+            patternUnits="userSpaceOnUse"
           >
-            {step}
-          </div>
-        ))}
-      </div>
-      <div className="h-1.5 w-2/3 rounded-full bg-[#D56630]/75" />
+            <path
+              d="M 0 34.64 L 20 0 L 40 34.64 Z M 20 0 L 40 34.64 L 60 0"
+              fill="none"
+              stroke="#7A1530"
+              strokeWidth="0.9"
+              strokeOpacity="0.65"
+            />
+          </pattern>
+        </defs>
+        <rect width="320" height="200" fill="url(#journey-tri-grid)" />
+        {/* Highlighted architectural triangles */}
+        <polygon points="80,103.92 100,69.28 120,103.92" fill="#A2432D" fillOpacity="0.72" />
+        <polygon points="120,103.92 140,69.28 160,103.92" fill="#D56630" fillOpacity="0.88" />
+        <polygon points="140,69.28 160,103.92 180,69.28" fill="#D88A4B" fillOpacity="0.62" />
+        <polygon points="160,103.92 180,69.28 200,103.92" fill="#FEE7D1" fillOpacity="0.88" />
+        <polygon points="120,103.92 140,138.56 160,103.92" fill="#8F1538" fillOpacity="0.85" />
+        <polygon points="160,103.92 180,138.56 200,103.92" fill="#D56630" fillOpacity="0.52" />
+        <polygon points="200,103.92 220,69.28 240,103.92" fill="#D98D6E" fillOpacity="0.45" />
+      </svg>
     </div>
   );
 }
 
+/** Stage 2: Concentric guiding arcs & geometric crosshairs */
 function MentorsVisual() {
   return (
-    <div className="flex size-full flex-col justify-between bg-[#660D22] p-4 text-[#FEE7D1] sm:p-5">
-      <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D98D6E]">
-        <span>VETTED EXPERTS</span>
-        <span>02</span>
-      </div>
-      <div className="space-y-2">
-        <div className="rounded-xl border border-[#FEE7D1]/15 bg-[#FEE7D1]/8 px-3 py-2 text-xs text-[#FEE7D1]/90">
-          Architecture &amp; code review checkpoints
-        </div>
-        <div className="ml-6 rounded-xl border border-[#D88A4B]/40 bg-[#D88A4B]/15 px-3 py-2 text-xs text-[#FEE7D1]">
-          Direct guidance from practicing engineers
-        </div>
-      </div>
-      <div className="h-1.5 w-1/2 rounded-full bg-[#D88A4B]/80" />
+    <div className="relative size-full overflow-hidden bg-[#660D22]">
+      <svg
+        viewBox="0 0 320 200"
+        className="size-full"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        {/* Subtle coordinate hairlines */}
+        <line x1="160" y1="0" x2="160" y2="200" stroke="#FEE7D1" strokeOpacity="0.1" strokeWidth="1" />
+        <line x1="0" y1="100" x2="320" y2="100" stroke="#FEE7D1" strokeOpacity="0.1" strokeWidth="1" />
+        {/* Concentric mentorship arcs */}
+        <circle cx="160" cy="100" r="24" fill="#D56630" fillOpacity="0.9" />
+        <circle cx="160" cy="100" r="46" fill="none" stroke="#FEE7D1" strokeWidth="2" strokeOpacity="0.85" />
+        <circle
+          cx="160"
+          cy="100"
+          r="70"
+          fill="none"
+          stroke="#D98D6E"
+          strokeWidth="1.75"
+          strokeDasharray="10 6"
+          strokeOpacity="0.7"
+        />
+        <circle cx="160" cy="100" r="96" fill="none" stroke="#FEE7D1" strokeWidth="1.25" strokeOpacity="0.3" />
+        <circle cx="160" cy="100" r="124" fill="none" stroke="#FEE7D1" strokeWidth="1" strokeOpacity="0.14" />
+        {/* Accent nodes on the rings */}
+        <circle cx="206" cy="100" r="4" fill="#FEE7D1" />
+        <circle cx="110.5" cy="50.5" r="4" fill="#D88A4B" />
+      </svg>
     </div>
   );
 }
 
+/** Stage 3: Interlocking geometric planes & chevron bridge */
 function IndustryVisual() {
   return (
-    <div className="flex size-full flex-col justify-between bg-[#F4E8DC] p-4 text-[#4B0118] sm:p-5">
-      <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A2432D]">
-        <span>BRIDGE HUB BRIEFS</span>
-        <span>03</span>
-      </div>
-      <div className="flex items-center justify-between gap-2.5">
-        <div className="flex-1 rounded-xl border border-[#4B0118]/15 bg-[#FBF7EF] p-3 text-center">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A2432D]">
-            STUDENT TEAM
-          </p>
-          <p className="mt-1 font-heading text-xs font-bold">HODOS LAB</p>
-        </div>
-        <span className="font-heading text-sm font-bold text-[#D56630]">→</span>
-        <div className="flex-1 rounded-xl border border-[#4B0118]/20 bg-[#4B0118] p-3 text-center text-[#FEE7D1]">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D98D6E]">
-            PARTNER
-          </p>
-          <p className="mt-1 font-heading text-xs font-bold">Bridge Hub</p>
-        </div>
-      </div>
-      <div className="h-1.5 w-3/4 rounded-full bg-[#A2432D]/70" />
+    <div className="relative size-full overflow-hidden bg-[#EAD7C7]">
+      <svg
+        viewBox="0 0 320 200"
+        className="size-full"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        {/* Layered isometric diamond planes */}
+        <polygon points="160,18 242,66 160,114 78,66" fill="#4B0118" fillOpacity="0.1" stroke="#4B0118" strokeOpacity="0.22" strokeWidth="1.2" />
+        <polygon points="160,44 242,92 160,140 78,92" fill="#A2432D" fillOpacity="0.22" stroke="#A2432D" strokeOpacity="0.55" strokeWidth="1.4" />
+        <polygon points="160,70 242,118 160,166 78,118" fill="#4B0118" />
+        {/* Copper bridge vector across center plane */}
+        <polygon points="160,82 216,115 160,148 104,115" fill="#D56630" />
+        <polygon points="160,96 190,115 160,134 130,115" fill="#FEE7D1" />
+      </svg>
     </div>
   );
 }
 
+/** Stage 4: HODOS LAB Apex (Λ) with ascending precision bars */
 function ProofVisual() {
   return (
-    <div className="flex size-full flex-col justify-between bg-[#211D1C] p-4 text-[#F5F0E7] sm:p-5">
-      <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D88A4B]">
-        <span>DOCUMENTED PROOF</span>
-        <span>04</span>
-      </div>
-      <div className="flex items-center justify-between rounded-xl border border-[#F5F0E7]/15 bg-[#F5F0E7]/8 px-3.5 py-3">
-        <div>
-          <p className="font-heading text-xs font-bold">Live Demo &amp; Repo</p>
-          <p className="mt-0.5 text-[11px] text-[#F5F0E7]/70">
-            Verified student engineering work
-          </p>
-        </div>
-        <span className="rounded-full bg-[#D56630] px-2.5 py-1 font-heading text-[10px] font-bold uppercase tracking-[0.12em] text-[#FBF7EF]">
-          SHIPPED
-        </span>
-      </div>
-      <div className="h-1.5 w-full rounded-full bg-[#D56630]/85" />
+    <div className="relative size-full overflow-hidden bg-[#211D1C]">
+      <svg
+        viewBox="0 0 320 200"
+        className="size-full"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        {/* Ascending geometric foundation bars */}
+        <rect x="44" y="138" width="16" height="32" rx="2" fill="#FEE7D1" fillOpacity="0.2" />
+        <rect x="68" y="116" width="16" height="54" rx="2" fill="#FEE7D1" fillOpacity="0.38" />
+        <rect x="92" y="92" width="16" height="78" rx="2" fill="#D88A4B" fillOpacity="0.72" />
+        <rect x="116" y="64" width="16" height="106" rx="2" fill="#D56630" />
+        {/* Signature HODOS crossbar-less Apex */}
+        <path
+          d="M 196 36 L 218 36 L 268 170 L 240 170 L 207 78 L 174 170 L 146 170 Z"
+          fill="#FEE7D1"
+        />
+        {/* Subtle copper horizon line */}
+        <line x1="36" y1="170" x2="284" y2="170" stroke="#D56630" strokeOpacity="0.45" strokeWidth="1.2" />
+      </svg>
     </div>
   );
 }
@@ -105,43 +134,44 @@ const JOURNEY_EVENTS: TimelineEvent[] = [
     id: "practice",
     date: "2027-01-01",
     eyebrow: "STAGE 01",
-    watermark: "01",
+    watermark: "1",
     title: "Practice",
     media: <PracticeVisual />,
-    meta: "Sessions to build and test projects.",
+    meta: "Turn classroom theory into muscle memory through weekly hands-on builds.",
   },
   {
     id: "mentors",
     date: "2027-02-01",
     eyebrow: "STAGE 02",
-    watermark: "02",
+    watermark: "2",
     title: "Mentors",
     media: <MentorsVisual />,
-    meta: "Direct guidance from vetted experts.",
+    meta: "Sharpen your engineering judgment with candid feedback from industry practitioners.",
   },
   {
     id: "industry",
     date: "2027-03-01",
     eyebrow: "STAGE 03",
-    watermark: "03",
+    watermark: "3",
     title: "Industry",
     media: <IndustryVisual />,
-    meta: "Real project briefs through Bridge Hub.",
+    meta: "Tackle real technical briefs alongside partners in Cyberjaya's tech ecosystem.",
   },
   {
     id: "proof",
     date: "2027-04-01",
     eyebrow: "STAGE 04",
-    watermark: "04",
+    watermark: "4",
     title: "Proof",
     media: <ProofVisual />,
-    meta: "Working demonstrations and documented projects that showcase students' abilities.",
+    meta: "Graduate with shipped systems, clean repositories, and work that speaks for itself.",
   },
 ];
 
 /**
  * Section 4: Our Journey — From Learning to Building
- * Draggable, flickable, keyboard-navigable Timeline styled in HODOS LAB's palette.
+ * Draggable, flickable, keyboard-navigable Timeline styled in HODOS LAB's palette
+ * with custom geometric brand visuals.
  */
 export function LearningToBuildingSection() {
   const [activeStage, setActiveStage] = useState("practice");
@@ -152,14 +182,14 @@ export function LearningToBuildingSection() {
       aria-label="Our Journey: From Learning to Building"
       className="relative bg-[#F5F0E7] pt-6 pb-20 sm:pt-8 sm:pb-28"
     >
-      {/* Top Divider + Section Header matching Section 3 */}
+      {/* Top Divider + Section Header */}
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="border-t border-[#4B0118]/18 pt-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="font-heading text-xs font-semibold uppercase tracking-[0.24em] text-[#4B0118]/45 sm:text-sm">
               OUR JOURNEY
             </p>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-3">
               {JOURNEY_EVENTS.map((ev, idx) => {
                 const isActive = ev.id === activeStage;
                 return (
@@ -167,13 +197,13 @@ export function LearningToBuildingSection() {
                     key={ev.id}
                     type="button"
                     onClick={() => setActiveStage(ev.id)}
-                    className={`cursor-pointer rounded-full px-3 py-1 font-heading text-[11px] font-bold tracking-[0.12em] transition-colors ${
+                    className={`cursor-pointer border-b-2 pb-0.5 font-heading text-xs font-bold tracking-[0.14em] transition-colors ${
                       isActive
-                        ? "bg-[#4B0118] text-[#FEE7D1]"
-                        : "bg-[#4B0118]/8 text-[#4B0118]/65 hover:bg-[#4B0118]/15"
+                        ? "border-[#D56630] text-[#4B0118]"
+                        : "border-transparent text-[#4B0118]/35 hover:text-[#4B0118]/75"
                     }`}
                   >
-                    0{idx + 1}
+                    {idx + 1}
                   </button>
                 );
               })}
