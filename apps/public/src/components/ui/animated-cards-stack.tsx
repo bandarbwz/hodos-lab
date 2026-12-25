@@ -8,6 +8,7 @@ import {
   motion,
   useMotionTemplate,
   useScroll,
+  useSpring,
   useTransform,
 } from "motion/react";
 
@@ -63,9 +64,14 @@ export const ContainerScroll: React.FC<
   React.HTMLAttributes<HTMLDivElement>
 > = ({ children, style, className, ...props }) => {
   const scrollRef = React.useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
+  const { scrollYProgress: rawProgress } = useScroll({
     target: scrollRef,
     offset: ["start start", "end end"],
+  });
+  const scrollYProgress = useSpring(rawProgress, {
+    stiffness: 150,
+    damping: 24,
+    mass: 0.55,
   });
 
   return (
@@ -137,10 +143,10 @@ export const CardTransformed = React.forwardRef<
     ]);
     const transform = useMotionTemplate`translateZ(${zDepth}px) translateY(${y}) rotate(${rotate}deg)`;
 
-    const dx = useTransform(scrollYProgress, rotateRange, [2, 0]);
-    const dy = useTransform(scrollYProgress, rotateRange, [6, 14]);
-    const blur = useTransform(scrollYProgress, rotateRange, [14, 26]);
-    const alpha = useTransform(scrollYProgress, rotateRange, [0.12, 0.18]);
+    const dx = useTransform(scrollYProgress, rotateRange, [1, 0]);
+    const dy = useTransform(scrollYProgress, rotateRange, [3, 8]);
+    const blur = useTransform(scrollYProgress, rotateRange, [8, 16]);
+    const alpha = useTransform(scrollYProgress, rotateRange, [0.04, 0.07]);
     const lightFilter = useMotionTemplate`drop-shadow(${dx}px ${dy}px ${blur}px rgba(75,1,24,${alpha}))`;
 
     const cardStyle = {

@@ -32,25 +32,20 @@ export function LatestNewsSection({ news }: LatestNewsSectionProps) {
       aria-label="Latest News"
       className="relative scroll-mt-16 bg-ivory"
     >
-      <ContainerScroll className="h-[185svh] sm:h-[200svh]">
-        <div className="sticky top-0 flex h-svh w-full flex-col justify-between overflow-hidden px-4 pt-18 pb-6 sm:px-6 sm:pt-20 sm:pb-8">
-          {/* Compact Centered Header pinned cleanly above the card stack */}
-          <div className="mx-auto w-full max-w-[1440px] px-2 sm:px-4 lg:px-8">
-            <div className="border-t border-[#4B0118]/18 pt-4 text-center">
-              <p className="font-heading text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D56630]">
-                Latest Updates
-              </p>
-              <h2 className="mt-1 font-display text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#4B0118] sm:text-4xl">
-                <SplitRollWord word="Latest" />{" "}
-                <span className="text-[#D56630]">
-                  <SplitRollWord word="News" />
-                </span>
-              </h2>
-            </div>
+      <ContainerScroll className="h-[180svh] sm:h-[195svh]">
+        <div className="sticky top-0 flex h-svh w-full flex-col items-center justify-center gap-5 overflow-hidden px-4 pt-16 pb-6 sm:gap-6 sm:px-6 sm:pt-18">
+          {/* Compact Centered Header directly above the card stack */}
+          <div className="mx-auto w-full max-w-[1440px] px-2 text-center sm:px-4 lg:px-8">
+            <h2 className="font-display text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#4B0118] sm:text-4xl">
+              <SplitRollWord word="Latest" />{" "}
+              <span className="text-[#D56630]">
+                <SplitRollWord word="News" />
+              </span>
+            </h2>
           </div>
 
           {/* Portrait Card Stack directly below the header */}
-          <div className="flex flex-1 items-center justify-center pt-3">
+          <div className="flex w-full items-center justify-center">
             <CardsContainer className="mx-auto h-[460px] w-full max-w-[360px] sm:h-[500px] sm:max-w-[400px]">
               {news.map((item, index) => (
                 <CardTransformed
