@@ -15,7 +15,7 @@
  */
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useId, useMemo, useRef } from "react";
 
 interface VectorTriCell {
   id: number;
@@ -66,7 +66,14 @@ function samplePalette(u: number): [number, number, number] {
   ];
 }
 
-export function HeroTriangleGrid() {
+export function HeroTriangleGrid({
+  interactive = true,
+}: {
+  interactive?: boolean;
+}) {
+  const uid = useId().replace(/:/g, "");
+  const latticeId = `hodos-equilateral-lattice-${uid}`;
+  const sheenId = `hodos-triangle-sheen-${uid}`;
   const svgRef = useRef<SVGSVGElement | null>(null);
   const polyRefs = useRef<(SVGPolygonElement | null)[]>([]);
   const sheenRef = useRef<SVGRadialGradientElement | null>(null);
@@ -208,15 +215,19 @@ export function HeroTriangleGrid() {
     }
 
     rafId = window.requestAnimationFrame(animate);
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    document.addEventListener("mouseleave", handleMouseLeave);
+    if (interactive) {
+      window.addEventListener("mousemove", handleMouseMove, { passive: true });
+      document.addEventListener("mouseleave", handleMouseLeave);
+    }
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseleave", handleMouseLeave);
+      if (interactive) {
+        window.removeEventListener("mousemove", handleMouseMove);
+        document.removeEventListener("mouseleave", handleMouseLeave);
+      }
     };
-  }, [cells]);
+  }, [cells, interactive]);
 
   return (
     <div
@@ -233,7 +244,7 @@ export function HeroTriangleGrid() {
         <defs>
           {/* Crisp single-density equilateral triangle lattice */}
           <pattern
-            id="hodos-equilateral-lattice"
+            id={latticeId}
             width={SIDE}
             height={TRI_H * 2}
             patternUnits="userSpaceOnUse"
@@ -271,7 +282,7 @@ export function HeroTriangleGrid() {
           {/* Subtle luminous sheen (لمعان) following wave / cursor */}
           <radialGradient
             ref={sheenRef}
-            id="hodos-triangle-sheen"
+            id={sheenId}
             gradientUnits="userSpaceOnUse"
             cx="720"
             cy="420"
@@ -302,14 +313,14 @@ export function HeroTriangleGrid() {
         <rect
           width={VIEW_W}
           height={VIEW_H}
-          fill="url(#hodos-triangle-sheen)"
+          fill={`url(#${sheenId})`}
         />
 
         {/* Razor-sharp equilateral wireframe lattice on top */}
         <rect
           width={VIEW_W}
           height={VIEW_H}
-          fill="url(#hodos-equilateral-lattice)"
+          fill={`url(#${latticeId})`}
         />
       </svg>
     </div>

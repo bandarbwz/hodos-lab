@@ -9,20 +9,20 @@
 import React from "react";
 import Link from "next/link";
 import { Instagram, Linkedin, Mail, Youtube } from "lucide-react";
-import { BrandLogo, ConcentricArcs } from "@/components/brand/BrandMark";
+import { BrandLogo } from "@/components/brand/BrandMark";
+import { HeroTriangleGrid } from "@/components/brand/HeroTriangleGrid";
 import { usePageTransition } from "./TransitionProvider";
 import { FOOTER_LINKS, SITE_CONFIG } from "@/config/site";
 
 export function Footer() {
   const { navigateWithTransition } = usePageTransition();
   return (
-    <footer className="relative overflow-hidden bg-burgundy text-ivory">
-      {/* Decorative copper concentric arcs from HODOS LAB visual identity */}
-      <ConcentricArcs
-        className="pointer-events-none absolute -bottom-16 -right-12 h-72 w-72"
-        stroke="#D88A4B"
-        opacity={0.35}
-      />
+    <footer
+      data-dark-nav-surface="true"
+      className="relative overflow-hidden bg-[#4B0118] text-ivory"
+    >
+      {/* Hero-matched Deep Burgundy triangle lattice background (non-interactive) */}
+      <HeroTriangleGrid interactive={false} />
 
       <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
