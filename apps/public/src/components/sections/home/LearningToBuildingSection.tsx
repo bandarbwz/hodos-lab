@@ -1,41 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMotionValue } from "motion/react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { Timeline, type TimelineEvent } from "@/components/ui/timeline";
 
-const PRACTICE_COLORS = ["#7E112F", "#9E1D34", "#B84225", "#D56630", "#D88A4B", "#FEE7D1"];
+/**
+ * Sparse, orderly animated triangles over a crisp equilateral lattice
+ * (matching the Hero's calm, high-precision aesthetic — never cluttered).
+ */
+const ORDERED_HIGHLIGHTS = [
+  { points: "160,138.6 192,83.1 224,138.6", fill: "#8F1538", delay: "0ms" },
+  { points: "224,138.6 256,83.1 288,138.6", fill: "#D56630", delay: "350ms" },
+  { points: "256,83.1 288,138.6 320,83.1", fill: "#D88A4B", delay: "700ms" },
+  { points: "288,138.6 320,83.1 352,138.6", fill: "#FEE7D1", delay: "1050ms" },
+  { points: "192,194.0 224,138.6 256,194.0", fill: "#A2432D", delay: "500ms" },
+  { points: "256,194.0 288,138.6 320,194.0", fill: "#D56630", delay: "850ms" },
+  { points: "320,194.0 352,138.6 384,194.0", fill: "#9E1D34", delay: "1200ms" },
+  { points: "352,138.6 384,83.1 416,138.6", fill: "#D98D6E", delay: "1550ms" },
+  { points: "224,249.4 256,194.0 288,249.4", fill: "#7E112F", delay: "1100ms" },
+  { points: "288,249.4 320,194.0 352,249.4", fill: "#D56630", delay: "1450ms" },
+  { points: "352,249.4 384,194.0 416,249.4", fill: "#FEE7D1", delay: "1800ms" },
+  { points: "384,194.0 416,138.6 448,194.0", fill: "#A2432D", delay: "2050ms" },
+];
 
-const PRACTICE_TRIS = (() => {
-  const side = 64;
-  const half = side / 2;
-  const h = (side * Math.sqrt(3)) / 2; // ~55.43
-  const cols = Math.ceil(640 / half) + 2;
-  const rows = Math.ceil(400 / h) + 1;
-  const list: { key: string; points: string; fill: string; delay: number }[] = [];
-  for (let r = 0; r < rows; r++) {
-    const y0 = r * h;
-    const y1 = (r + 1) * h;
-    for (let c = -1; c < cols; c++) {
-      const cx = c * half;
-      const isUp = (((c + r) % 2) + 2) % 2 === 1;
-      const points = isUp
-        ? `${cx.toFixed(1)},${y0.toFixed(1)} ${(cx - half).toFixed(1)},${y1.toFixed(1)} ${(cx + half).toFixed(1)},${y1.toFixed(1)}`
-        : `${(cx - half).toFixed(1)},${y0.toFixed(1)} ${(cx + half).toFixed(1)},${y0.toFixed(1)} ${cx.toFixed(1)},${y1.toFixed(1)}`;
-      const idx = Math.abs(c * 7 + r * 13) % PRACTICE_COLORS.length;
-      const delay = ((c + 1) * 140 + r * 260) % 2600;
-      list.push({
-        key: `${r}-${c}`,
-        points,
-        fill: PRACTICE_COLORS[idx],
-        delay,
-      });
-    }
-  }
-  return list;
-})();
-
-/** Stage 1: Full-lattice animated equilateral triangles (640x400 geometricPrecision) */
+/** Stage 1: Crisp Hero-matched equilateral lattice + ordered breathing triangles */
 function PracticeVisual() {
   return (
     <div className="relative size-full overflow-hidden bg-[#4B0118]">
@@ -46,16 +35,31 @@ function PracticeVisual() {
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        {PRACTICE_TRIS.map((tri) => (
+        <defs>
+          <pattern
+            id="journey-ordered-lattice"
+            width="64"
+            height="55.4256"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 0 55.4256 L 32 0 L 64 55.4256 M 0 0 L 64 0 M 0 55.4256 L 64 55.4256"
+              fill="none"
+              stroke="#7A1530"
+              strokeOpacity="0.6"
+              strokeWidth="1.2"
+              vectorEffect="non-scaling-stroke"
+            />
+          </pattern>
+        </defs>
+        <rect width="640" height="400" fill="url(#journey-ordered-lattice)" />
+        {ORDERED_HIGHLIGHTS.map((tri, idx) => (
           <polygon
-            key={tri.key}
+            key={idx}
             points={tri.points}
             fill={tri.fill}
-            stroke="#7A1530"
-            strokeWidth="1.2"
-            strokeOpacity="0.55"
             className="animate-hodos-geo-pulse"
-            style={{ animationDelay: `${tri.delay}ms` }}
+            style={{ animationDelay: tri.delay }}
           />
         ))}
       </svg>
@@ -63,7 +67,7 @@ function PracticeVisual() {
   );
 }
 
-/** Stage 2: Razor-sharp orbiting concentric arcs (640x400 geometricPrecision) */
+/** Stage 2: Razor-sharp concentric mentorship arcs (GPU-composited HTML/SVG, zero raster blur) */
 function MentorsVisual() {
   return (
     <div className="relative size-full overflow-hidden bg-[#660D22]">
@@ -74,42 +78,75 @@ function MentorsVisual() {
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        <line x1="320" y1="0" x2="320" y2="400" stroke="#FEE7D1" strokeOpacity="0.12" strokeWidth="1.5" />
-        <line x1="0" y1="200" x2="640" y2="200" stroke="#FEE7D1" strokeOpacity="0.12" strokeWidth="1.5" />
-        <circle cx="320" cy="200" r="46" fill="#D56630" className="animate-hodos-geo-pulse" />
-        <g className="animate-hodos-geo-spin">
-          <circle cx="320" cy="200" r="92" fill="none" stroke="#FEE7D1" strokeWidth="3.2" strokeOpacity="0.9" />
-          <circle cx="412" cy="200" r="8" fill="#FEE7D1" />
-          <circle
-            cx="320"
-            cy="200"
-            r="140"
-            fill="none"
-            stroke="#D98D6E"
-            strokeWidth="3"
-            strokeDasharray="18 12"
-            strokeOpacity="0.8"
-          />
-          <circle cx="221" cy="101" r="8" fill="#D88A4B" />
-        </g>
+        <line
+          x1="320"
+          y1="0"
+          x2="320"
+          y2="400"
+          stroke="#FEE7D1"
+          strokeOpacity="0.14"
+          strokeWidth="1.2"
+          vectorEffect="non-scaling-stroke"
+        />
+        <line
+          x1="0"
+          y1="200"
+          x2="640"
+          y2="200"
+          stroke="#FEE7D1"
+          strokeOpacity="0.14"
+          strokeWidth="1.2"
+          vectorEffect="non-scaling-stroke"
+        />
+        <circle
+          cx="320"
+          cy="200"
+          r="46"
+          fill="#D56630"
+          className="animate-hodos-geo-pulse"
+        />
+        <circle
+          cx="320"
+          cy="200"
+          r="94"
+          fill="none"
+          stroke="#FEE7D1"
+          strokeWidth="2.4"
+          strokeOpacity="0.9"
+          vectorEffect="non-scaling-stroke"
+        />
+        <circle
+          cx="320"
+          cy="200"
+          r="142"
+          fill="none"
+          stroke="#D98D6E"
+          strokeWidth="2.2"
+          strokeDasharray="16 10"
+          strokeOpacity="0.85"
+          vectorEffect="non-scaling-stroke"
+          className="animate-hodos-geo-spin"
+        />
         <circle
           cx="320"
           cy="200"
           r="192"
           fill="none"
           stroke="#FEE7D1"
-          strokeWidth="2"
-          strokeOpacity="0.32"
+          strokeWidth="1.5"
+          strokeOpacity="0.35"
+          vectorEffect="non-scaling-stroke"
           className="animate-hodos-geo-pulse"
           style={{ animationDelay: "800ms" }}
         />
-        <circle cx="320" cy="200" r="248" fill="none" stroke="#FEE7D1" strokeWidth="1.5" strokeOpacity="0.16" />
+        <circle cx="414" cy="200" r="7" fill="#FEE7D1" />
+        <circle cx="220" cy="100" r="7" fill="#D88A4B" />
       </svg>
     </div>
   );
 }
 
-/** Stage 3: Opening & color-shifting layered isometric planes (640x400 geometricPrecision) */
+/** Stage 3: Razor-sharp opening & color-shifting layered diamond planes */
 function IndustryVisual() {
   return (
     <div className="relative size-full overflow-hidden bg-[#EAD7C7]">
@@ -124,16 +161,18 @@ function IndustryVisual() {
           points="320,44 484,140 320,236 156,140"
           fill="#4B0118"
           stroke="#4B0118"
-          strokeOpacity="0.35"
-          strokeWidth="2.2"
+          strokeOpacity="0.4"
+          strokeWidth="2"
+          vectorEffect="non-scaling-stroke"
           className="animate-hodos-plane-top"
         />
         <polygon
           points="320,104 484,200 320,296 156,200"
           fill="#A2432D"
           stroke="#A2432D"
-          strokeOpacity="0.65"
-          strokeWidth="2.4"
+          strokeOpacity="0.7"
+          strokeWidth="2"
+          vectorEffect="non-scaling-stroke"
           className="animate-hodos-plane-mid"
         />
         <g className="animate-hodos-plane-bot">
@@ -146,7 +185,7 @@ function IndustryVisual() {
   );
 }
 
-/** Stage 4: Razor-sharp HODOS LAB Apex (Λ) with ascending precision bars (640x400 geometricPrecision) */
+/** Stage 4: Razor-sharp HODOS LAB Apex (Λ) with ascending precision bars */
 function ProofVisual() {
   return (
     <div className="relative size-full overflow-hidden bg-[#211D1C]">
@@ -166,7 +205,16 @@ function ProofVisual() {
           fill="#FEE7D1"
           className="animate-hodos-geo-pulse"
         />
-        <line x1="72" y1="340" x2="568" y2="340" stroke="#D56630" strokeOpacity="0.5" strokeWidth="2.4" />
+        <line
+          x1="72"
+          y1="340"
+          x2="568"
+          y2="340"
+          stroke="#D56630"
+          strokeOpacity="0.55"
+          strokeWidth="2"
+          vectorEffect="non-scaling-stroke"
+        />
       </svg>
     </div>
   );
@@ -213,13 +261,13 @@ const JOURNEY_EVENTS: TimelineEvent[] = [
 
 /**
  * Section 4: Our Journey — From Learning to Building
- * Vertical scroll-pinned choreography: scrolling down pins the section and
- * smoothly scrubs the Timeline across Stages 1 -> 2 -> 3 -> 4 before releasing
- * into the next section.
+ * Zero-re-render MotionValue scroll runway: vertical scrolling pins the stage
+ * and scrubs `scrollMV` directly at 60fps across Stages 1 -> 2 -> 3 -> 4.
  */
 export function LearningToBuildingSection() {
   const runwayRef = useRef<HTMLDivElement>(null);
-  const [continuousProgress, setContinuousProgress] = useState(0);
+  const scrollMV = useMotionValue(0);
+  const lastStageIdxRef = useRef(0);
   const [activeStage, setActiveStage] = useState("practice");
 
   useEffect(() => {
@@ -233,13 +281,18 @@ export function LearningToBuildingSection() {
       const scrolled = Math.min(total, Math.max(0, -rect.top));
       const p = scrolled / total;
       const trackPos = p * (JOURNEY_EVENTS.length - 1);
-      setContinuousProgress(trackPos);
+
+      // Update MotionValue directly (0 React re-renders during scroll!)
+      scrollMV.set(trackPos);
 
       const nearest = Math.min(
         JOURNEY_EVENTS.length - 1,
         Math.max(0, Math.round(trackPos)),
       );
-      setActiveStage(JOURNEY_EVENTS[nearest].id);
+      if (nearest !== lastStageIdxRef.current) {
+        lastStageIdxRef.current = nearest;
+        setActiveStage(JOURNEY_EVENTS[nearest].id);
+      }
     };
 
     const onScroll = () => {
@@ -255,7 +308,7 @@ export function LearningToBuildingSection() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [scrollMV]);
 
   const scrollToStage = useCallback((index: number) => {
     const el = runwayRef.current;
@@ -318,12 +371,12 @@ export function LearningToBuildingSection() {
           </div>
         </div>
 
-        {/* Scroll-Scrubbed Full-Page Timeline (1 -> 2 -> 3 -> 4) */}
+        {/* Scroll-Scrubbed Full-Page Timeline (60fps MotionValue, zero React re-renders) */}
         <div className="mx-auto flex w-full max-w-[1440px] flex-1 items-center">
           <Timeline
             events={JOURNEY_EVENTS}
             value={activeStage}
-            continuousProgress={continuousProgress}
+            externalScroll={scrollMV}
             onSelectIndex={scrollToStage}
             itemWidth={420}
             height={520}

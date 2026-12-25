@@ -35,8 +35,8 @@ const FLICK_MOMENTUM = 0.3;
 const MAX_FLICK_EVENTS = 4;
 const DRAG_THRESHOLD = 4;
 const RUBBER_BAND = 0.3;
-const SIDE_SCALE = 0.72;
-const SIDE_DIM = 0.45;
+const SIDE_SCALE = 0.82;
+const SIDE_DIM = 0.42;
 const YEAR_PARALLAX = 0.9;
 const YEAR_INSET = 0.3;
 const CARD_CENTER = 0.5;
@@ -69,8 +69,8 @@ export interface TimelineProps {
   value?: string;
   defaultValue?: string;
   onValueChange?: (id: string) => void;
-  /** Optional continuous progress [0 .. events.length - 1] driven by vertical page scroll. */
-  continuousProgress?: number;
+  /** Optional external MotionValue [0 .. events.length - 1] driven directly by vertical scroll (0 React re-renders). */
+  externalScroll?: MotionValue<number>;
   /** Optional callback when user clicks a card or uses arrow keys while externally controlled. */
   onSelectIndex?: (index: number) => void;
   itemWidth?: number;
@@ -341,7 +341,7 @@ export function Timeline({
   value,
   defaultValue,
   onValueChange,
-  continuousProgress,
+  externalScroll,
   onSelectIndex,
   itemWidth = 360,
   height = 540,
@@ -408,7 +408,8 @@ export function Timeline({
   };
   const { step } = geometry;
 
-  const scroll = useMotionValue(activeIndex);
+  const internalScroll = useMotionValue(activeIndex);
+  const scroll = externalScroll ?? internalScroll;
   const glideRef = useRef<AnimationPlaybackControls | null>(null);
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -478,17 +479,11 @@ export function Timeline({
 
   const draggingRef = useRef(false);
   useEffect(() => {
-    if (continuousProgress !== undefined) {
-      stopGlide();
-      const clamped = clamp(continuousProgress, 0, last);
-      scroll.set(clamped);
-      commit(clamp(Math.round(clamped), 0, last));
-      return;
-    }
+    if (externalScroll) return;
     if (draggingRef.current || glidingRef.current) return;
     if (clamp(Math.round(scroll.get()), 0, last) === activeIndex) return;
     glideTo(activeIndex);
-  }, [continuousProgress, activeIndex, last, scroll, glideTo, stopGlide, commit]);
+  }, [externalScroll, activeIndex, last, scroll, glideTo]);
 
   const select = useCallback(
     (index: number, focus = false) => {
