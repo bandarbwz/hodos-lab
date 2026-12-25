@@ -33,8 +33,8 @@ export function LatestNewsSection({ news }: LatestNewsSectionProps) {
       className="relative scroll-mt-16 bg-ivory"
     >
       <ContainerScroll className="h-[180svh] sm:h-[195svh]">
-        <div className="sticky top-0 flex h-svh w-full flex-col items-center justify-center gap-5 overflow-hidden px-4 pt-16 pb-6 sm:gap-6 sm:px-6 sm:pt-18">
-          {/* Compact Centered Header directly above the card stack */}
+        <div className="sticky top-0 flex h-svh w-full flex-col items-center justify-start gap-9 overflow-hidden px-4 pt-18 pb-6 sm:gap-11 sm:px-6 sm:pt-22">
+          {/* Compact Centered Header with clean breathing room */}
           <div className="mx-auto w-full max-w-[1440px] px-2 text-center sm:px-4 lg:px-8">
             <h2 className="font-display text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#4B0118] sm:text-4xl">
               <SplitRollWord word="Latest" />{" "}
@@ -44,9 +44,9 @@ export function LatestNewsSection({ news }: LatestNewsSectionProps) {
             </h2>
           </div>
 
-          {/* Portrait Card Stack directly below the header */}
+          {/* Portrait Card Stack with balanced clearance below heading */}
           <div className="flex w-full items-center justify-center">
-            <CardsContainer className="mx-auto h-[460px] w-full max-w-[360px] sm:h-[500px] sm:max-w-[400px]">
+            <CardsContainer className="mx-auto h-[440px] w-full max-w-[360px] sm:h-[480px] sm:max-w-[400px]">
               {news.map((item, index) => (
                 <CardTransformed
                   key={item.id}
