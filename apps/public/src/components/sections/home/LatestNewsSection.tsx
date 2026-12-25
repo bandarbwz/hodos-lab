@@ -17,41 +17,29 @@ interface LatestNewsSectionProps {
 }
 
 /**
- * Large engraved/debossed HODOS LAB wordmark below the card stack.
- * Shifts smoothly through HODOS LAB's brand palette as each news card peels up.
+ * Large, clear, translucent HODOS LAB wordmark centered below the card stack.
+ * Shifts smoothly through HODOS LAB's brand colors as each news card peels up,
+ * then settles cleanly on Deep Burgundy (#4B0118).
  */
 function EngravedHodosMark() {
   const { scrollYProgress } = useContainerScrollContext();
-  const engravedColor = useTransform(
+  const brandColor = useTransform(
     scrollYProgress,
-    [0, 0.3, 0.6, 0.9],
-    ["#C7B6AC", "#D98D6E", "#D56630", "#4B0118"],
+    [0, 0.25, 0.5, 0.75],
+    ["#8C6B66", "#D98D6E", "#D56630", "#4B0118"],
   );
 
   return (
     <div
       aria-hidden="true"
-      className="relative mt-auto flex w-full items-center justify-center pt-3 pb-1 select-none"
+      className="flex w-full flex-1 items-center justify-center py-2 select-none"
     >
-      <div className="relative w-[220px] sm:w-[290px] lg:w-[340px]">
-        {/* Top-left inner recess shadow (carved depth) */}
-        <div className="pointer-events-none absolute inset-0 -translate-y-[1.5px] -translate-x-[1px] text-[#211D1C]/20">
-          <HodosWordmark className="h-auto w-full" />
-        </div>
-
-        {/* Bottom-right catchlight (embossed lower lip) */}
-        <div className="pointer-events-none absolute inset-0 translate-y-[1.5px] translate-x-[1px] text-white/90">
-          <HodosWordmark className="h-auto w-full" />
-        </div>
-
-        {/* Main scroll-reactive brand color fill */}
-        <motion.div
-          style={{ color: engravedColor }}
-          className="relative opacity-85"
-        >
-          <HodosWordmark className="h-auto w-full" />
-        </motion.div>
-      </div>
+      <motion.div
+        style={{ color: brandColor }}
+        className="w-[78vw] max-w-[740px] opacity-25"
+      >
+        <HodosWordmark disableSheen className="h-auto w-full" />
+      </motion.div>
     </div>
   );
 }
