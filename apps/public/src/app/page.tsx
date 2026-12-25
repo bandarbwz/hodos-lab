@@ -17,12 +17,12 @@ import { ArrowRight } from "lucide-react";
 import { HeroToWhoWeAre } from "@/components/sections/home/HeroToWhoWeAre";
 import { WhatWeOfferSection } from "@/components/sections/home/WhatWeOfferSection";
 import { LearningToBuildingSection } from "@/components/sections/home/LearningToBuildingSection";
+import { OurPartnersSection } from "@/components/sections/home/OurPartnersSection";
 import { ProjectCard } from "@/components/shared/ProjectCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import {
   getFeaturedProjects,
   getPublicNews,
-  getVisiblePartnerLogos,
 } from "@/lib/contentService";
 
 const OFFERINGS = [
@@ -90,7 +90,6 @@ const JOURNEY_STAGES = [
 export default function HomePage() {
   const featuredProjects = getFeaturedProjects(3);
   const latestNews = getPublicNews().slice(0, 3);
-  const visiblePartners = getVisiblePartnerLogos();
 
   return (
     <div>
@@ -103,29 +102,8 @@ export default function HomePage() {
       {/* 4. FROM LEARNING TO BUILDING */}
       <LearningToBuildingSection />
 
-      {/* 5. OUR PARTNERS (Partner Logo Bar) */}
-      <section
-        aria-label="Our Partners"
-        className="overflow-hidden border-b border-burgundy/12 bg-cream/60 py-12"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-center text-xs font-semibold uppercase tracking-[0.22em] text-muted">
-            Our Partners &amp; Collaborators
-          </p>
-        </div>
-        <div className="mt-6 overflow-hidden">
-          <div className="animate-hodos-marquee gap-6">
-            {[...visiblePartners, ...visiblePartners].map((partner, index) => (
-              <div
-                key={`${partner.id}-${index}`}
-                className="flex h-14 min-w-[200px] items-center justify-center rounded-xl border border-burgundy/12 bg-cream px-6 text-sm font-semibold text-burgundy/80"
-              >
-                {partner.name}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 5. OUR PARTNERS */}
+      <OurPartnersSection />
 
       {/* 6. FEATURED PROJECTS */}
       <section className="border-b border-burgundy/10 bg-ivory py-20">
