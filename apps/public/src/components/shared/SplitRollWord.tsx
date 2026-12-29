@@ -66,7 +66,7 @@ export function SplitRollWord({
             {/* Primary visible glyph — rolls up and out on hover */}
             <span
               style={{ transitionDelay: `${idx * 24}ms` }}
-              className="inline-block transition-transform duration-[480ms] ease-[cubic-bezier(0.76,0,0.24,1)] group-hover/word:-translate-y-full"
+              className="inline-block transition-transform duration-[480ms] ease-[cubic-bezier(0.76,0,0.24,1)] group-hover/word:-translate-y-full group-hover/heading:-translate-y-full"
             >
               {glyph}
             </span>
@@ -74,7 +74,7 @@ export function SplitRollWord({
             {/* Duplicate glyph — rolls up from below into place on hover */}
             <span
               style={{ transitionDelay: `${idx * 24}ms` }}
-              className="absolute left-0 top-0 inline-block translate-y-full transition-transform duration-[480ms] ease-[cubic-bezier(0.76,0,0.24,1)] group-hover/word:translate-y-0"
+              className="absolute left-0 top-0 inline-block translate-y-full transition-transform duration-[480ms] ease-[cubic-bezier(0.76,0,0.24,1)] group-hover/word:translate-y-0 group-hover/heading:translate-y-0"
             >
               {glyph}
             </span>

@@ -181,10 +181,12 @@ export function OurPartnersSection() {
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="border-t border-[#4B0118]/18 pt-6 text-center">
           <h2 className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-[#4B0118] sm:text-3xl">
-            <SplitRollWord word="Partners" />{" "}
-            <SplitRollWord word="&" />{" "}
-            <span className="text-[#D56630]">
-              <SplitRollWord word="Collaborators" />
+            <span className="group/heading inline-flex flex-wrap items-center justify-center gap-x-[0.26em]">
+              <SplitRollWord word="Partners" />
+              <SplitRollWord word="&" />
+              <span className="text-[#D56630]">
+                <SplitRollWord word="Collaborators" />
+              </span>
             </span>
           </h2>
         </div>
