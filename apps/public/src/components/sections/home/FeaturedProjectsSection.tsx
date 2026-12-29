@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
   type MotionValue,
@@ -290,11 +290,16 @@ export function FeaturedProjectsSection({
   projects,
 }: FeaturedProjectsSectionProps) {
   const runwayRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const { navigateWithTransition } = usePageTransition();
   const [activeIdx, setActiveIdx] = useState(0);
   const lastIdxRef = useRef(0);
-  const wheelLockRef = useRef(0);
-  const dragStartXRef = useRef<number | null>(null);
+  const dragRef = useRef<{
+    startX: number;
+    startY: number;
+    moved: boolean;
+    pointerId: number;
+  } | null>(null);
 
   const cards: ShowcaseCardData[] = [
     ...projects.slice(0, 3).map((project, i) => ({
@@ -354,23 +359,61 @@ export function FeaturedProjectsSection({
     [totalCards],
   );
 
-  const handleStageWheel = useCallback(
-    (e: React.WheelEvent<HTMLDivElement>) => {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 12) {
+  // Native non-passive horizontal wheel listener: maps trackpad deltaX 1:1 to runway scrollY
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 1) {
         return;
       }
+      const runway = runwayRef.current;
+      if (!runway) return;
       e.preventDefault();
-      const now = Date.now();
-      if (now - wheelLockRef.current < 300) return;
-      wheelLockRef.current = now;
-      if (e.deltaX > 0) {
-        scrollToCard(activeIdx + 1);
-      } else {
-        scrollToCard(activeIdx - 1);
-      }
-    },
-    [activeIdx, scrollToCard],
-  );
+      const minY = runway.getBoundingClientRect().top + window.scrollY;
+      const maxY = minY + Math.max(1, runway.offsetHeight - window.innerHeight);
+      const nextY = Math.min(maxY, Math.max(minY, window.scrollY + e.deltaX * 1.35));
+      window.scrollTo({ top: nextY, behavior: "auto" });
+    };
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    return () => stage.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if ((e.target as HTMLElement).closest("a, button")) return;
+    dragRef.current = {
+      startX: e.clientX,
+      startY: window.scrollY,
+      moved: false,
+      pointerId: e.pointerId,
+    };
+  }, []);
+
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    const runway = runwayRef.current;
+    if (!d || !runway) return;
+    const dx = e.clientX - d.startX;
+    if (!d.moved && Math.abs(dx) > 6) {
+      d.moved = true;
+      e.currentTarget.setPointerCapture(d.pointerId);
+    }
+    if (!d.moved) return;
+    const minY = runway.getBoundingClientRect().top + window.scrollY;
+    const maxY = minY + Math.max(1, runway.offsetHeight - window.innerHeight);
+    const nextY = Math.min(maxY, Math.max(minY, d.startY - dx * 1.4));
+    window.scrollTo({ top: nextY, behavior: "auto" });
+  }, []);
+
+  const finishPointerDrag = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    dragRef.current = null;
+    if (d.moved && e.currentTarget.hasPointerCapture(d.pointerId)) {
+      e.currentTarget.releasePointerCapture(d.pointerId);
+    }
+  }, []);
 
   return (
     <section
@@ -414,20 +457,12 @@ export function FeaturedProjectsSection({
 
         {/* 3D Cards Rotate Slider Stage */}
         <div
-          onWheel={handleStageWheel}
-          onPointerDown={(e) => {
-            if ((e.target as HTMLElement).closest("a, button")) return;
-            dragStartXRef.current = e.clientX;
-          }}
-          onPointerUp={(e) => {
-            if (dragStartXRef.current === null) return;
-            const dx = e.clientX - dragStartXRef.current;
-            dragStartXRef.current = null;
-            if (Math.abs(dx) > 48) {
-              scrollToCard(dx < 0 ? activeIdx + 1 : activeIdx - 1);
-            }
-          }}
-          className="relative z-10 flex-1 overflow-visible"
+          ref={stageRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={finishPointerDrag}
+          onPointerCancel={finishPointerDrag}
+          className="relative z-10 flex-1 touch-pan-y select-none overflow-visible"
         >
           {cards.map((card, idx) => (
             <ShowcaseCard

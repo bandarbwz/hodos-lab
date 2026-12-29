@@ -434,14 +434,13 @@ export function Timeline({
 
   const glidingRef = useRef(false);
 
-  useEffect(
-    () =>
-      scroll.on("change", (v) => {
-        if (glidingRef.current) return;
-        commit(clamp(Math.round(v), 0, latest.current.last));
-      }),
-    [scroll, commit],
-  );
+  useEffect(() => {
+    if (externalScroll) return;
+    return scroll.on("change", (v) => {
+      if (glidingRef.current) return;
+      commit(clamp(Math.round(v), 0, latest.current.last));
+    });
+  }, [externalScroll, scroll, commit]);
 
   const stopGlide = useCallback(() => {
     glidingRef.current = false;
@@ -534,7 +533,7 @@ export function Timeline({
   });
 
   const onPointerDown = (e: ReactPointerEvent) => {
-    if (e.button !== 0) return;
+    if (externalScroll || e.button !== 0) return;
     stopGlide();
     const now = performance.now();
     drag.current = {
