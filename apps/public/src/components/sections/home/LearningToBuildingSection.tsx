@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { Timeline, type TimelineEvent } from "@/components/ui/timeline";
 
@@ -261,54 +260,44 @@ const JOURNEY_EVENTS: TimelineEvent[] = [
 
 /**
  * Section 4: Our Journey — From Learning to Building
- * Zero-re-render MotionValue scroll runway: vertical scrolling pins the stage
- * and scrubs `scrollMV` directly at 60fps across Stages 1 -> 2 -> 3 -> 4.
+ * Single-screen horizontal interactive timeline: users drag, flick, swipe/scroll
+ * horizontally, use arrow keys, or click 1-4 without hijacking vertical page scroll.
  */
 export function LearningToBuildingSection() {
-  const runwayRef = useRef<HTMLDivElement>(null);
-  const lastStageIdxRef = useRef(0);
   const [activeStage, setActiveStage] = useState("practice");
+  const wheelLockRef = useRef(0);
 
-  // Synchronous compositor-synced scroll progress (zero RAF lag or jitter)
-  const { scrollYProgress } = useScroll({
-    target: runwayRef,
-    offset: ["start start", "end end"],
-  });
-  const scrollMV = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [0, JOURNEY_EVENTS.length - 1],
-  );
-
-  useMotionValueEvent(scrollMV, "change", (trackPos) => {
-    const nearest = Math.min(
-      JOURNEY_EVENTS.length - 1,
-      Math.max(0, Math.round(trackPos)),
-    );
-    if (nearest !== lastStageIdxRef.current) {
-      lastStageIdxRef.current = nearest;
-      setActiveStage(JOURNEY_EVENTS[nearest].id);
-    }
-  });
-
-  const scrollToStage = useCallback((index: number) => {
-    const el = runwayRef.current;
-    if (!el) return;
-    const runwayTop = el.getBoundingClientRect().top + window.scrollY;
-    const total = Math.max(1, el.offsetHeight - window.innerHeight);
-    const targetY =
-      runwayTop + (index / (JOURNEY_EVENTS.length - 1)) * total;
-    window.scrollTo({ top: targetY, behavior: "smooth" });
+  const selectStageByIndex = useCallback((index: number) => {
+    const clamped = Math.min(JOURNEY_EVENTS.length - 1, Math.max(0, index));
+    setActiveStage(JOURNEY_EVENTS[clamped].id);
   }, []);
+
+  const handleStageWheel = useCallback(
+    (e: React.WheelEvent<HTMLDivElement>) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 12) {
+        return;
+      }
+      e.preventDefault();
+      const now = Date.now();
+      if (now - wheelLockRef.current < 320) return;
+      wheelLockRef.current = now;
+      const currentIdx = JOURNEY_EVENTS.findIndex((ev) => ev.id === activeStage);
+      if (e.deltaX > 0) {
+        selectStageByIndex(currentIdx + 1);
+      } else {
+        selectStageByIndex(currentIdx - 1);
+      }
+    },
+    [activeStage, selectStageByIndex],
+  );
 
   return (
     <section
-      ref={runwayRef}
       id="our-journey"
       aria-label="Our Journey: From Learning to Building"
-      className="relative h-[300svh] bg-[#F5F0E7] md:h-[340svh]"
+      className="relative flex min-h-svh flex-col justify-between overflow-hidden bg-[#F5F0E7] pt-18 pb-6 sm:pt-20 sm:pb-8"
     >
-      <div className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden pt-20 pb-6 sm:pt-22 sm:pb-8">
+      <div className="flex flex-1 flex-col justify-between">
         {/* Top Divider + Section Header */}
         <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-14">
           <div className="border-t border-[#4B0118]/18 pt-4">
@@ -323,7 +312,7 @@ export function LearningToBuildingSection() {
                     <button
                       key={ev.id}
                       type="button"
-                      onClick={() => scrollToStage(idx)}
+                      onClick={() => selectStageByIndex(idx)}
                       className={`cursor-pointer border-b-2 pb-0.5 font-heading text-xs font-bold tracking-[0.14em] transition-colors ${
                         isActive
                           ? "border-[#D56630] text-[#4B0118]"
@@ -352,13 +341,15 @@ export function LearningToBuildingSection() {
           </div>
         </div>
 
-        {/* Scroll-Scrubbed Full-Page Timeline (60fps MotionValue, zero React re-renders) */}
-        <div className="mx-auto flex w-full max-w-[1440px] flex-1 items-center">
+        {/* Horizontal Drag / Swipe / Arrow Timeline (no vertical scroll hijack) */}
+        <div
+          onWheel={handleStageWheel}
+          className="mx-auto flex w-full max-w-[1440px] flex-1 items-center"
+        >
           <Timeline
             events={JOURNEY_EVENTS}
             value={activeStage}
-            externalScroll={scrollMV}
-            onSelectIndex={scrollToStage}
+            onValueChange={setActiveStage}
             years={false}
             itemWidth={420}
             height={520}

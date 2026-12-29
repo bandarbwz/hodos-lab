@@ -18,7 +18,7 @@
  */
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HodosWordmark } from "@/components/brand/HodosWordmark";
@@ -77,11 +77,26 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   const [onLightSurface, setOnLightSurface] = useState(false);
+  const [navVisible, setNavVisible] = useState(true);
+  const lastScrollYRef = useRef(0);
 
   // Switch top-bar wordmark & MENU ink to Deep Burgundy at the EXACT moment the
-  // rising Warm Ivory (#F5F0E7) sheet reaches the header (y = 48px)
+  // rising Warm Ivory (#F5F0E7) sheet reaches the header (y = 48px), and softly
+  // hide on scroll down / reveal on scroll up.
   useEffect(() => {
+    lastScrollYRef.current = window.scrollY;
     const checkSurface = () => {
+      const currentY = window.scrollY;
+      const delta = currentY - lastScrollYRef.current;
+      if (currentY <= 40) {
+        setNavVisible(true);
+      } else if (delta > 6) {
+        setNavVisible(false);
+      } else if (delta < -6) {
+        setNavVisible(true);
+      }
+      lastScrollYRef.current = currentY;
+
       const vh = window.innerHeight || 900;
       let isLight = false;
       if (pathname !== "/") {
@@ -117,6 +132,7 @@ export function Navbar() {
   }, [pathname]);
 
   const useDarkInk = onLightSurface && !menuOpen;
+  const isHeaderVisible = navVisible || menuOpen;
 
   useEffect(() => {
     if (!menuOpen) {
@@ -147,7 +163,13 @@ export function Navbar() {
   return (
     <>
       {/* Persistent minimal top bar sitting above both Hero and Menu Overlay */}
-      <header className="fixed inset-x-0 top-0 z-50">
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+          isHeaderVisible
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none -translate-y-full opacity-0"
+        }`}
+      >
         <div className="mx-auto flex h-24 max-w-[1440px] items-center justify-between px-6 sm:px-10 lg:px-14">
           <Link
             href="/"
