@@ -349,7 +349,11 @@ export function HeroToWhoWeAre() {
                       ? "inset(100% 0 0 0)"
                       : `inset(${cutPx.toFixed(1)}px 0 0 0)`,
                 }}
-                className="pointer-events-none absolute inset-0"
+                className={`absolute inset-0 ${
+                  cutPx !== null && cutPx <= 2
+                    ? "pointer-events-auto"
+                    : "pointer-events-none"
+                }`}
               >
                 <HeadlineBlock switched={switched} surfaceMode="light" />
               </div>

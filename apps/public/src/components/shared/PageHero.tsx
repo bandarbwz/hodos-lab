@@ -6,6 +6,7 @@
  */
 import React from "react";
 import { ConcentricArcs, DotGrid } from "@/components/brand/BrandMark";
+import { SplitRollWord } from "@/components/shared/SplitRollWord";
 
 interface PageHeroProps {
   /** Small uppercase section label displayed in Copper Orange. */
@@ -33,8 +34,10 @@ export function PageHero({ eyebrow, title, subtitle }: PageHeroProps) {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-copper">
           {eyebrow}
         </p>
-        <h1 className="mt-3 max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">
-          {title}
+        <h1 className="mt-3 flex max-w-3xl flex-wrap gap-x-3 gap-y-1 text-3xl font-bold tracking-tight sm:text-5xl">
+          {title.split(/\s+/).map((word, idx) => (
+            <SplitRollWord key={`${word}-${idx}`} word={word} />
+          ))}
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-ivory/80 sm:text-lg">
           {subtitle}
