@@ -28,6 +28,7 @@
   html {
     scroll-behavior: smooth;
     overflow-x: clip;
+    overscroll-behavior-x: none;
   }
 
   body {
@@ -35,6 +36,7 @@
     color: var(--hodos-charcoal);
     font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
     overflow-x: clip;
+    overscroll-behavior-x: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

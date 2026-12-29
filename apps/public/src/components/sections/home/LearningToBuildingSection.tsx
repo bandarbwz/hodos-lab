@@ -309,6 +309,7 @@ export function LearningToBuildingSection() {
   }, []);
 
   // Native non-passive horizontal wheel listener: maps trackpad deltaX 1:1 to runway scrollY
+  // Uses behavior: "instant" so CSS `scroll-behavior: smooth` never queues competing animations.
   useEffect(() => {
     const stage = stageWrapRef.current;
     if (!stage) return;
@@ -322,7 +323,9 @@ export function LearningToBuildingSection() {
       const minY = runway.getBoundingClientRect().top + window.scrollY;
       const maxY = minY + Math.max(1, runway.offsetHeight - window.innerHeight);
       const nextY = Math.min(maxY, Math.max(minY, window.scrollY + e.deltaX * 1.35));
-      window.scrollTo({ top: nextY, behavior: "auto" });
+      if (Math.abs(nextY - window.scrollY) >= 0.5) {
+        window.scrollTo({ top: nextY, behavior: "instant" });
+      }
     };
     stage.addEventListener("wheel", onWheel, { passive: false });
     return () => stage.removeEventListener("wheel", onWheel);
@@ -351,7 +354,7 @@ export function LearningToBuildingSection() {
     const minY = runway.getBoundingClientRect().top + window.scrollY;
     const maxY = minY + Math.max(1, runway.offsetHeight - window.innerHeight);
     const nextY = Math.min(maxY, Math.max(minY, d.startY - dx * 1.4));
-    window.scrollTo({ top: nextY, behavior: "auto" });
+    window.scrollTo({ top: nextY, behavior: "instant" });
   }, []);
 
   const finishPointerDrag = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
