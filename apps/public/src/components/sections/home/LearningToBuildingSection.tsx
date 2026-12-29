@@ -1,7 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useMotionValueEvent, useScroll, useTransform } from "motion/react";
+import {
+  useMotionValue,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { Timeline, type TimelineEvent } from "@/components/ui/timeline";
 
@@ -266,11 +272,10 @@ const JOURNEY_EVENTS: TimelineEvent[] = [
  */
 export function LearningToBuildingSection() {
   const runwayRef = useRef<HTMLDivElement>(null);
-  const stageWrapRef = useRef<HTMLDivElement>(null);
   const lastStageIdxRef = useRef(0);
   const dragRef = useRef<{
     startX: number;
-    startY: number;
+    startH: number;
     moved: boolean;
     pointerId: number;
   } | null>(null);
@@ -280,10 +285,16 @@ export function LearningToBuildingSection() {
     target: runwayRef,
     offset: ["start start", "end end"],
   });
+
+  // Pure GPU horizontal offset (never calls window.scrollTo during wheel/drag -> zero glitch)
+  const hTarget = useMotionValue(0);
+  const hSmooth = useSpring(hTarget, { stiffness: 220, damping: 28, mass: 0.5 });
   const scrollMV = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [0, JOURNEY_EVENTS.length - 1],
+    [scrollYProgress, hSmooth],
+    ([v, h]: number[]) => {
+      const combined = Math.min(1, Math.max(0, v + h));
+      return combined * (JOURNEY_EVENTS.length - 1);
+    },
   );
 
   useMotionValueEvent(scrollMV, "change", (trackPos) => {
@@ -297,65 +308,73 @@ export function LearningToBuildingSection() {
     }
   });
 
-  const scrollToStage = useCallback((index: number) => {
-    const el = runwayRef.current;
-    if (!el) return;
-    const clamped = Math.min(JOURNEY_EVENTS.length - 1, Math.max(0, index));
-    const runwayTop = el.getBoundingClientRect().top + window.scrollY;
-    const total = Math.max(1, el.offsetHeight - window.innerHeight);
-    const targetY =
-      runwayTop + (clamped / (JOURNEY_EVENTS.length - 1)) * total;
-    window.scrollTo({ top: targetY, behavior: "smooth" });
-  }, []);
+  const scrollToStage = useCallback(
+    (index: number) => {
+      const el = runwayRef.current;
+      if (!el) return;
+      const clamped = Math.min(JOURNEY_EVENTS.length - 1, Math.max(0, index));
+      hTarget.set(0);
+      const runwayTop = el.getBoundingClientRect().top + window.scrollY;
+      const total = Math.max(1, el.offsetHeight - window.innerHeight);
+      const targetY =
+        runwayTop + (clamped / (JOURNEY_EVENTS.length - 1)) * total;
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+    },
+    [hTarget],
+  );
 
-  // Native non-passive horizontal wheel listener: maps trackpad deltaX 1:1 to runway scrollY
-  // Uses behavior: "instant" so CSS `scroll-behavior: smooth` never queues competing animations.
+  // Native non-passive horizontal wheel listener on the entire section:
+  // intercepts trackpad deltaX and drives hTarget purely on the GPU (zero scrollTo jitter).
   useEffect(() => {
-    const stage = stageWrapRef.current;
-    if (!stage) return;
+    const section = runwayRef.current;
+    if (!section) return;
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 1) {
         return;
       }
-      const runway = runwayRef.current;
-      if (!runway) return;
       e.preventDefault();
-      const minY = runway.getBoundingClientRect().top + window.scrollY;
-      const maxY = minY + Math.max(1, runway.offsetHeight - window.innerHeight);
-      const nextY = Math.min(maxY, Math.max(minY, window.scrollY + e.deltaX * 1.35));
-      if (Math.abs(nextY - window.scrollY) >= 0.5) {
-        window.scrollTo({ top: nextY, behavior: "instant" });
+      const v = scrollYProgress.get();
+      const minH = -v;
+      const maxH = 1 - v;
+      const nextH = Math.min(
+        maxH,
+        Math.max(minH, hTarget.get() + e.deltaX / 1400),
+      );
+      hTarget.set(nextH);
+    };
+    section.addEventListener("wheel", onWheel, { passive: false });
+    return () => section.removeEventListener("wheel", onWheel);
+  }, [hTarget, scrollYProgress]);
+
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      dragRef.current = {
+        startX: e.clientX,
+        startH: hTarget.get(),
+        moved: false,
+        pointerId: e.pointerId,
+      };
+    },
+    [hTarget],
+  );
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const d = dragRef.current;
+      if (!d) return;
+      const dx = e.clientX - d.startX;
+      if (!d.moved && Math.abs(dx) > 6) {
+        d.moved = true;
+        e.currentTarget.setPointerCapture(d.pointerId);
       }
-    };
-    stage.addEventListener("wheel", onWheel, { passive: false });
-    return () => stage.removeEventListener("wheel", onWheel);
-  }, []);
-
-  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
-    dragRef.current = {
-      startX: e.clientX,
-      startY: window.scrollY,
-      moved: false,
-      pointerId: e.pointerId,
-    };
-  }, []);
-
-  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    const runway = runwayRef.current;
-    if (!d || !runway) return;
-    const dx = e.clientX - d.startX;
-    if (!d.moved && Math.abs(dx) > 6) {
-      d.moved = true;
-      e.currentTarget.setPointerCapture(d.pointerId);
-    }
-    if (!d.moved) return;
-    const minY = runway.getBoundingClientRect().top + window.scrollY;
-    const maxY = minY + Math.max(1, runway.offsetHeight - window.innerHeight);
-    const nextY = Math.min(maxY, Math.max(minY, d.startY - dx * 1.4));
-    window.scrollTo({ top: nextY, behavior: "instant" });
-  }, []);
+      if (!d.moved) return;
+      const v = scrollYProgress.get();
+      const nextH = Math.min(1 - v, Math.max(-v, d.startH - dx / 1200));
+      hTarget.set(nextH);
+    },
+    [hTarget, scrollYProgress],
+  );
 
   const finishPointerDrag = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
@@ -417,9 +436,8 @@ export function LearningToBuildingSection() {
           </div>
         </div>
 
-        {/* Scroll-Scrubbed Full-Page Timeline (finishes 1-4 before scrolling down, plus smooth 1:1 horizontal drag/wheel) */}
+        {/* Scroll-Scrubbed Full-Page Timeline (finishes 1-4 before scrolling down, plus smooth GPU horizontal swipe/drag) */}
         <div
-          ref={stageWrapRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={finishPointerDrag}

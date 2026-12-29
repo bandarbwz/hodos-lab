@@ -4,8 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
   type MotionValue,
+  useMotionValue,
   useMotionValueEvent,
   useScroll,
+  useSpring,
   useTransform,
 } from "motion/react";
 import { ArrowUpRight, ExternalLink, Github, Linkedin, Users } from "lucide-react";
@@ -290,13 +292,12 @@ export function FeaturedProjectsSection({
   projects,
 }: FeaturedProjectsSectionProps) {
   const runwayRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
   const { navigateWithTransition } = usePageTransition();
   const [activeIdx, setActiveIdx] = useState(0);
   const lastIdxRef = useRef(0);
   const dragRef = useRef<{
     startX: number;
-    startY: number;
+    startH: number;
     moved: boolean;
     pointerId: number;
   } | null>(null);
@@ -335,7 +336,15 @@ export function FeaturedProjectsSection({
     offset: ["start start", "end end"],
   });
 
-  useMotionValueEvent(scrollYProgress, "change", (p) => {
+  // Pure GPU horizontal offset (never calls window.scrollTo during wheel/drag -> zero glitch)
+  const hTarget = useMotionValue(0);
+  const hSmooth = useSpring(hTarget, { stiffness: 220, damping: 28, mass: 0.5 });
+  const combinedProgress = useTransform(
+    [scrollYProgress, hSmooth],
+    ([v, h]: number[]) => Math.min(1, Math.max(0, v + h)),
+  );
+
+  useMotionValueEvent(combinedProgress, "change", (p) => {
     const idx = Math.min(
       totalCards - 1,
       Math.max(0, Math.round(p * (totalCards - 1))),
@@ -351,63 +360,66 @@ export function FeaturedProjectsSection({
       const el = runwayRef.current;
       if (!el) return;
       const clamped = Math.min(totalCards - 1, Math.max(0, index));
+      hTarget.set(0);
       const top = el.getBoundingClientRect().top + window.scrollY;
       const total = Math.max(1, el.offsetHeight - window.innerHeight);
       const targetY = top + (clamped / Math.max(1, totalCards - 1)) * total;
       window.scrollTo({ top: targetY, behavior: "smooth" });
     },
-    [totalCards],
+    [hTarget, totalCards],
   );
 
-  // Native non-passive horizontal wheel listener: maps trackpad deltaX 1:1 to runway scrollY
-  // Uses behavior: "instant" so CSS `scroll-behavior: smooth` never queues competing animations.
+  // Native non-passive horizontal wheel listener on the entire section:
+  // intercepts trackpad deltaX and drives hTarget purely on the GPU (zero scrollTo jitter).
   useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
+    const section = runwayRef.current;
+    if (!section) return;
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 1) {
         return;
       }
-      const runway = runwayRef.current;
-      if (!runway) return;
       e.preventDefault();
-      const minY = runway.getBoundingClientRect().top + window.scrollY;
-      const maxY = minY + Math.max(1, runway.offsetHeight - window.innerHeight);
-      const nextY = Math.min(maxY, Math.max(minY, window.scrollY + e.deltaX * 1.35));
-      if (Math.abs(nextY - window.scrollY) >= 0.5) {
-        window.scrollTo({ top: nextY, behavior: "instant" });
+      const v = scrollYProgress.get();
+      const nextH = Math.min(
+        1 - v,
+        Math.max(-v, hTarget.get() + e.deltaX / 1200),
+      );
+      hTarget.set(nextH);
+    };
+    section.addEventListener("wheel", onWheel, { passive: false });
+    return () => section.removeEventListener("wheel", onWheel);
+  }, [hTarget, scrollYProgress]);
+
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      if ((e.target as HTMLElement).closest("a, button")) return;
+      dragRef.current = {
+        startX: e.clientX,
+        startH: hTarget.get(),
+        moved: false,
+        pointerId: e.pointerId,
+      };
+    },
+    [hTarget],
+  );
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const d = dragRef.current;
+      if (!d) return;
+      const dx = e.clientX - d.startX;
+      if (!d.moved && Math.abs(dx) > 6) {
+        d.moved = true;
+        e.currentTarget.setPointerCapture(d.pointerId);
       }
-    };
-    stage.addEventListener("wheel", onWheel, { passive: false });
-    return () => stage.removeEventListener("wheel", onWheel);
-  }, []);
-
-  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
-    if ((e.target as HTMLElement).closest("a, button")) return;
-    dragRef.current = {
-      startX: e.clientX,
-      startY: window.scrollY,
-      moved: false,
-      pointerId: e.pointerId,
-    };
-  }, []);
-
-  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    const runway = runwayRef.current;
-    if (!d || !runway) return;
-    const dx = e.clientX - d.startX;
-    if (!d.moved && Math.abs(dx) > 6) {
-      d.moved = true;
-      e.currentTarget.setPointerCapture(d.pointerId);
-    }
-    if (!d.moved) return;
-    const minY = runway.getBoundingClientRect().top + window.scrollY;
-    const maxY = minY + Math.max(1, runway.offsetHeight - window.innerHeight);
-    const nextY = Math.min(maxY, Math.max(minY, d.startY - dx * 1.4));
-    window.scrollTo({ top: nextY, behavior: "instant" });
-  }, []);
+      if (!d.moved) return;
+      const v = scrollYProgress.get();
+      const nextH = Math.min(1 - v, Math.max(-v, d.startH - dx / 1000));
+      hTarget.set(nextH);
+    },
+    [hTarget, scrollYProgress],
+  );
 
   const finishPointerDrag = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
@@ -426,7 +438,7 @@ export function FeaturedProjectsSection({
       className="relative h-[220svh] overflow-x-clip bg-ivory text-[#4B0118] md:h-[240svh]"
     >
       <div className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden bg-ivory pt-20 pb-7 sm:pt-22 sm:pb-9">
-        <ConcentricStageBackdrop scrollProgress={scrollYProgress} />
+        <ConcentricStageBackdrop scrollProgress={combinedProgress} />
 
         {/* Top Header Row */}
         <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-14">
@@ -460,7 +472,6 @@ export function FeaturedProjectsSection({
 
         {/* 3D Cards Rotate Slider Stage */}
         <div
-          ref={stageRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={finishPointerDrag}
@@ -473,7 +484,7 @@ export function FeaturedProjectsSection({
               card={card}
               index={idx}
               totalCards={totalCards}
-              scrollProgress={scrollYProgress}
+              scrollProgress={combinedProgress}
               onNavigate={(e) => {
                 if (idx !== activeIdx) {
                   scrollToCard(idx);
