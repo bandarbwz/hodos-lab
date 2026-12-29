@@ -2,10 +2,10 @@
 
 import { useCallback, useRef, useState } from "react";
 import {
-  animate,
   motion,
   type MotionValue,
-  useMotionValue,
+  useMotionValueEvent,
+  useScroll,
   useTransform,
 } from "motion/react";
 import { ArrowUpRight, ExternalLink, Github, Linkedin, Users } from "lucide-react";
@@ -206,7 +206,7 @@ function ShowcaseCard({
       onClick={onNavigate}
       className="absolute left-1/2 top-1/2 -ml-[42vw] -mt-[170px] w-[84vw] max-w-[540px] shrink-0 cursor-pointer will-change-transform sm:-ml-[270px] sm:-mt-[195px] sm:w-[540px]"
     >
-      <div className="overflow-hidden rounded-3xl border border-[#4B0118]/16 bg-[#FBF7EF] shadow-[0_24px_60px_-24px_rgba(75,1,24,0.22)] transition-shadow duration-300 hover:shadow-[0_28px_70px_-22px_rgba(75,1,24,0.3)]">
+      <div className="overflow-hidden rounded-3xl border border-[#4B0118]/16 bg-[#FBF7EF]">
         {/* Landscape Visual Banner */}
         <div className="aspect-[16/9.5] w-full overflow-hidden">
           <ProjectArtwork variant={card.variant} shortWord={card.shortWord} />
@@ -282,22 +282,19 @@ function ShowcaseCard({
 
 /**
  * Section 6: Featured Projects
- * Warm Ivory (#F5F0E7) single-screen stage with concentric rings and 3D diagonal
- * card wheel. Users drag, flick, swipe/scroll horizontally, or click dots/side cards
- * inside this section without hijacking vertical page scroll.
+ * Warm Ivory (#F5F0E7) full-viewport stage that finishes all 4 project cards
+ * before scrolling down, plus horizontal wheel/swipe & dot navigation, with
+ * clean shadowless cards.
  */
 export function FeaturedProjectsSection({
   projects,
 }: FeaturedProjectsSectionProps) {
+  const runwayRef = useRef<HTMLDivElement>(null);
   const { navigateWithTransition } = usePageTransition();
   const [activeIdx, setActiveIdx] = useState(0);
+  const lastIdxRef = useRef(0);
   const wheelLockRef = useRef(0);
-  const dragRef = useRef<{
-    startX: number;
-    startProgress: number;
-    moved: boolean;
-    pointerId: number;
-  } | null>(null);
+  const dragStartXRef = useRef<number | null>(null);
 
   const cards: ShowcaseCardData[] = [
     ...projects.slice(0, 3).map((project, i) => ({
@@ -327,21 +324,34 @@ export function FeaturedProjectsSection({
   ];
 
   const totalCards = cards.length;
-  const progressMV = useMotionValue(0);
 
-  const goToCard = useCallback(
+  const { scrollYProgress } = useScroll({
+    target: runwayRef,
+    offset: ["start start", "end end"],
+  });
+
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
+    const idx = Math.min(
+      totalCards - 1,
+      Math.max(0, Math.round(p * (totalCards - 1))),
+    );
+    if (idx !== lastIdxRef.current) {
+      lastIdxRef.current = idx;
+      setActiveIdx(idx);
+    }
+  });
+
+  const scrollToCard = useCallback(
     (index: number) => {
+      const el = runwayRef.current;
+      if (!el) return;
       const clamped = Math.min(totalCards - 1, Math.max(0, index));
-      setActiveIdx(clamped);
-      const target = clamped / Math.max(1, totalCards - 1);
-      animate(progressMV, target, {
-        type: "spring",
-        stiffness: 150,
-        damping: 24,
-        mass: 0.9,
-      });
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const total = Math.max(1, el.offsetHeight - window.innerHeight);
+      const targetY = top + (clamped / Math.max(1, totalCards - 1)) * total;
+      window.scrollTo({ top: targetY, behavior: "smooth" });
     },
-    [progressMV, totalCards],
+    [totalCards],
   );
 
   const handleStageWheel = useCallback(
@@ -354,143 +364,105 @@ export function FeaturedProjectsSection({
       if (now - wheelLockRef.current < 300) return;
       wheelLockRef.current = now;
       if (e.deltaX > 0) {
-        goToCard(activeIdx + 1);
+        scrollToCard(activeIdx + 1);
       } else {
-        goToCard(activeIdx - 1);
+        scrollToCard(activeIdx - 1);
       }
     },
-    [activeIdx, goToCard],
-  );
-
-  const handlePointerDown = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (e.button !== 0 && e.pointerType === "mouse") return;
-      if ((e.target as HTMLElement).closest("a, button")) return;
-      dragRef.current = {
-        startX: e.clientX,
-        startProgress: progressMV.get(),
-        moved: false,
-        pointerId: e.pointerId,
-      };
-    },
-    [progressMV],
-  );
-
-  const handlePointerMove = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      const d = dragRef.current;
-      if (!d) return;
-      const dx = e.clientX - d.startX;
-      if (!d.moved && Math.abs(dx) > 6) {
-        d.moved = true;
-        e.currentTarget.setPointerCapture(d.pointerId);
-      }
-      if (!d.moved) return;
-      const deltaProgress = -dx / (520 * Math.max(1, totalCards - 1));
-      const raw = d.startProgress + deltaProgress;
-      // Soft rubber-band past 0..1
-      const clamped =
-        raw < 0 ? raw * 0.25 : raw > 1 ? 1 + (raw - 1) * 0.25 : raw;
-      progressMV.set(clamped);
-    },
-    [progressMV, totalCards],
-  );
-
-  const finishDrag = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      const d = dragRef.current;
-      if (!d) return;
-      dragRef.current = null;
-      if (d.moved && e.currentTarget.hasPointerCapture(d.pointerId)) {
-        e.currentTarget.releasePointerCapture(d.pointerId);
-      }
-      if (!d.moved) return;
-      const nearest = Math.round(progressMV.get() * (totalCards - 1));
-      goToCard(nearest);
-    },
-    [goToCard, progressMV, totalCards],
+    [activeIdx, scrollToCard],
   );
 
   return (
     <section
+      ref={runwayRef}
       id="featured-projects"
       aria-label="Featured Projects"
-      className="relative flex min-h-svh flex-col justify-between overflow-x-clip bg-ivory pt-20 pb-7 text-[#4B0118] sm:pt-22 sm:pb-9"
+      className="relative h-[220svh] overflow-x-clip bg-ivory text-[#4B0118] md:h-[240svh]"
     >
-      <ConcentricStageBackdrop scrollProgress={progressMV} />
+      <div className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden bg-ivory pt-20 pb-7 sm:pt-22 sm:pb-9">
+        <ConcentricStageBackdrop scrollProgress={scrollYProgress} />
 
-      {/* Top Header Row */}
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <div className="border-t border-[#4B0118]/18 pt-5">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-[#4B0118] sm:text-5xl">
-              <SplitRollWord word="Featured" />{" "}
-              <span className="text-[#D56630]">
-                <SplitRollWord word="Projects" />
-              </span>
-            </h2>
+        {/* Top Header Row */}
+        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-14">
+          <div className="border-t border-[#4B0118]/18 pt-5">
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-[#4B0118] sm:text-5xl">
+                <SplitRollWord word="Featured" />{" "}
+                <span className="text-[#D56630]">
+                  <SplitRollWord word="Projects" />
+                </span>
+              </h2>
 
-            <a
-              href="/our-work"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateWithTransition("/our-work", "OUR WORK", e);
-              }}
-              className="group relative inline-flex items-center gap-1.5 pb-1 font-heading text-xs font-bold uppercase tracking-[0.14em] text-[#4B0118]"
-            >
-              <span>View All</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#D56630] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              <span
-                aria-hidden="true"
-                className="absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-[#D56630] transition-transform duration-300 group-hover:scale-x-100"
-              />
-            </a>
+              <a
+                href="/our-work"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateWithTransition("/our-work", "OUR WORK", e);
+                }}
+                className="group relative inline-flex items-center gap-1.5 pb-1 font-heading text-xs font-bold uppercase tracking-[0.14em] text-[#4B0118]"
+              >
+                <span>View All</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#D56630] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-[#D56630] transition-transform duration-300 group-hover:scale-x-100"
+                />
+              </a>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* 3D Cards Rotate Slider Stage (horizontal swipe/drag/wheel only) */}
-      <div
-        onWheel={handleStageWheel}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={finishDrag}
-        onPointerCancel={finishDrag}
-        className="relative z-10 min-h-[430px] flex-1 touch-pan-y select-none overflow-hidden sm:min-h-[480px]"
-      >
-        {cards.map((card, idx) => (
-          <ShowcaseCard
-            key={card.id}
-            card={card}
-            index={idx}
-            totalCards={totalCards}
-            scrollProgress={progressMV}
-            onNavigate={(e) => {
-              if (idx !== activeIdx) {
-                goToCard(idx);
-                return;
-              }
-              navigateWithTransition("/our-work", "OUR WORK", e);
-            }}
-          />
-        ))}
-      </div>
+        {/* 3D Cards Rotate Slider Stage */}
+        <div
+          onWheel={handleStageWheel}
+          onPointerDown={(e) => {
+            if ((e.target as HTMLElement).closest("a, button")) return;
+            dragStartXRef.current = e.clientX;
+          }}
+          onPointerUp={(e) => {
+            if (dragStartXRef.current === null) return;
+            const dx = e.clientX - dragStartXRef.current;
+            dragStartXRef.current = null;
+            if (Math.abs(dx) > 48) {
+              scrollToCard(dx < 0 ? activeIdx + 1 : activeIdx - 1);
+            }
+          }}
+          className="relative z-10 flex-1 overflow-visible"
+        >
+          {cards.map((card, idx) => (
+            <ShowcaseCard
+              key={card.id}
+              card={card}
+              index={idx}
+              totalCards={totalCards}
+              scrollProgress={scrollYProgress}
+              onNavigate={(e) => {
+                if (idx !== activeIdx) {
+                  scrollToCard(idx);
+                  return;
+                }
+                navigateWithTransition("/our-work", "OUR WORK", e);
+              }}
+            />
+          ))}
+        </div>
 
-      {/* Bottom Progress Indicators */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-center gap-2 px-6">
-        {cards.map((c, idx) => (
-          <button
-            key={c.id}
-            type="button"
-            aria-label={`Go to ${c.title}`}
-            onClick={() => goToCard(idx)}
-            className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
-              idx === activeIdx
-                ? "w-8 bg-[#D56630]"
-                : "w-2 bg-[#4B0118]/20 hover:bg-[#4B0118]/45"
-            }`}
-          />
-        ))}
+        {/* Bottom Progress Indicators */}
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-center gap-2 px-6">
+          {cards.map((c, idx) => (
+            <button
+              key={c.id}
+              type="button"
+              aria-label={`Go to ${c.title}`}
+              onClick={() => scrollToCard(idx)}
+              className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
+                idx === activeIdx
+                  ? "w-8 bg-[#D56630]"
+                  : "w-2 bg-[#4B0118]/20 hover:bg-[#4B0118]/45"
+              }`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );
