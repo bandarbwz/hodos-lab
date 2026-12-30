@@ -37,7 +37,7 @@ const DRAG_THRESHOLD = 4;
 const RUBBER_BAND = 0.3;
 const SIDE_SCALE = 0.94;
 const SIDE_Y_OFFSET = 22;
-const SIDE_DIM = 0.18;
+const SIDE_DIM = 0.08;
 const YEAR_PARALLAX = 0.9;
 const YEAR_INSET = 0.08;
 const CARD_CENTER = 0.5;
@@ -186,7 +186,7 @@ function TimelineCard({
       }}
     >
       <div className="relative -translate-y-1/2">
-        <div className="relative aspect-[5/4] w-full overflow-hidden rounded-3xl bg-[#4B0118] shadow-[0_18px_40px_-24px_rgba(75,1,24,0.22)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.015]">
+        <div className="relative aspect-[5/4] w-full overflow-hidden rounded-3xl bg-[#4B0118] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.015]">
           {/* Full-bleed card artwork with subtle scroll parallax */}
           <motion.div
             className="absolute inset-0 will-change-transform"
@@ -195,18 +195,18 @@ function TimelineCard({
             {event.media}
           </motion.div>
 
-          {/* Translucent scrims so Warm Ivory typography stays crisp over every artwork */}
+          {/* Ultra-light translucent scrims (keeps artwork bright with no heavy black shadow) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#1F000A]/75 via-[#1F000A]/38 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#4B0118]/22 via-[#4B0118]/8 to-transparent"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#1F000A]/82 via-[#1F000A]/44 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#4B0118]/28 via-[#4B0118]/10 to-transparent"
           />
 
           {/* Overlay content in Warm Ivory */}
-          <div className="relative z-10 flex size-full flex-col justify-between p-5 sm:p-6">
+          <div className="relative z-10 flex size-full flex-col justify-between p-5 [text-shadow:0_1px_10px_rgba(75,1,24,0.32)] sm:p-6">
             <div>
               <p
                 id={`${id}-date`}
@@ -659,7 +659,7 @@ export function Timeline({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       className={cn(
-        "[mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]",
+        "[mask-image:linear-gradient(to_right,transparent,black_2%,black_98%,transparent)]",
         "relative w-full cursor-grab touch-pan-y overscroll-x-contain [clip-path:inset(0)] active:cursor-grabbing",
         TOUCH_GESTURE_CLASS,
         className,
