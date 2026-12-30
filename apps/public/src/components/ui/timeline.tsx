@@ -30,14 +30,14 @@ import {
 } from "@/components/ui/timeline-utils/touch";
 import { cn } from "@/lib/utils";
 
-const GLIDE_SPRING = { stiffness: 120, damping: 24, mass: 1 };
+const GLIDE_SPRING = { stiffness: 150, damping: 28, mass: 0.7 };
 const FLICK_MOMENTUM = 0.3;
 const MAX_FLICK_EVENTS = 4;
 const DRAG_THRESHOLD = 4;
 const RUBBER_BAND = 0.3;
-const SIDE_SCALE = 1;
+const SIDE_SCALE = 0.94;
 const SIDE_Y_OFFSET = 22;
-const SIDE_DIM = 0.45;
+const SIDE_DIM = 0.18;
 const YEAR_PARALLAX = 0.9;
 const YEAR_INSET = 0.08;
 const CARD_CENTER = 0.5;
@@ -116,8 +116,8 @@ function cardY(o: number) {
   return SIDE_Y_OFFSET * Math.min(Math.abs(o), 1);
 }
 
-function cardScale(_o: number) {
-  return SIDE_SCALE;
+function cardScale(o: number) {
+  return 1 - (1 - SIDE_SCALE) * Math.min(Math.abs(o), 1);
 }
 
 type Geometry = {
@@ -153,6 +153,13 @@ function TimelineCard({
   const offset = useTransform(scroll, (s) => index - s);
   const x = useTransform(offset, (o) => cardX(o, geometry));
   const y = useTransform(offset, cardY);
+  const scale = useTransform(offset, cardScale);
+  const rotate = useTransform(offset, (o) => clamp(o, -1.5, 1.5) * -1.4);
+  const mediaScale = useTransform(
+    offset,
+    (o) => 1.03 + 0.06 * Math.min(Math.abs(o), 1),
+  );
+  const mediaX = useTransform(offset, (o) => clamp(o, -1.5, 1.5) * -12);
   const zIndex = useTransform(
     offset,
     (o) => 100 - Math.round(Math.abs(o) * 10),
@@ -166,20 +173,27 @@ function TimelineCard({
     <motion.li
       data-slot="timeline-event"
       data-active={active || undefined}
-      className="absolute left-1/2"
+      className="group/card absolute left-1/2 will-change-transform"
       style={{
         top: `${CARD_CENTER * 100}%`,
         x,
         y,
+        scale,
+        rotate,
         zIndex,
         width: cardWidth,
         marginLeft: -cardWidth / 2,
       }}
     >
       <div className="relative -translate-y-1/2">
-        <div className="relative aspect-[5/4] w-full overflow-hidden rounded-3xl border border-[#4B0118]/20 bg-[#4B0118] shadow-[0_12px_28px_-16px_rgba(75,1,24,0.18)]">
-          {/* Full-bleed card artwork */}
-          <div className="absolute inset-0">{event.media}</div>
+        <div className="relative aspect-[5/4] w-full overflow-hidden rounded-3xl bg-[#4B0118] shadow-[0_18px_40px_-24px_rgba(75,1,24,0.22)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.015]">
+          {/* Full-bleed card artwork with subtle scroll parallax */}
+          <motion.div
+            className="absolute inset-0 will-change-transform"
+            style={{ scale: mediaScale, x: mediaX }}
+          >
+            {event.media}
+          </motion.div>
 
           {/* Translucent scrims so Warm Ivory typography stays crisp over every artwork */}
           <div

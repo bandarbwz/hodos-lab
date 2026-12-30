@@ -288,7 +288,7 @@ export function LearningToBuildingSection() {
 
   // Pure GPU horizontal offset (never calls window.scrollTo during wheel/drag -> zero glitch)
   const hTarget = useMotionValue(0);
-  const hSmooth = useSpring(hTarget, { stiffness: 220, damping: 28, mass: 0.5 });
+  const hSmooth = useSpring(hTarget, { stiffness: 160, damping: 30, mass: 0.55 });
   const scrollMV = useTransform(
     [scrollYProgress, hSmooth],
     ([v, h]: number[]) => {
