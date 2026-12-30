@@ -53,6 +53,8 @@ export type TimelineEvent = {
   eyebrow?: string;
   /** Optional custom background parallax watermark (e.g. "01"). */
   watermark?: string;
+  /** Visual polarity of the card artwork so overlay text always has crisp contrast. */
+  theme?: "dark" | "light";
   title: string;
   media?: ReactNode;
   meta?: ReactNode;
@@ -169,6 +171,8 @@ function TimelineCard({
     (o) => SIDE_DIM * Math.min(Math.abs(o), 1),
   );
 
+  const isLight = event.theme === "light";
+
   return (
     <motion.li
       data-slot="timeline-event"
@@ -186,7 +190,12 @@ function TimelineCard({
       }}
     >
       <div className="relative -translate-y-1/2">
-        <div className="relative aspect-[5/4] w-full overflow-hidden rounded-3xl bg-[#4B0118] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.015]">
+        <div
+          className={cn(
+            "relative aspect-[5/4] w-full overflow-hidden rounded-3xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.015]",
+            isLight ? "bg-[#EAD7C7]" : "bg-[#4B0118]",
+          )}
+        >
           {/* Full-bleed card artwork with subtle scroll parallax */}
           <motion.div
             className="absolute inset-0 will-change-transform"
@@ -195,35 +204,38 @@ function TimelineCard({
             {event.media}
           </motion.div>
 
-          {/* Ultra-light translucent scrims (keeps artwork bright with no heavy black shadow) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#4B0118]/22 via-[#4B0118]/8 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#4B0118]/28 via-[#4B0118]/10 to-transparent"
-          />
-
-          {/* Overlay content in Warm Ivory */}
-          <div className="relative z-10 flex size-full flex-col justify-between p-5 [text-shadow:0_1px_10px_rgba(75,1,24,0.32)] sm:p-6">
-            <div>
+          {/* Overlay content matched to card artwork polarity for crisp contrast */}
+          <div className="relative z-10 flex size-full flex-col justify-between">
+            <div className="px-5 pt-5 sm:px-6 sm:pt-6">
               <p
                 id={`${id}-date`}
-                className="font-heading text-[11px] font-bold uppercase tracking-[0.18em] text-[#FEE7D1]/80 tabular-nums"
+                className={cn(
+                  "font-heading text-[11px] font-bold uppercase tracking-[0.18em] tabular-nums",
+                  isLight ? "text-[#A2432D]" : "text-[#FEE7D1]/85",
+                )}
               >
                 {event.eyebrow ?? dateLabel}
               </p>
               <h3
                 id={`${id}-title`}
-                className="mt-0.5 truncate font-display text-lg font-extrabold uppercase tracking-[-0.02em] text-[#FEE7D1] sm:text-xl"
+                className={cn(
+                  "mt-0.5 truncate font-display text-lg font-extrabold uppercase tracking-[-0.02em] sm:text-xl",
+                  isLight ? "text-[#4B0118]" : "text-[#FEE7D1]",
+                )}
               >
                 {event.title}
               </h3>
             </div>
 
             {event.meta ? (
-              <div className="border-t border-[#FEE7D1]/18 pt-3 font-body text-xs leading-relaxed text-[#F5F0E7]/95 sm:text-sm">
+              <div
+                className={cn(
+                  "border-t px-5 py-3.5 font-body text-xs font-medium leading-relaxed backdrop-blur-md sm:px-6 sm:py-4 sm:text-sm",
+                  isLight
+                    ? "border-[#4B0118]/12 bg-[#EAD7C7]/72 text-[#3B0A17]"
+                    : "border-[#FEE7D1]/16 bg-[#2A0410]/48 text-[#F5F0E7]",
+                )}
+              >
                 {event.meta}
               </div>
             ) : null}
