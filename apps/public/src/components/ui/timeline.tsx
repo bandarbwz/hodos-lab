@@ -177,39 +177,47 @@ function TimelineCard({
       }}
     >
       <div className="relative -translate-y-1/2">
-        <div className="relative overflow-hidden rounded-3xl border border-[#4B0118]/18 bg-[#FBF7EF] shadow-[0_10px_24px_-16px_rgba(75,1,24,0.12)]">
-          <div className="px-4 pt-3.5 pb-2.5 sm:px-5 sm:pt-4">
-            <p
-              id={`${id}-date`}
-              className="font-heading text-[11px] font-bold uppercase tracking-[0.18em] text-[#D56630] tabular-nums"
-            >
-              {event.eyebrow ?? dateLabel}
-            </p>
-            <h3
-              id={`${id}-title`}
-              className="mt-0.5 truncate font-display text-lg font-extrabold uppercase tracking-[-0.02em] text-[#4B0118] sm:text-xl"
-            >
-              {event.title}
-            </h3>
-          </div>
+        <div className="relative aspect-[5/4] w-full overflow-hidden rounded-3xl border border-[#4B0118]/20 bg-[#4B0118] shadow-[0_12px_28px_-16px_rgba(75,1,24,0.18)]">
+          {/* Full-bleed card artwork */}
+          <div className="absolute inset-0">{event.media}</div>
 
-          <div className="px-2.5 sm:px-3">
-            <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-[#4B0118]/14 bg-[#F5F0E7]">
-              {event.media}
-            </div>
-          </div>
+          {/* Translucent scrims so Warm Ivory typography stays crisp over every artwork */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#1F000A]/75 via-[#1F000A]/38 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#1F000A]/82 via-[#1F000A]/44 to-transparent"
+          />
 
-          {event.meta ? (
-            <div className="flex items-center gap-1.5 px-4 py-3 font-body text-xs leading-relaxed text-[#5A4746] sm:px-5 sm:py-3.5 sm:text-sm">
-              {event.meta}
+          {/* Overlay content in Warm Ivory */}
+          <div className="relative z-10 flex size-full flex-col justify-between p-5 sm:p-6">
+            <div>
+              <p
+                id={`${id}-date`}
+                className="font-heading text-[11px] font-bold uppercase tracking-[0.18em] text-[#FEE7D1]/80 tabular-nums"
+              >
+                {event.eyebrow ?? dateLabel}
+              </p>
+              <h3
+                id={`${id}-title`}
+                className="mt-0.5 truncate font-display text-lg font-extrabold uppercase tracking-[-0.02em] text-[#FEE7D1] sm:text-xl"
+              >
+                {event.title}
+              </h3>
             </div>
-          ) : (
-            <div className="h-3" />
-          )}
+
+            {event.meta ? (
+              <div className="border-t border-[#FEE7D1]/18 pt-3 font-body text-xs leading-relaxed text-[#F5F0E7]/95 sm:text-sm">
+                {event.meta}
+              </div>
+            ) : null}
+          </div>
 
           <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[#F5F0E7]"
+            className="pointer-events-none absolute inset-0 z-20 bg-[#F5F0E7]"
             style={{ opacity: veilOpacity }}
           />
         </div>
