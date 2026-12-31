@@ -163,6 +163,51 @@ const PROJECT_GALLERIES: Record<string, ReadingScene[]> = {
   ],
 };
 
+/** Structured case-study details per project: Introduction, Problem & Solution */
+const PROJECT_DETAILS: Record<
+  string,
+  { intro: string; problem: string; solution: string }
+> = {
+  "pr-1": {
+    intro:
+      "SkillProof turns every completed HODOS LAB sprint and mentor review into a structured, verifiable engineering portfolio ready to share with employers.",
+    problem:
+      "Students graduate with scattered coursework repositories and hackathon slides, making it hard for recruiters to verify real engineering ownership and execution.",
+    solution:
+      "A unified verification engine that links shipped prototypes, mentor rubrics, and team roles into clean, shareable portfolio pages backed by real build artifacts.",
+  },
+  "pr-2": {
+    intro:
+      "BriefSense assists student teams in scoping real industry briefs and checking technical progress against structured engineering rubrics.",
+    problem:
+      "Early student teams often misjudge project scope, miss edge cases, or spend weeks building features disconnected from actual brief requirements.",
+    solution:
+      "An AI-assisted review workflow that breaks briefs into actionable milestones, highlights technical gaps early, and keeps mentor feedback focused on high-impact decisions.",
+  },
+  "pr-3": {
+    intro:
+      "LabPulse tracks workspace occupancy, workshop check-ins, and room utilization across campus innovation spaces in real time.",
+    problem:
+      "Organizers lack clear visibility into peak study hours and workshop attendance, leading to overcrowded sprints or underused studio rooms.",
+    solution:
+      "A lightweight sensor and dashboard toolkit that visualizes live room usage, streamlines workshop check-ins, and helps lab leads schedule sessions smarter.",
+  },
+};
+
+function buildProjectStats(project: ProjectItem): ReadingStat[] {
+  return [
+    { value: project.category, label: "Category" },
+    {
+      value: `${project.builders.length} ${project.builders.length === 1 ? "Builder" : "Builders"}`,
+      label: "Team",
+    },
+    {
+      value: project.status === "coming_soon" ? "Soon" : "Live",
+      label: "Status",
+    },
+  ];
+}
+
 function buildAchievementStats(item: AchievementItem): ReadingStat[] {
   return [
     {
@@ -322,11 +367,49 @@ function ProjectDetailModal({
                 </div>
               </div>
 
-              {/* Body: Brief Info + Project Links + Team (thumbnail + name + role + LinkedIn + Portfolio) */}
+              {/* Body: 3 Core Sections (Introduction, Problem, Solution) + Project Links + Team */}
               <div className="p-6 sm:p-8">
-                <p className="font-body text-sm leading-relaxed text-[#5A4746] sm:text-base">
-                  {project.summary}
-                </p>
+                {(() => {
+                  const detail = PROJECT_DETAILS[project.id] ?? {
+                    intro: project.summary,
+                    problem:
+                      "Student teams needed a practical, real-world way to bridge classroom concepts with production-ready execution.",
+                    solution:
+                      "Delivered a focused, mentor-reviewed prototype built iteratively with modern engineering standards.",
+                  };
+                  return (
+                    <div className="space-y-4">
+                      <div>
+                        <p className="font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-[#D56630]">
+                          Introduction
+                        </p>
+                        <p className="mt-1.5 font-body text-sm leading-relaxed text-[#5A4746] sm:text-[15px]">
+                          {detail.intro}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div className="rounded-2xl border border-[#4B0118]/10 bg-[#F5F0E7] p-4">
+                          <p className="font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-[#4B0118]">
+                            Problem
+                          </p>
+                          <p className="mt-1.5 font-body text-xs leading-relaxed text-[#5A4746] sm:text-[13px]">
+                            {detail.problem}
+                          </p>
+                        </div>
+
+                        <div className="rounded-2xl border border-[#D56630]/20 bg-[#D56630]/8 p-4">
+                          <p className="font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-[#D56630]">
+                            Solution
+                          </p>
+                          <p className="mt-1.5 font-body text-xs leading-relaxed text-[#5A4746] sm:text-[13px]">
+                            {detail.solution}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Project-level GitHub & Site Links */}
                 <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -605,97 +688,38 @@ export default function OurWorkPage() {
                 </h2>
               </div>
 
-              {/* Landscape Rectangular Project Cards matching SkillProof reference (~396 × 336px) */}
+              {/* Landscape ReadingMorphCards with View More button opening full Intro/Problem/Solution modal */}
               <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {projects.map((project, idx) => {
-                  const cover =
-                    project.coverImage ??
-                    PROJECT_GALLERIES[project.id]?.[0]?.src ??
-                    PROJECT_GALLERIES["pr-1"][0].src;
-
-                  return (
-                    <motion.article
-                      key={project.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => setSelectedProject(project)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setSelectedProject(project);
-                        }
-                      }}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{
-                        duration: 0.55,
-                        delay: idx * 0.07,
-                        ease: EASE_CALM,
-                      }}
-                      className="group relative flex aspect-[1.18/1] w-full cursor-pointer flex-col justify-end overflow-hidden rounded-[1.5rem] bg-[#4B0118] p-6 ring-1 ring-inset ring-[#FEE7D1]/18 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 [clip-path:inset(0_round_1.5rem)] [transform:translateZ(0)]"
-                    >
-                      <img
-                        src={cover}
-                        alt={project.title}
-                        className="pointer-events-none absolute inset-0 size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#4B0118]/94 via-[#4B0118]/36 to-transparent"
-                      />
-
-                      <div className="relative z-10">
-                        <p className="font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-[#D56630]">
-                          {project.category}
-                        </p>
-                        <h3 className="mt-1 font-display text-xl font-extrabold leading-snug tracking-[-0.02em] text-[#FEE7D1]">
-                          {project.title}
-                        </h3>
-
-                        {/* 3 Circular Links: GitHub, LinkedIn, Site */}
-                        <div
-                          className="mt-4 flex items-center gap-2"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {project.githubUrl && (
-                            <a
-                              href={project.githubUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={`${project.title} GitHub`}
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FEE7D1]/35 bg-[#4B0118]/45 text-[#FEE7D1] backdrop-blur-md transition-colors hover:border-[#D56630] hover:bg-[#D56630]"
-                            >
-                              <Github className="h-4 w-4" />
-                            </a>
-                          )}
-                          {project.linkedinUrl && (
-                            <a
-                              href={project.linkedinUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={`${project.title} LinkedIn`}
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FEE7D1]/35 bg-[#4B0118]/45 text-[#FEE7D1] backdrop-blur-md transition-colors hover:border-[#D56630] hover:bg-[#D56630]"
-                            >
-                              <Linkedin className="h-4 w-4" />
-                            </a>
-                          )}
-                          {project.liveUrl && (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={`${project.title} Site`}
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FEE7D1]/35 bg-[#4B0118]/45 text-[#FEE7D1] backdrop-blur-md transition-colors hover:border-[#D56630] hover:bg-[#D56630]"
-                            >
-                              <Globe className="h-4 w-4" />
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </motion.article>
-                  );
-                })}
+                {projects.map((project, idx) => (
+                  <motion.div
+                    key={project.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: 0.55,
+                      delay: idx * 0.07,
+                      ease: EASE_CALM,
+                    }}
+                    className="flex justify-center"
+                  >
+                    <ReadingMorphCard
+                      title={project.title}
+                      author={`${project.category} · ${project.status === "coming_soon" ? "Coming Soon" : "Published"}`}
+                      synopsis={project.summary}
+                      stats={buildProjectStats(project)}
+                      scenes={
+                        PROJECT_GALLERIES[project.id] ??
+                        PROJECT_GALLERIES["pr-1"]
+                      }
+                      resumeLabel="View More"
+                      width="100%"
+                      height="324px"
+                      fontHref={null}
+                      onResume={() => setSelectedProject(project)}
+                    />
+                  </motion.div>
+                ))}
               </div>
             </div>
           </motion.div>
