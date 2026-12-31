@@ -24,15 +24,30 @@ import {
 } from "motion/react";
 import { ArrowLeft, ArrowRight, Github, Linkedin } from "lucide-react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
-import type { MemberDepartment, MemberItem } from "@hodos/shared";
+import type { MemberItem } from "@hodos/shared";
 
-const DEPARTMENTS: Array<"All" | MemberDepartment> = [
-  "All",
-  "Core Team",
-  "Technical",
-  "Creative",
-  "Operations",
+type TeamCategory = "Founders" | "Executive Management" | "Membership Lab";
+
+const TEAM_CATEGORIES: TeamCategory[] = [
+  "Founders",
+  "Executive Management",
+  "Membership Lab",
 ];
+
+function matchesCategory(member: MemberItem, category: TeamCategory): boolean {
+  if (category === "Founders") {
+    return member.department === "Core Team";
+  }
+  if (category === "Executive Management") {
+    return (
+      member.department === "Technical" ||
+      member.department === "Creative" ||
+      member.department === "Operations"
+    );
+  }
+  // Membership Lab shows the full builder community roster
+  return true;
+}
 
 const CARD_PALETTES = [
   { bg: "#D88A4B", ink: "#3A0112", muted: "rgba(58,1,18,0.75)", badge: "rgba(58,1,18,0.12)" },
@@ -236,7 +251,7 @@ interface TeamCarouselSectionProps {
 }
 
 export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
-  const [activeDept, setActiveDept] = useState<"All" | MemberDepartment>("All");
+  const [activeCategory, setActiveCategory] = useState<TeamCategory>("Founders");
   const [dragLean, setDragLean] = useState<-1 | 0 | 1>(0);
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -248,7 +263,7 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
   }>({ isDown: false, startX: 0, lastX: 0, scrollLeft: 0 });
 
   const filteredMembers = members.filter((member) =>
-    activeDept === "All" ? true : member.department === activeDept,
+    matchesCategory(member, activeCategory),
   );
 
   // Scroll-linked outer container morph (scale & border-radius)
@@ -377,109 +392,34 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
           />
         </svg>
 
+        {/* Centered Section Header */}
         <div className="relative z-10 mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <motion.div
-              initial={{ opacity: 0, y: 26 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.72, ease: EASE_SPRING_MINI }}
-              className="relative"
-            >
-              <p className="font-heading text-[11px] font-bold uppercase tracking-[0.26em] text-[#D98D6E]">
-                Our Members
-              </p>
+          <motion.div
+            initial={{ opacity: 0, y: 26 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.72, ease: EASE_SPRING_MINI }}
+            className="flex flex-col items-center text-center"
+          >
+            <p className="font-heading text-[11px] font-bold uppercase tracking-[0.26em] text-[#D98D6E]">
+              Our Members
+            </p>
 
-              <h2 className="relative mt-3 font-display text-[clamp(2.4rem,6vw,5rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-[#D88A4B]">
-                <span className="group/heading block">
-                  <SplitRollWord word="MEET" />{" "}
-                  <SplitRollWord word="THE" />
-                </span>
-                <span className="group/heading block text-[#FEE7D1]">
-                  <SplitRollWord word="PEOPLE" />{" "}
-                  <SplitRollWord word="BEHIND" />
-                </span>
-                <span className="group/heading block">
-                  <SplitRollWord word="HODOS" />{" "}
-                  <SplitRollWord word="LAB" useLogoA />
-                </span>
-
-                {/* Continuously levitating custom HODOS builder character (blends seamlessly on #2B0912, zero text overlap) */}
-                <motion.span
-                  aria-hidden="true"
-                  animate={{ y: [0, -14, 0], rotate: [-1.2, 1.2, -1.2] }}
-                  transition={{
-                    duration: 7.5,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="pointer-events-none absolute -right-56 top-1/2 z-0 hidden w-[260px] -translate-y-1/2 select-none mix-blend-lighten lg:block xl:-right-72 xl:w-[300px]"
-                >
-                  <img
-                    src="/images/hodos-builder-levitate.jpg"
-                    alt=""
-                    className="h-auto w-full object-contain"
-                  />
-                </motion.span>
-              </h2>
-            </motion.div>
-
-            {/* Controls: Filter Pills + Prev/Next Arrows */}
-            <div className="flex flex-col items-start gap-4 lg:items-end">
-              <div className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-full border border-[#FEE7D1]/15 bg-[#FEE7D1]/6 p-1.5 backdrop-blur-md">
-                {DEPARTMENTS.map((dept) => {
-                  const isActive = activeDept === dept;
-                  return (
-                    <button
-                      key={dept}
-                      type="button"
-                      onClick={() => {
-                        setActiveDept(dept);
-                        trackRef.current?.scrollTo({ left: 0, behavior: "smooth" });
-                      }}
-                      className={`relative cursor-pointer rounded-full px-3.5 py-1.5 font-heading text-xs font-bold transition-colors duration-300 sm:px-4 ${
-                        isActive
-                          ? "text-[#3A0112]"
-                          : "text-[#FEE7D1]/75 hover:text-[#FEE7D1]"
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="team-carousel-dept-pill"
-                          transition={{
-                            type: "spring",
-                            stiffness: 360,
-                            damping: 32,
-                          }}
-                          className="absolute inset-0 rounded-full bg-[#D88A4B]"
-                        />
-                      )}
-                      <span className="relative z-10">{dept}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  aria-label="Scroll team cards left"
-                  onClick={() => scrollTrack(-1)}
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#FEE7D1]/20 text-[#FEE7D1] transition-colors duration-200 hover:border-[#D88A4B] hover:bg-[#D88A4B] hover:text-[#3A0112]"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Scroll team cards right"
-                  onClick={() => scrollTrack(1)}
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#FEE7D1]/20 text-[#FEE7D1] transition-colors duration-200 hover:border-[#D88A4B] hover:bg-[#D88A4B] hover:text-[#3A0112]"
-                >
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </div>
+            <h2 className="relative mt-3 font-display text-[clamp(2.4rem,6vw,5rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-[#D88A4B]">
+              <span className="group/heading block">
+                <SplitRollWord word="MEET" />{" "}
+                <SplitRollWord word="THE" />
+              </span>
+              <span className="group/heading block text-[#FEE7D1]">
+                <SplitRollWord word="PEOPLE" />{" "}
+                <SplitRollWord word="BEHIND" />
+              </span>
+              <span className="group/heading block">
+                <SplitRollWord word="HODOS" />{" "}
+                <SplitRollWord word="LAB" useLogoA />
+              </span>
+            </h2>
+          </motion.div>
         </div>
 
         {/* Horizontal Drag / Scroll Track (extra top padding gives fan-lift room!) */}
@@ -489,7 +429,9 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="relative z-10 mt-6 flex cursor-grab items-stretch gap-4 overflow-x-auto px-6 pt-16 pb-16 [scrollbar-width:none] active:cursor-grabbing sm:px-10 sm:pb-20 lg:px-14 [&::-webkit-scrollbar]:hidden"
+          className={`relative z-10 mt-6 flex cursor-grab items-stretch gap-4 overflow-x-auto px-6 pt-16 pb-10 [scrollbar-width:none] active:cursor-grabbing sm:px-10 lg:px-14 [&::-webkit-scrollbar]:hidden ${
+            filteredMembers.length <= 3 ? "md:justify-center" : ""
+          }`}
         >
           <AnimatePresence mode="popLayout">
             {filteredMembers.map((member, idx) => (
@@ -501,6 +443,61 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
               />
             ))}
           </AnimatePresence>
+        </div>
+
+        {/* Bottom Centered Controls: Left Arrow — [Founders | Executive Management | Membership Lab] — Right Arrow */}
+        <div className="relative z-10 mx-auto mt-4 flex max-w-[1440px] items-center justify-center gap-3 px-6 pb-8 sm:gap-5 sm:px-10 sm:pb-12">
+          <button
+            type="button"
+            aria-label="Scroll team cards left"
+            onClick={() => scrollTrack(-1)}
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#FEE7D1]/20 bg-[#FEE7D1]/5 text-[#FEE7D1] backdrop-blur-md transition-colors duration-200 hover:border-[#D88A4B] hover:bg-[#D88A4B] hover:text-[#3A0112]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+
+          <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-[#FEE7D1]/15 bg-[#FEE7D1]/6 p-1.5 backdrop-blur-md">
+            {TEAM_CATEGORIES.map((category) => {
+              const isActive = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory(category);
+                    trackRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+                  }}
+                  className={`relative cursor-pointer rounded-full px-4 py-2 font-heading text-xs font-bold transition-colors duration-300 sm:px-5 sm:text-[13px] ${
+                    isActive
+                      ? "text-[#3A0112]"
+                      : "text-[#FEE7D1]/78 hover:text-[#FEE7D1]"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="team-carousel-category-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 360,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-full bg-[#D88A4B]"
+                    />
+                  )}
+                  <span className="relative z-10">{category}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            aria-label="Scroll team cards right"
+            onClick={() => scrollTrack(1)}
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#FEE7D1]/20 bg-[#FEE7D1]/5 text-[#FEE7D1] backdrop-blur-md transition-colors duration-200 hover:border-[#D88A4B] hover:bg-[#D88A4B] hover:text-[#3A0112]"
+          >
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </motion.div>
     </section>
