@@ -537,11 +537,27 @@ export default function OurWorkPage() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null,
   );
+  const [achPage, setAchPage] = useState(0);
+  const [projPage, setProjPage] = useState(0);
   const topWrapRef = useRef<HTMLDivElement>(null);
   const projectsRef = useRef<HTMLElement>(null);
 
   const achievements = getPublicAchievements();
   const projects = getPublicProjects();
+
+  // Auto-pagination logic: show prev/next arrows automatically once items exceed 4 (achievements) / 3 (projects)
+  const ACH_PER_PAGE = 4;
+  const PROJ_PER_PAGE = 3;
+  const achTotalPages = Math.max(1, Math.ceil(achievements.length / ACH_PER_PAGE));
+  const projTotalPages = Math.max(1, Math.ceil(projects.length / PROJ_PER_PAGE));
+  const visibleAchievements = achievements.slice(
+    achPage * ACH_PER_PAGE,
+    (achPage + 1) * ACH_PER_PAGE,
+  );
+  const visibleProjects = projects.slice(
+    projPage * PROJ_PER_PAGE,
+    (projPage + 1) * PROJ_PER_PAGE,
+  );
 
   // Track Sheet 2 rising over Sheet 1 so sticky Achievements truly recedes (scale, fade, round)
   const { scrollYProgress: topProgress } = useScroll({
@@ -631,7 +647,7 @@ export default function OurWorkPage() {
               </motion.div>
 
               <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {achievements.map((item, idx) => (
+                {visibleAchievements.map((item, idx) => (
                   <motion.div
                     key={item.id}
                     initial={{ opacity: 0, y: 22 }}
@@ -658,6 +674,33 @@ export default function OurWorkPage() {
                   </motion.div>
                 ))}
               </div>
+
+              {/* Pagination Arrows — appear automatically when Achievements > 4 */}
+              {achTotalPages > 1 && (
+                <div className="mt-10 flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    aria-label="Previous achievements"
+                    onClick={() =>
+                      setAchPage((p) => (p - 1 + achTotalPages) % achTotalPages)
+                    }
+                    className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#4B0118]/20 bg-[#FBF7EF] text-[#4B0118] transition-colors hover:border-[#D56630] hover:bg-[#D56630] hover:text-[#FEE7D1]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <span className="font-heading text-xs font-bold tabular-nums text-[#4B0118]/70">
+                    {achPage + 1} / {achTotalPages}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next achievements"
+                    onClick={() => setAchPage((p) => (p + 1) % achTotalPages)}
+                    className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#4B0118]/20 bg-[#FBF7EF] text-[#4B0118] transition-colors hover:border-[#D56630] hover:bg-[#D56630] hover:text-[#FEE7D1]"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
             </section>
           </motion.div>
         </div>
@@ -691,7 +734,7 @@ export default function OurWorkPage() {
 
               {/* Landscape ReadingMorphCards with View More button opening full Intro/Problem/Solution modal */}
               <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {projects.map((project, idx) => (
+                {visibleProjects.map((project, idx) => (
                   <motion.div
                     key={project.id}
                     initial={{ opacity: 0, y: 20 }}
@@ -722,14 +765,45 @@ export default function OurWorkPage() {
                   </motion.div>
                 ))}
               </div>
+
+              {/* Pagination Arrows — appear automatically when Projects > 3 */}
+              {projTotalPages > 1 && (
+                <div className="mt-10 flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    aria-label="Previous projects"
+                    onClick={() =>
+                      setProjPage(
+                        (p) => (p - 1 + projTotalPages) % projTotalPages,
+                      )
+                    }
+                    className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#FEE7D1]/25 bg-[#FEE7D1]/8 text-[#FEE7D1] backdrop-blur-md transition-colors hover:border-[#D56630] hover:bg-[#D56630]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <span className="font-heading text-xs font-bold tabular-nums text-[#FEE7D1]/78">
+                    {projPage + 1} / {projTotalPages}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next projects"
+                    onClick={() =>
+                      setProjPage((p) => (p + 1) % projTotalPages)
+                    }
+                    className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#FEE7D1]/25 bg-[#FEE7D1]/8 text-[#FEE7D1] backdrop-blur-md transition-colors hover:border-[#D56630] hover:bg-[#D56630]"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
             </div>
           </motion.div>
         </section>
       </div>
 
-      {/* Prefooter Character Drop Stage — BUILD WITH US */}
+      {/* Prefooter Character Drop Stage — START A PROJECT */}
       <AboutPrefooterSection
-        ctaLabel="BUILD WITH US"
+        ctaLabel="START A PROJECT"
         ctaHref="/get-involved"
         ctaPageTitle="GET INVOLVED"
       />
