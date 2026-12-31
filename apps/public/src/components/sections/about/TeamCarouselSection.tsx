@@ -376,11 +376,7 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
             transition={{ duration: 0.72, ease: EASE_SPRING_MINI }}
             className="flex flex-col items-center text-center"
           >
-            <p className="font-heading text-[11px] font-bold uppercase tracking-[0.26em] text-[#D98D6E]">
-              Our Members
-            </p>
-
-            <h2 className="relative mt-3 font-display text-[clamp(1.85rem,4.1vw,3.45rem)] font-extrabold uppercase leading-[1.02] tracking-[-0.03em] text-[#D88A4B]">
+            <h2 className="relative font-display text-[clamp(1.85rem,4.1vw,3.45rem)] font-extrabold uppercase leading-[1.02] tracking-[-0.03em] text-[#D88A4B]">
               <span className="group/heading block">
                 <SplitRollWord word="MEET" />{" "}
                 <SplitRollWord word="THE" />{" "}
