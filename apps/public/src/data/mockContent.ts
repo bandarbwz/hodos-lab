@@ -83,8 +83,9 @@ export const MOCK_PROJECTS: ProjectItem[] = [
         name: "Bandar Khaled",
         role: "Lead Architect",
         bio: "Leads system design, product direction, and industry collaboration at HODOS LAB.",
+        avatarUrl: "/images/members/bandar-khaled.jpg",
         githubUrl: "https://github.com/bandarbwz",
-        linkedinUrl: "https://linkedin.com",
+        linkedinUrl: "https://www.linkedin.com/in/bandarbawazir/",
       },
       {
         id: "b-2",
