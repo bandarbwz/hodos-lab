@@ -39,7 +39,7 @@ export default function AboutPage() {
     mass: 0.45,
   });
   const heroScale = useTransform(smoothTop, [0, 1], [1, 0.92]);
-  const heroOpacity = useTransform(smoothTop, [0, 0.85, 1], [1, 0.78, 0.48]);
+  const heroOpacity = useTransform(smoothTop, [0, 0.7, 0.95], [1, 0.72, 0]);
   const heroRadius = useTransform(smoothTop, [0, 0.6], ["0rem", "3rem"]);
 
   return (
@@ -53,23 +53,26 @@ export default function AboutPage() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,240,231,0.52)_0%,rgba(245,240,231,0.12)_65%,transparent_100%)]" />
       </div>
 
-      {/* Sheet 1: Sticky About Showcase (stays pinned while Sheet 2 rises directly over it) */}
-      <div ref={topWrapRef} className="relative z-10 lg:sticky lg:top-0">
-        <motion.div
-          style={{
-            scale: heroScale,
-            opacity: heroOpacity,
-            borderRadius: heroRadius,
-          }}
-          className="origin-top overflow-hidden will-change-transform"
-        >
-          <AboutShowcaseSection />
-        </motion.div>
-      </div>
+      {/* Page-over-Page Pair: Sticky About Showcase covered cleanly by Dark Team Carousel */}
+      <div className="relative">
+        {/* Sheet 1: Sticky About Showcase (stays pinned while Sheet 2 rises directly over it) */}
+        <div ref={topWrapRef} className="relative z-10 lg:sticky lg:top-0">
+          <motion.div
+            style={{
+              scale: heroScale,
+              opacity: heroOpacity,
+              borderRadius: heroRadius,
+            }}
+            className="origin-top overflow-hidden will-change-transform"
+          >
+            <AboutShowcaseSection />
+          </motion.div>
+        </div>
 
-      {/* Sheet 2: Dark Ordix-Style Team Carousel (rises directly over Sheet 1, lifts rounded bottom off Sheet 3) */}
-      <div className="relative z-30">
-        <TeamCarouselSection members={members} />
+        {/* Sheet 2: Dark Ordix-Style Team Carousel (rises directly over Sheet 1, lifts rounded bottom off Sheet 3) */}
+        <div className="relative z-30">
+          <TeamCarouselSection members={members} />
+        </div>
       </div>
 
       {/* Sheet 3: Ordix Prefooter Stage — Character hangs from dark bottom rim, drops down & stands above JOIN US */}
