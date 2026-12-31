@@ -208,7 +208,7 @@ export default function WorkshopsPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.45, ease: EASE_CALM }}
-              className="mx-auto flex max-w-[1280px] flex-wrap justify-center gap-6"
+              className="mx-auto grid max-w-[1212px] grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
             >
               {filtered.map((ws) => {
                 const actionLabel =
@@ -221,7 +221,7 @@ export default function WorkshopsPage() {
                 return (
                   <div
                     key={ws.id}
-                    className="flex w-full max-w-[388px] justify-center sm:w-[calc(50%-0.75rem)] lg:w-[388px]"
+                    className="flex w-full justify-center"
                   >
                     <ReadingMorphCard
                       title={ws.title}
