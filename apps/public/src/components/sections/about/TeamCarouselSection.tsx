@@ -23,7 +23,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { ArrowLeft, ArrowRight, Github, Globe, Linkedin } from "lucide-react";
+import { Github, Globe, Linkedin } from "lucide-react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { HeroTriangleGrid } from "@/components/brand/HeroTriangleGrid";
 import type { MemberItem } from "@hodos/shared";
@@ -373,12 +373,6 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
     trackRef.current?.scrollTo({ left: 0, behavior: "smooth" });
   };
 
-  const scrollTrack = (direction: -1 | 1) => {
-    const el = trackRef.current;
-    if (!el) return;
-    el.scrollBy({ left: direction * 350, behavior: "smooth" });
-  };
-
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = trackRef.current;
     if (!el) return;
@@ -482,17 +476,8 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
           </AnimatePresence>
         </div>
 
-        {/* Bottom Centered Controls: Left Arrow — [Founders | Exec Team | Members] — Right Arrow */}
-        <div className="relative z-10 mx-auto mt-4 flex max-w-[1440px] items-center justify-center gap-3 px-6 pb-8 sm:gap-5 sm:px-10 sm:pb-12">
-          <button
-            type="button"
-            aria-label="Scroll team cards left"
-            onClick={() => scrollTrack(-1)}
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#FEE7D1]/25 bg-[#FEE7D1]/8 text-[#FEE7D1] backdrop-blur-md transition-colors duration-200 hover:border-[#D56630] hover:bg-[#D56630] hover:text-[#FEE7D1]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-
+        {/* Bottom Centered Controls: [Founders | Exec Team | Members] */}
+        <div className="relative z-10 mx-auto mt-4 flex max-w-[1440px] items-center justify-center px-6 pb-8 sm:px-10 sm:pb-12">
           <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-[#FEE7D1]/20 bg-[#FEE7D1]/8 p-1.5 backdrop-blur-md">
             {TEAM_CATEGORIES.map((category) => {
               const isActive = activeCategory === category;
@@ -523,15 +508,6 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
               );
             })}
           </div>
-
-          <button
-            type="button"
-            aria-label="Scroll team cards right"
-            onClick={() => scrollTrack(1)}
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#FEE7D1]/25 bg-[#FEE7D1]/8 text-[#FEE7D1] backdrop-blur-md transition-colors duration-200 hover:border-[#D56630] hover:bg-[#D56630] hover:text-[#FEE7D1]"
-          >
-            <ArrowRight className="h-4 w-4" />
-          </button>
         </div>
       </motion.div>
     </section>
