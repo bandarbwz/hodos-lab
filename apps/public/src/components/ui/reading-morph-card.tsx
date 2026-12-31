@@ -109,28 +109,28 @@ const css =
   ".rmc-card img{max-width:none}" +
   ".rmc-card:focus-visible{box-shadow:0 20px 44px -22px rgba(75,1,24,.28),0 0 0 2px #D56630}" +
   ".rmc-ghost{position:absolute;inset:0;visibility:hidden;pointer-events:none;display:flex;flex-direction:column}" +
-  ".rmc-ghost-a{padding:16px 15px 15px;container-type:inline-size}" +
-  ".rmc-ghost-a .rmc-head{display:flex;align-items:flex-start;gap:8px}" +
+  ".rmc-ghost-a{padding:18px 20px 18px;container-type:inline-size}" +
+  ".rmc-ghost-a .rmc-head{display:flex;align-items:center;gap:12px}" +
   ".rmc-ghost-a .rmc-headtxt{flex:1;min-width:0}" +
-  ".rmc-ghost-a .rmc-gstats{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}" +
-  ".rmc-ghost-a .rmc-gstat{padding:0 6px 0 8px}" +
+  ".rmc-ghost-a .rmc-gstats{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}" +
+  ".rmc-ghost-a .rmc-gstat{padding:0 8px 0 10px}" +
   ".rmc-ghost-a .rmc-gstat:first-child{padding-left:0}" +
-  ".rmc-ghost-b{padding:6px;container-type:inline-size}" +
-  ".rmc-ghost-b .rmc-gframe{flex:1 1 auto;min-height:96px}" +
-  ".rmc-ghost-b .rmc-body{flex:none;padding:12px 10px 8px 10px}" +
-  ".rmc-ghost-b .rmc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px}" +
-  ".rmc-ghost-b .rmc-gstats{display:flex;gap:12px;width:100%;justify-content:space-between}" +
-  ".rmc-ghost-b .rmc-gbtn{flex:1 1 100%;margin-left:0}" +
+  ".rmc-ghost-b{padding:7px;container-type:inline-size}" +
+  ".rmc-ghost-b .rmc-gframe{flex:1 1 auto;min-height:112px}" +
+  ".rmc-ghost-b .rmc-body{flex:none;padding:12px 12px 10px 12px}" +
+  ".rmc-ghost-b .rmc-foot{display:flex;flex-wrap:nowrap;align-items:center;gap:10px 14px;margin-top:12px}" +
+  ".rmc-ghost-b .rmc-gstats{display:flex;gap:16px}" +
+  ".rmc-ghost-b .rmc-gbtn{margin-left:auto}" +
   ".rmc-t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-display,'Sora',ui-sans-serif,system-ui,sans-serif);font-weight:700;letter-spacing:-.025em;line-height:1.18}" +
-  ".rmc-a{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:500;line-height:1.3;margin-top:2px}" +
+  ".rmc-a{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;font-weight:500;line-height:1.3;margin-top:3px}" +
   ".rmc-ghost-b .rmc-a{margin-top:3px}" +
-  ".rmc-syn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:11.5px;line-height:1.45;margin:8px 0 0;color:#5A4746;font-weight:400}" +
+  ".rmc-syn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;line-height:1.45;margin:8px 0 0;color:#5A4746;font-weight:400}" +
   ".rmc-gs{display:inline-block;vertical-align:top}" +
-  ".rmc-sv{display:block;font-family:var(--font-display,'Sora',ui-sans-serif,system-ui,sans-serif);font-size:12px;font-weight:700;line-height:1.2;letter-spacing:-.015em;white-space:nowrap}" +
-  ".rmc-sl{display:block;font-size:9.5px;font-weight:600;line-height:1.25;margin-top:2px;white-space:nowrap}" +
-  ".rmc-gbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-family:var(--font-heading,'Sora',ui-sans-serif,system-ui,sans-serif);font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1;white-space:nowrap}" +
-  ".rmc-ghost-a .rmc-gbtn{height:26px;padding:0 10px}" +
-  ".rmc-ghost-b .rmc-gbtn{height:34px;padding:0 14px}" +
+  ".rmc-sv{display:block;font-family:var(--font-display,'Sora',ui-sans-serif,system-ui,sans-serif);font-size:13.5px;font-weight:700;line-height:1.2;letter-spacing:-.015em;white-space:nowrap}" +
+  ".rmc-sl{display:block;font-size:10px;font-weight:600;line-height:1.25;margin-top:2px;white-space:nowrap}" +
+  ".rmc-gbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-family:var(--font-heading,'Sora',ui-sans-serif,system-ui,sans-serif);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1;white-space:nowrap}" +
+  ".rmc-ghost-a .rmc-gbtn{height:30px;padding:0 14px}" +
+  ".rmc-ghost-b .rmc-gbtn{height:34px;padding:0 16px}" +
   ".rmc-live{position:absolute;left:0;top:0;will-change:transform}" +
   ".rmc-ink>span{display:block}" +
   ".rmc-ink>.rmc-inkd{position:absolute;left:0;top:0;width:100%}" +
@@ -281,7 +281,7 @@ export function ReadingMorphCard({
     if (L.title) {
       place(L.title, t);
       L.title.style.width = t.w + 1 + "px";
-      L.title.style.fontSize = lerp(14.5, 16.5, mt) + "px";
+      L.title.style.fontSize = lerp(16, 18.5, mt) + "px";
       ink(L.title, t, fb);
     }
     const a = at(g.author, mt);
@@ -566,7 +566,7 @@ export function ReadingMorphCard({
       <div ref={ghostA} className="rmc-ghost rmc-ghost-a" aria-hidden="true">
         <div className="rmc-head">
           <div className="rmc-headtxt">
-            <span className="rmc-t" style={{ fontSize: 14.5 }}>
+            <span className="rmc-t" style={{ fontSize: 16 }}>
               {title}
             </span>
             <span className="rmc-a">{author}</span>
@@ -600,7 +600,7 @@ export function ReadingMorphCard({
       <div ref={ghostB} className="rmc-ghost rmc-ghost-b" aria-hidden="true">
         <div className="rmc-gframe" />
         <div className="rmc-body">
-          <span className="rmc-t" style={{ fontSize: 16.5 }}>
+          <span className="rmc-t" style={{ fontSize: 18.5 }}>
             {title}
           </span>
           <span className="rmc-a">{author}</span>

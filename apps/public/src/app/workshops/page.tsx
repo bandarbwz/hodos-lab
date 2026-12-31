@@ -208,7 +208,7 @@ export default function WorkshopsPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.45, ease: EASE_CALM }}
-              className="mx-auto grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
+              className="mx-auto flex max-w-[1280px] flex-wrap justify-center gap-6"
             >
               {filtered.map((ws) => {
                 const actionLabel =
@@ -219,7 +219,10 @@ export default function WorkshopsPage() {
                       : "Join Next";
 
                 return (
-                  <div key={ws.id} className="flex justify-center">
+                  <div
+                    key={ws.id}
+                    className="flex w-full max-w-[388px] justify-center sm:w-[calc(50%-0.75rem)] lg:w-[388px]"
+                  >
                     <ReadingMorphCard
                       title={ws.title}
                       author={`${ws.location} · ${ws.timing === "past" ? "Previous" : "Upcoming"}`}
@@ -228,7 +231,7 @@ export default function WorkshopsPage() {
                       scenes={WORKSHOP_MEDIA[ws.id] ?? WORKSHOP_MEDIA["ws-1"]}
                       resumeLabel={actionLabel}
                       width="100%"
-                      height="376px"
+                      height="320px"
                       fontHref={null}
                       onResume={() =>
                         navigateWithTransition("/get-involved", "GET INVOLVED")
