@@ -1,19 +1,15 @@
 /**
  * @file apps/public/src/components/sections/about/AboutPrefooterSection.tsx
  * @description
- * Studio-grade 60fps physics + 7-keyframe Disney-timed 2D cel animation
- * prefooter inspired by Ordix (`#prefooter-guy`), adapted 100% to HODOS LAB:
- *   - Runs a true 60fps `requestAnimationFrame` physics loop (`translate3d`,
- *     `rotate`, `scaleX`, `scaleY`) so the character moves continuously every
- *     16.6ms with ZERO static pauses, ZERO ghosting, and ZERO opacity fade:
- *       1. Anticipation pull-up while gripping the dark `#2B0912` bottom edge
- *       2. Crisp release (`hodos-anim-2.png`) + accelerating parabolic gravity
- *       3. Fast mid-air tucked fall (`hodos-anim-3.png` -> `hodos-anim-4.png`)
- *          with subtle hand-inked cartoon speed lines & vertical stretch
- *       4. Energetic squash-landing crouch (`hodos-anim-5.png`) directly above
- *          `JOIN US` with copper impact sparks + physical button cushion dip
- *       5. Springy rebound rise (`hodos-anim-6.png`) -> proud standing hero
- *          (`hodos-anim-7.png`) with calm breathing & hover hop
+ * HODOS LAB 60fps physics + 7-keyframe 2D cel-animation prefooter:
+ *   - All 7 character frames wear HODOS LAB's Deep Burgundy blazer (`#6E1130`),
+ *     Warm Ivory collar/cuffs (`#FEE7D1`), Copper tie (`#D56630`), and Copper `Λ`
+ *     briefcase (`#D88A4B`).
+ *   - On landing (`frameIdx === 6`), the character uses split layers
+ *     (`hodos-anim-7-body.png` + `hodos-anim-7-briefcase.png`) so his briefcase
+ *     continuously swings left & right at 60fps from the handle pivot.
+ *   - Replaces straight burst lines, speed lines, and impact sparks with crisp
+ *     equilateral HODOS triangles (`#D56630`, `#D88A4B`, `#4B0118`).
  *   - Scrolling back up above the section resets cleanly to Frame 1 (gripping).
  */
 "use client";
@@ -29,8 +25,10 @@ const ANIM_FRAMES = [
   "/images/hodos-anim-4.png", // 3: Legs extending down pre-landing
   "/images/hodos-anim-5.png", // 4: Deep squash-landing crouch on JOIN US
   "/images/hodos-anim-6.png", // 5: Rising up, left hand swinging to hip
-  "/images/hodos-anim-7.png", // 6: Standing proud, hand on hip
+  "/images/hodos-anim-7-body.png", // 6: Standing proud (paired with animated briefcase!)
 ] as const;
+
+const BRIEFCASE_SRC = "/images/hodos-anim-7-briefcase.png";
 
 const DROP_Y_LANDED = 76;
 const TOTAL_DURATION_MS = 640;
@@ -47,17 +45,6 @@ function easeInQuad(t: number) {
   return t * t;
 }
 
-/**
- * Evaluates continuous 60fps cartoon physics + snappy cel frame index
- * at elapsed time `ms` (0 -> TOTAL_DURATION_MS):
- *   - 0..95ms    : Anticipation pull-up on dark edge (Frame 1)
- *   - 95..155ms  : Fingers release & begin accelerating down (Frame 2)
- *   - 155..235ms : Fast mid-air tucked fall with stretch (Frame 3)
- *   - 235..305ms : Pre-landing legs reach down (Frame 4)
- *   - 305..425ms : Deep squash landing impact on JOIN US (Frame 5)
- *   - 425..520ms : Rebound rise & hand swinging to hip (Frame 6)
- *   - 520..640ms : Elastic settle into proud standing pose (Frame 7)
- */
 function sampleAnimation(ms: number) {
   // 1. Anticipation pull-up (0 -> 95ms)
   if (ms < 95) {
@@ -72,14 +59,14 @@ function sampleAnimation(ms: number) {
       ctaY: 0,
       ctaScaleX: 1,
       ctaScaleY: 1,
-      speedLines: 0,
+      fallTriangles: 0,
       impactBurst: 0,
       shadowAlpha: 0,
       shadowScale: 0.3,
     };
   }
 
-  // 2. Release + Parabolic Gravity Drop (95 -> 305ms, duration 210ms)
+  // 2. Release + Parabolic Gravity Drop (95 -> 305ms)
   if (ms < 305) {
     const p = clamp((ms - 95) / 210);
     const grav = easeInQuad(p);
@@ -90,7 +77,10 @@ function sampleAnimation(ms: number) {
     else if (p >= 0.27) frame = 2;
 
     const stretch = Math.sin(p * Math.PI);
-    const rotate = p < 0.65 ? -5.5 * Math.sin((p / 0.65) * Math.PI) : 2.5 * ((p - 0.65) / 0.35);
+    const rotate =
+      p < 0.65
+        ? -5.5 * Math.sin((p / 0.65) * Math.PI)
+        : 2.5 * ((p - 0.65) / 0.35);
 
     return {
       frame,
@@ -101,18 +91,17 @@ function sampleAnimation(ms: number) {
       ctaY: 0,
       ctaScaleX: 1,
       ctaScaleY: 1,
-      speedLines: Math.sin(p * Math.PI),
+      fallTriangles: Math.sin(p * Math.PI),
       impactBurst: 0,
       shadowAlpha: clamp((p - 0.45) / 0.55) * 0.65,
       shadowScale: 0.35 + 0.55 * grav,
     };
   }
 
-  // 3. Squash Landing Impact on JOIN US (305 -> 425ms, duration 120ms)
+  // 3. Squash Landing Impact on JOIN US (305 -> 425ms)
   if (ms < 425) {
     const p = clamp((ms - 305) / 120);
-    const squash = Math.sin(p * Math.PI); // peaks at p=0.5
-    const ctaDip = Math.sin(p * Math.PI);
+    const squash = Math.sin(p * Math.PI);
 
     return {
       frame: 4,
@@ -120,17 +109,17 @@ function sampleAnimation(ms: number) {
       rotate: 0,
       scaleX: 1 + 0.095 * squash,
       scaleY: 1 - 0.1 * squash,
-      ctaY: 8 * ctaDip,
-      ctaScaleX: 1 + 0.035 * ctaDip,
-      ctaScaleY: 1 - 0.055 * ctaDip,
-      speedLines: 0,
+      ctaY: 8 * squash,
+      ctaScaleX: 1 + 0.035 * squash,
+      ctaScaleY: 1 - 0.055 * squash,
+      fallTriangles: 0,
       impactBurst: p,
       shadowAlpha: 0.95,
       shadowScale: 1 + 0.28 * squash,
     };
   }
 
-  // 4. Rebound Rise (425 -> 520ms, duration 95ms)
+  // 4. Rebound Rise (425 -> 520ms)
   if (ms < 520) {
     const p = clamp((ms - 425) / 95);
     const bounce = Math.sin(p * Math.PI);
@@ -143,14 +132,14 @@ function sampleAnimation(ms: number) {
       ctaY: -1.5 * bounce,
       ctaScaleX: 1,
       ctaScaleY: 1,
-      speedLines: 0,
+      fallTriangles: 0,
       impactBurst: 0,
       shadowAlpha: 0.78,
       shadowScale: 0.94 + 0.06 * p,
     };
   }
 
-  // 5. Crisp Elastic Settle into Standing Hero (520 -> 640ms, duration 120ms)
+  // 5. Elastic Settle into Standing Hero (520 -> 640ms)
   const p = clamp((ms - 520) / 120);
   const settle = Math.sin(p * Math.PI) * (1 - easeOutCubic(p));
   return {
@@ -162,15 +151,15 @@ function sampleAnimation(ms: number) {
     ctaY: 0,
     ctaScaleX: 1,
     ctaScaleY: 1,
-    speedLines: 0,
+    fallTriangles: 0,
     impactBurst: 0,
     shadowAlpha: 0.8,
     shadowScale: 1,
   };
 }
 
-/** Ordix-style burst lines flanking the JOIN US pill CTA */
-function BurstLines({
+/** Equilateral HODOS triangles bursting outward on both sides of JOIN US */
+function TriangleBursts({
   side,
   active,
 }: {
@@ -178,54 +167,59 @@ function BurstLines({
   active: boolean;
 }) {
   const isLeft = side === "left";
+  const dir = isLeft ? -1 : 1;
+
+  const triangles = [
+    { x: 18 * dir, y: -16, rot: isLeft ? -28 : 28, color: "#D56630", size: 11, delay: 0 },
+    { x: 26 * dir, y: 0, rot: isLeft ? -90 : 90, color: "#4B0118", size: 9, delay: 0.04 },
+    { x: 17 * dir, y: 16, rot: isLeft ? -145 : 145, color: "#D88A4B", size: 10, delay: 0.08 },
+  ];
+
   return (
-    <svg
-      viewBox="0 0 36 48"
-      fill="none"
+    <div
       aria-hidden="true"
-      className={`pointer-events-none h-11 w-9 shrink-0 transition-opacity duration-200 ${
-        isLeft ? "-mr-1" : "-ml-1 scale-x-[-1]"
-      }`}
+      className="pointer-events-none relative flex h-12 w-10 shrink-0 items-center justify-center"
     >
-      {[
-        "M 32 10 L 8 4",
-        "M 32 24 L 4 24",
-        "M 32 38 L 8 44",
-      ].map((d, i) => (
-        <motion.path
-          key={d}
-          d={d}
-          stroke="#D56630"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          initial={{ pathLength: 0, opacity: 0 }}
+      {triangles.map((t, i) => (
+        <motion.svg
+          key={i}
+          viewBox="0 0 16 14"
+          fill="none"
+          style={{ width: t.size, height: t.size }}
+          className="absolute"
+          initial={{ x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }}
           animate={
             active
               ? {
-                  pathLength: [0, 1, 0],
-                  pathOffset: [0, 0, 1],
+                  x: [0, t.x * 0.85, t.x * 1.15],
+                  y: [0, t.y * 0.85, t.y * 1.15],
+                  scale: [0.3, 1.15, 0],
                   opacity: [0, 1, 0],
+                  rotate: [0, t.rot, t.rot + 30 * dir],
                 }
-              : { pathLength: 0, pathOffset: 0, opacity: 0 }
+              : { x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }
           }
           transition={{
-            duration: 0.42,
-            delay: i * 0.04,
+            duration: 0.52,
+            delay: t.delay,
             ease: [0.22, 1, 0.36, 1],
           }}
-        />
+        >
+          <polygon points="8,1 15,13 1,13" fill={t.color} />
+        </motion.svg>
       ))}
-    </svg>
+    </div>
   );
 }
 
 export function AboutPrefooterSection() {
   const stageRef = useRef<HTMLElement>(null);
   const charWrapRef = useRef<HTMLDivElement>(null);
+  const briefcaseRef = useRef<HTMLImageElement>(null);
   const ctaWrapRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
-  const speedLinesRef = useRef<SVGSVGElement>(null);
-  const impactSparksRef = useRef<SVGSVGElement>(null);
+  const fallTriRef = useRef<SVGSVGElement>(null);
+  const impactTriRef = useRef<SVGSVGElement>(null);
 
   const lastScrollY = useRef(0);
   const modeRef = useRef<"hanging" | "playing" | "landed">("hanging");
@@ -254,11 +248,15 @@ export function AboutPrefooterSection() {
       ctaSy: number,
       shadowAlpha: number,
       shadowScale: number,
-      speedLines: number,
+      fallTriangles: number,
       impactBurst: number,
+      briefcaseDeg: number,
     ) => {
       if (charWrapRef.current) {
         charWrapRef.current.style.transform = `translate3d(-50%, ${y.toFixed(2)}px, 0) rotate(${rotate.toFixed(2)}deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+      }
+      if (briefcaseRef.current) {
+        briefcaseRef.current.style.transform = `rotate(${briefcaseDeg.toFixed(2)}deg)`;
       }
       if (ctaWrapRef.current) {
         ctaWrapRef.current.style.transform = `translate3d(0, ${ctaY.toFixed(2)}px, 0) scale(${ctaSx.toFixed(4)}, ${ctaSy.toFixed(4)})`;
@@ -267,14 +265,14 @@ export function AboutPrefooterSection() {
         shadowRef.current.style.opacity = shadowAlpha.toFixed(3);
         shadowRef.current.style.transform = `translate3d(-50%, 0, 0) scaleX(${shadowScale.toFixed(3)})`;
       }
-      if (speedLinesRef.current) {
-        speedLinesRef.current.style.opacity = (speedLines * 0.75).toFixed(3);
+      if (fallTriRef.current) {
+        fallTriRef.current.style.opacity = (fallTriangles * 0.9).toFixed(3);
       }
-      if (impactSparksRef.current) {
-        const sparkAlpha = impactBurst > 0 ? Math.sin(impactBurst * Math.PI) : 0;
-        const sparkScale = 0.75 + impactBurst * 0.45;
-        impactSparksRef.current.style.opacity = sparkAlpha.toFixed(3);
-        impactSparksRef.current.style.transform = `translate3d(-50%, 0, 0) scale(${sparkScale.toFixed(3)})`;
+      if (impactTriRef.current) {
+        const alpha = impactBurst > 0 ? Math.sin(impactBurst * Math.PI) : 0;
+        const scale = 0.7 + impactBurst * 0.52;
+        impactTriRef.current.style.opacity = alpha.toFixed(3);
+        impactTriRef.current.style.transform = `translate3d(-50%, 0, 0) scale(${scale.toFixed(3)})`;
       }
     };
 
@@ -282,17 +280,17 @@ export function AboutPrefooterSection() {
       modeRef.current = "landed";
       frameRef.current = 6;
       setFrameIdx(6);
-      applyDirectTransforms(DROP_Y_LANDED, 0, 1, 1, 0, 1, 1, 0.8, 1, 0, 0);
+      applyDirectTransforms(DROP_Y_LANDED, 0, 1, 1, 0, 1, 1, 0.8, 1, 0, 0, 0);
       return;
     }
 
     lastScrollY.current = window.scrollY;
 
-    // 60fps continuous physics loop for zero-lag motion in all 3 modes (hanging sway, drop, breathing idle)
+    // 60fps continuous physics loop: hanging sway -> drop -> living idle with swinging briefcase!
     const tick = (now: number) => {
       if (modeRef.current === "hanging") {
         const sway = Math.sin(now * 0.0024) * 1.5;
-        applyDirectTransforms(0, sway, 1, 1, 0, 1, 1, 0, 0.3, 0, 0);
+        applyDirectTransforms(0, sway, 1, 1, 0, 1, 1, 0, 0.3, 0, 0, 0);
       } else if (modeRef.current === "playing") {
         const elapsed = now - startTimeRef.current;
         const s = sampleAnimation(elapsed);
@@ -310,8 +308,9 @@ export function AboutPrefooterSection() {
           s.ctaScaleY,
           s.shadowAlpha,
           s.shadowScale,
-          s.speedLines,
+          s.fallTriangles,
           s.impactBurst,
+          s.frame === 6 ? Math.sin(now * 0.005) * 6.5 : 0,
         );
         if (elapsed >= TOTAL_DURATION_MS) {
           modeRef.current = "landed";
@@ -321,12 +320,16 @@ export function AboutPrefooterSection() {
           }
         }
       } else {
-        // Calm living idle breathing + joyful tiny hop when hovering JOIN US
-        const breath = Math.sin(now * 0.003) * 1.8;
+        // Alive idle: calm breathing + subtle weight shift + continuous 60fps briefcase swing!
+        const breath = Math.sin(now * 0.0028) * 1.8;
+        const swayBody = Math.sin(now * 0.0014) * 0.65;
+        const hoverBoost = ctaHoveredRef.current ? 1.55 : 1;
+        const briefcaseSwing = Math.sin(now * 0.0032) * 6.5 * hoverBoost;
         const hoverLift = ctaHoveredRef.current ? -6 : 0;
+
         applyDirectTransforms(
           DROP_Y_LANDED + breath + hoverLift,
-          0,
+          swayBody,
           1,
           1,
           0,
@@ -336,6 +339,7 @@ export function AboutPrefooterSection() {
           ctaHoveredRef.current ? 0.9 : 1,
           0,
           0,
+          briefcaseSwing,
         );
       }
 
@@ -355,7 +359,6 @@ export function AboutPrefooterSection() {
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight;
 
-      // Trigger the 60fps cel-animated drop when prefooter enters ~64% into viewport
       if (
         scrollingDown &&
         modeRef.current === "hanging" &&
@@ -366,7 +369,6 @@ export function AboutPrefooterSection() {
         startTimeRef.current = performance.now();
       }
 
-      // Reset cleanly back to hanging on the dark edge when scrolled back up
       if (rect.top > vh * 0.9 && modeRef.current !== "hanging") {
         modeRef.current = "hanging";
         frameRef.current = 0;
@@ -393,13 +395,39 @@ export function AboutPrefooterSection() {
       data-light-nav-surface="true"
       className="relative z-40 flex h-[620px] w-full flex-col items-center justify-end overflow-visible bg-transparent px-6 pb-12 sm:h-[670px] sm:pb-12"
     >
-      {/* Solid Warm Ivory floor starting cleanly at the seam (below dark rounded corners) */}
+      {/* Solid Warm Ivory floor starting cleanly at the seam */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-[#F5F0E7]"
       />
 
-      {/* 60fps Physics + 7-Keyframe Zero-Crossfade 2D Cel Character */}
+      {/* Subtle ambient drifting HODOS geometric triangles */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        {[
+          { left: "24%", top: "30%", size: 18, color: "#D56630", op: 0.24, dur: 6.5 },
+          { left: "73%", top: "26%", size: 15, color: "#4B0118", op: 0.18, dur: 7.4 },
+          { left: "18%", top: "64%", size: 12, color: "#D88A4B", op: 0.26, dur: 5.8 },
+          { left: "79%", top: "62%", size: 16, color: "#D98D6E", op: 0.22, dur: 8.1 },
+        ].map((tri, i) => (
+          <motion.svg
+            key={i}
+            viewBox="0 0 20 18"
+            fill="none"
+            style={{ left: tri.left, top: tri.top, width: tri.size, height: tri.size }}
+            className="absolute"
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : { y: [0, -10, 0], rotate: [0, i % 2 === 0 ? 12 : -12, 0] }
+            }
+            transition={{ duration: tri.dur, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <polygon points="10,1 19,17 1,17" fill={tri.color} fillOpacity={tri.op} />
+          </motion.svg>
+        ))}
+      </div>
+
+      {/* 60fps Physics + 7-Keyframe HODOS Character */}
       <div
         ref={charWrapRef}
         style={{
@@ -408,21 +436,22 @@ export function AboutPrefooterSection() {
         }}
         className="pointer-events-none absolute top-[-16px] left-1/2 z-40 h-[448px] w-[348px] will-change-transform sm:h-[490px] sm:w-[381px]"
       >
-        {/* Subtle Hand-Inked Vertical Speed Lines during Fast Mid-Air Fall */}
+        {/* Falling HODOS geometric triangles during rapid descent */}
         <svg
-          ref={speedLinesRef}
+          ref={fallTriRef}
           viewBox="0 0 380 490"
           fill="none"
           aria-hidden="true"
           style={{ opacity: 0 }}
           className="pointer-events-none absolute inset-0 size-full"
         >
-          <path d="M 62 95 L 62 175" stroke="#D56630" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
-          <path d="M 322 70 L 322 145" stroke="#3A0112" strokeWidth="2" strokeLinecap="round" opacity="0.45" />
-          <path d="M 340 165 L 340 225" stroke="#D56630" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
+          <polygon points="62,110 70,124 54,124" fill="#D56630" opacity="0.85" />
+          <polygon points="320,86 327,98 313,98" fill="#4B0118" opacity="0.65" />
+          <polygon points="342,174 352,190 332,190" fill="#D88A4B" opacity="0.78" />
+          <polygon points="48,188 55,200 41,200" fill="#4B0118" opacity="0.55" />
         </svg>
 
-        {/* All 7 preloaded transparent cel frames — instant crisp swap, ZERO opacity fade! */}
+        {/* All 7 preloaded transparent cel frames — instant crisp swap */}
         {ANIM_FRAMES.map((src, idx) => (
           <img
             key={src}
@@ -438,6 +467,21 @@ export function AboutPrefooterSection() {
           />
         ))}
 
+        {/* Independent Swinging Copper Briefcase Layer (60fps pendulum from handle pivot!) */}
+        <img
+          ref={briefcaseRef}
+          src={BRIEFCASE_SRC}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="sync"
+          style={{
+            visibility: frameIdx === 6 ? "visible" : "hidden",
+            transformOrigin: "37% 66.4%",
+          }}
+          className="pointer-events-none absolute inset-0 size-full object-contain will-change-transform select-none"
+        />
+
         {/* Ground Contact Shadow right beneath his shoes on landing */}
         <div
           ref={shadowRef}
@@ -446,32 +490,32 @@ export function AboutPrefooterSection() {
           className="absolute -bottom-1 left-1/2 h-3 w-36 rounded-full bg-[#3A0112]/18 blur-[4px] will-change-transform"
         />
 
-        {/* Crisp Editorial Cartoon Impact Sparks popping outward on Frame 5 Landing */}
+        {/* HODOS Equilateral Triangle Impact Burst on Frame 5 Landing */}
         <svg
-          ref={impactSparksRef}
+          ref={impactTriRef}
           viewBox="0 0 260 56"
           fill="none"
           aria-hidden="true"
-          style={{ opacity: 0, transform: "translate3d(-50%, 0, 0) scale(0.75)" }}
+          style={{ opacity: 0, transform: "translate3d(-50%, 0, 0) scale(0.7)" }}
           className="pointer-events-none absolute -bottom-3 left-1/2 h-14 w-64 will-change-transform"
         >
-          {/* Left impact burst ticks */}
-          <path d="M 48 36 L 20 28" stroke="#D56630" strokeWidth="3" strokeLinecap="round" />
-          <path d="M 52 44 L 28 48" stroke="#3A0112" strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M 60 26 L 42 12" stroke="#D88A4B" strokeWidth="2.6" strokeLinecap="round" />
-          {/* Right impact burst ticks */}
-          <path d="M 212 36 L 240 28" stroke="#D56630" strokeWidth="3" strokeLinecap="round" />
-          <path d="M 208 44 L 232 48" stroke="#3A0112" strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M 200 26 L 218 12" stroke="#D88A4B" strokeWidth="2.6" strokeLinecap="round" />
+          {/* Left impact triangles */}
+          <polygon points="34,26 42,40 26,40" fill="#D56630" transform="rotate(-22 34 33)" />
+          <polygon points="56,12 63,24 49,24" fill="#4B0118" transform="rotate(-12 56 18)" />
+          <polygon points="48,40 54,50 42,50" fill="#D88A4B" transform="rotate(-35 48 45)" />
+          {/* Right impact triangles */}
+          <polygon points="226,26 234,40 218,40" fill="#D56630" transform="rotate(22 226 33)" />
+          <polygon points="204,12 211,24 197,24" fill="#4B0118" transform="rotate(12 204 18)" />
+          <polygon points="212,40 218,50 206,50" fill="#D88A4B" transform="rotate(35 212 45)" />
         </svg>
       </div>
 
-      {/* Ordix-style JOIN US Pill CTA — cushions down physically on Frame 5 landing impact! */}
+      {/* JOIN US Pill CTA with HODOS Triangle Bursts */}
       <div
         ref={ctaWrapRef}
-        className="relative z-30 flex items-center justify-center gap-1.5 will-change-transform"
+        className="relative z-30 flex items-center justify-center gap-1 will-change-transform"
       >
-        <BurstLines side="left" active={ctaHovered} />
+        <TriangleBursts side="left" active={ctaHovered} />
 
         <motion.a
           href="/get-involved"
@@ -524,7 +568,7 @@ export function AboutPrefooterSection() {
           </span>
         </motion.a>
 
-        <BurstLines side="right" active={ctaHovered} />
+        <TriangleBursts side="right" active={ctaHovered} />
       </div>
     </section>
   );
