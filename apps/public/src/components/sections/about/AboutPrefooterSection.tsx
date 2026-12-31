@@ -162,7 +162,7 @@ function TriangleBursts({
   const triangles = [
     { x: 18 * dir, y: -15, rot: isLeft ? -28 : 28, color: "#D56630", size: 10, delay: 0 },
     { x: 25 * dir, y: 0, rot: isLeft ? -90 : 90, color: "#4B0118", size: 8, delay: 0.04 },
-    { x: 17 * dir, y: 15, rot: isLeft ? -145 : 145, color: "#D88A4B", size: 9, delay: 0.08 },
+    { x: 17 * dir, y: 15, rot: isLeft ? -145 : 145, color: "#A2432D", size: 9, delay: 0.08 },
   ];
 
   return (
@@ -418,7 +418,7 @@ export function AboutPrefooterSection() {
               : { scaleX: 1, scaleY: 1 }
           }
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="group relative inline-flex cursor-pointer items-center justify-center overflow-hidden rounded-full border-[2.5px] border-[#3A0112] bg-[#3A0112] px-12 py-4.5 shadow-[0_18px_38px_-18px_rgba(58,1,18,0.45)] sm:px-14 sm:py-5"
+          className="group relative inline-flex cursor-pointer items-center justify-center overflow-hidden rounded-full border-[2.5px] border-[#4B0118] bg-[#4B0118] px-12 py-4.5 shadow-[0_18px_38px_-18px_rgba(75,1,24,0.45)] sm:px-14 sm:py-5"
         >
           {/* Rising Warm Ivory Dome Fill */}
           <motion.span
@@ -448,7 +448,7 @@ export function AboutPrefooterSection() {
               initial={false}
               animate={{ y: ctaHovered ? "-100%" : "30%" }}
               transition={{ duration: 0.5, ease: [0.17, 1, 0.32, 1] }}
-              className="block leading-[1.25em] text-[#3A0112]"
+              className="block leading-[1.25em] text-[#4B0118]"
             >
               JOIN US
             </motion.span>

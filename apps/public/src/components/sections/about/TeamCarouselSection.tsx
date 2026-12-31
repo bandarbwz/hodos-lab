@@ -25,6 +25,7 @@ import {
 } from "motion/react";
 import { ArrowLeft, ArrowRight, Github, Globe, Linkedin } from "lucide-react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
+import { HeroTriangleGrid } from "@/components/brand/HeroTriangleGrid";
 import type { MemberItem } from "@hodos/shared";
 
 type TeamCategory = "Founders" | "Exec Team" | "Members";
@@ -51,9 +52,9 @@ function matchesCategory(member: MemberItem, category: TeamCategory): boolean {
 }
 
 const CARD_PALETTES = [
-  { bg: "#D88A4B", ink: "#3A0112", muted: "rgba(58,1,18,0.74)" },
-  { bg: "#FEE7D1", ink: "#4B0118", muted: "rgba(75,1,24,0.72)" },
-  { bg: "#D98D6E", ink: "#3A0112", muted: "rgba(58,1,18,0.74)" },
+  { bg: "#F5F0E7", ink: "#4B0118", role: "#D56630", iconBorder: "rgba(75,1,24,0.28)", iconHoverBg: "rgba(75,1,24,0.08)", facet: "#4B0118" },
+  { bg: "#D56630", ink: "#FEE7D1", role: "rgba(254,231,209,0.88)", iconBorder: "rgba(254,231,209,0.45)", iconHoverBg: "rgba(254,231,209,0.16)", facet: "#4B0118" },
+  { bg: "#A2432D", ink: "#FEE7D1", role: "rgba(254,231,209,0.86)", iconBorder: "rgba(254,231,209,0.42)", iconHoverBg: "rgba(254,231,209,0.15)", facet: "#FEE7D1" },
 ];
 
 /** Staggered equilateral triangle mosaic facets covering the 340×438 card canvas */
@@ -110,7 +111,7 @@ function TeamMemberCard({
         : 12;
 
   const iconColor = hasPhoto ? "#FEE7D1" : palette.ink;
-  const iconBorder = hasPhoto ? "rgba(254,231,209,0.42)" : `${palette.ink}42`;
+  const iconBorder = hasPhoto ? "rgba(254,231,209,0.42)" : palette.iconBorder;
 
   const socialItems = [
     {
@@ -176,7 +177,7 @@ function TeamMemberCard({
         className="pointer-events-none absolute inset-0 size-full"
       >
         {!hasPhoto && (
-          <g stroke={palette.ink} strokeOpacity="0.06" strokeWidth="1" fill="none">
+          <g stroke={palette.facet} strokeOpacity="0.08" strokeWidth="1" fill="none">
             <path d="M0 146 H340 M0 292 H340 M170 0 L0 292 M340 0 L85 438 M170 0 L340 292 M0 146 L255 438" />
           </g>
         )}
@@ -185,16 +186,16 @@ function TeamMemberCard({
           <motion.polygon
             key={i}
             points={facet.points}
-            fill={hasPhoto ? "#FEE7D1" : palette.ink}
-            stroke={hasPhoto ? "#FEE7D1" : palette.ink}
+            fill={hasPhoto ? "#FEE7D1" : palette.facet}
+            stroke={hasPhoto ? "#FEE7D1" : palette.facet}
             strokeWidth="0.8"
             initial={false}
             animate={
               isActive
                 ? {
                     opacity: hasPhoto ? facet.tint * 0.36 : 1,
-                    fillOpacity: hasPhoto ? facet.tint * 0.36 : facet.tint,
-                    strokeOpacity: hasPhoto ? 0.18 : 0.14,
+                    fillOpacity: hasPhoto ? facet.tint * 0.36 : facet.tint * 0.72,
+                    strokeOpacity: hasPhoto ? 0.18 : 0.12,
                   }
                 : {
                     opacity: 0,
@@ -217,7 +218,7 @@ function TeamMemberCard({
             animate={
               isActive
                 ? { opacity: 1, scale: 1.03 }
-                : { opacity: 0.72, scale: 1 }
+                : { opacity: 0.78, scale: 1 }
             }
             transition={{ duration: 0.65, ease: EASE_SILK }}
             style={{ transformBox: "fill-box", transformOrigin: "center" }}
@@ -226,7 +227,7 @@ function TeamMemberCard({
               points="170,112 244,244 96,244"
               fill="none"
               stroke={palette.ink}
-              strokeOpacity={isActive ? 0.24 : 0.12}
+              strokeOpacity={isActive ? 0.24 : 0.14}
               strokeWidth="2"
             />
             <text
@@ -248,7 +249,7 @@ function TeamMemberCard({
       <div className="relative z-10 text-center">
         <p
           className="font-heading text-[11px] font-bold uppercase tracking-[0.14em]"
-          style={{ color: hasPhoto ? "rgba(254,231,209,0.86)" : palette.muted }}
+          style={{ color: hasPhoto ? "rgba(254,231,209,0.88)" : palette.role }}
         >
           {member.role}
         </p>
@@ -269,7 +270,7 @@ function TeamMemberCard({
                   rel="noreferrer"
                   aria-label={item.label}
                   style={{ borderColor: iconBorder, color: iconColor }}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 hover:bg-[#3A0112]/12"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110"
                 >
                   <Icon className="h-4 w-4" />
                 </a>
@@ -383,39 +384,12 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
       <motion.div
         data-dark-nav-surface="true"
         style={{ scale: outerScale, borderRadius: outerRadius }}
-        className="relative overflow-hidden bg-[#2B0912] pt-20 pb-20 shadow-[0_-28px_70px_-28px_rgba(43,9,18,0.45)] will-change-transform sm:pt-28 sm:pb-24"
+        className="relative overflow-hidden bg-[#4B0118] pt-20 pb-20 shadow-[0_-28px_70px_-28px_rgba(75,1,24,0.45)] will-change-transform sm:pt-28 sm:pb-24"
       >
-        {/* Subtle equilateral triangle lattice etched into the dark stage */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 860"
-          preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none absolute inset-0 size-full opacity-45"
-        >
-          <defs>
-            <pattern
-              id="team-dark-lattice"
-              width="96"
-              height="83.1384"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d="M 0 83.1384 L 48 0 L 96 83.1384 M 0 0 L 96 0 M 0 83.1384 L 96 83.1384"
-                fill="none"
-                stroke="#FEE7D1"
-                strokeOpacity="0.06"
-                strokeWidth="1"
-                vectorEffect="non-scaling-stroke"
-              />
-            </pattern>
-          </defs>
-          <rect width="1440" height="860" fill="url(#team-dark-lattice)" />
-          <polygon points="1056,166.3 1104,83.1 1152,166.3" fill="#D56630" fillOpacity="0.16" />
-          <polygon points="1152,166.3 1200,83.1 1248,166.3" fill="#D98D6E" fillOpacity="0.12" />
-          <polygon points="144,665.1 192,582.0 240,665.1" fill="#A2432D" fillOpacity="0.18" />
-        </svg>
+        {/* Exact Home Landing Page Deep Burgundy Triangle Lattice Background */}
+        <HeroTriangleGrid interactive={false} />
 
-        {/* Centered Section Header (2 crisp lines) */}
+        {/* Centered Section Header (exact Home Hero colors: #FEE7D1 Warm Ivory + #D56630 Copper) */}
         <div className="relative z-10 mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -424,18 +398,18 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
             transition={{ duration: 0.68, ease: EASE_SILK }}
             className="flex flex-col items-center text-center"
           >
-            <h2 className="relative font-display text-[clamp(1.85rem,4.1vw,3.45rem)] font-extrabold uppercase leading-[1.02] tracking-[-0.03em] text-[#D88A4B]">
+            <h2 className="relative font-display text-[clamp(1.85rem,4.1vw,3.45rem)] font-extrabold uppercase leading-[1.02] tracking-[-0.03em] text-[#FEE7D1]">
               <span className="group/heading block">
                 <SplitRollWord word="MEET" />{" "}
                 <SplitRollWord word="THE" />{" "}
                 <SplitRollWord word="PEOPLE" />
               </span>
               <span className="group/heading block">
-                <span className="text-[#FEE7D1]">
-                  <SplitRollWord word="BEHIND" />
-                </span>{" "}
-                <SplitRollWord word="HODOS" />{" "}
-                <SplitRollWord word="LAB" useLogoA />
+                <SplitRollWord word="BEHIND" />{" "}
+                <span className="text-[#D56630]">
+                  <SplitRollWord word="HODOS" />{" "}
+                  <SplitRollWord word="LAB" useLogoA />
+                </span>
               </span>
             </h2>
           </motion.div>
@@ -482,12 +456,12 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
             type="button"
             aria-label="Scroll team cards left"
             onClick={() => scrollTrack(-1)}
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#FEE7D1]/20 bg-[#FEE7D1]/5 text-[#FEE7D1] backdrop-blur-md transition-colors duration-200 hover:border-[#D88A4B] hover:bg-[#D88A4B] hover:text-[#3A0112]"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#FEE7D1]/25 bg-[#FEE7D1]/8 text-[#FEE7D1] backdrop-blur-md transition-colors duration-200 hover:border-[#D56630] hover:bg-[#D56630] hover:text-[#FEE7D1]"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
 
-          <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-[#FEE7D1]/15 bg-[#FEE7D1]/6 p-1.5 backdrop-blur-md">
+          <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-[#FEE7D1]/20 bg-[#FEE7D1]/8 p-1.5 backdrop-blur-md">
             {TEAM_CATEGORIES.map((category) => {
               const isActive = activeCategory === category;
               return (
@@ -497,8 +471,8 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
                   onClick={() => handleCategoryChange(category)}
                   className={`relative cursor-pointer rounded-full px-4 py-2 font-heading text-xs font-bold transition-colors duration-300 sm:px-5 sm:text-[13px] ${
                     isActive
-                      ? "text-[#3A0112]"
-                      : "text-[#FEE7D1]/78 hover:text-[#FEE7D1]"
+                      ? "text-[#FEE7D1]"
+                      : "text-[#FEE7D1]/80 hover:text-[#FEE7D1]"
                   }`}
                 >
                   {isActive && (
@@ -509,7 +483,7 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
                         stiffness: 300,
                         damping: 30,
                       }}
-                      className="absolute inset-0 rounded-full bg-[#D88A4B]"
+                      className="absolute inset-0 rounded-full bg-[#D56630]"
                     />
                   )}
                   <span className="relative z-10">{category}</span>
@@ -522,7 +496,7 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
             type="button"
             aria-label="Scroll team cards right"
             onClick={() => scrollTrack(1)}
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#FEE7D1]/20 bg-[#FEE7D1]/5 text-[#FEE7D1] backdrop-blur-md transition-colors duration-200 hover:border-[#D88A4B] hover:bg-[#D88A4B] hover:text-[#3A0112]"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#FEE7D1]/25 bg-[#FEE7D1]/8 text-[#FEE7D1] backdrop-blur-md transition-colors duration-200 hover:border-[#D56630] hover:bg-[#D56630] hover:text-[#FEE7D1]"
           >
             <ArrowRight className="h-4 w-4" />
           </button>
