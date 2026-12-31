@@ -26,26 +26,26 @@ import { ArrowLeft, ArrowRight, Github, Linkedin } from "lucide-react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import type { MemberItem } from "@hodos/shared";
 
-type TeamCategory = "Founders" | "Executive Management" | "Membership Lab";
+type TeamCategory = "Founders" | "Exec Team" | "Members";
 
 const TEAM_CATEGORIES: TeamCategory[] = [
   "Founders",
-  "Executive Management",
-  "Membership Lab",
+  "Exec Team",
+  "Members",
 ];
 
 function matchesCategory(member: MemberItem, category: TeamCategory): boolean {
   if (category === "Founders") {
     return member.department === "Core Team";
   }
-  if (category === "Executive Management") {
+  if (category === "Exec Team") {
     return (
       member.department === "Technical" ||
       member.department === "Creative" ||
       member.department === "Operations"
     );
   }
-  // Membership Lab shows the full builder community roster
+  // Members (Membership Lab) shows the full builder community roster
   return true;
 }
 
@@ -282,7 +282,6 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
     [0, 0.25, 0.72, 1],
     ["3.5rem", "0rem", "0rem", "4.5rem"],
   );
-  const pathDraw = useTransform(smoothSpan, [0.1, 0.55], [0, 1]);
 
   const scrollTrack = (direction: -1 | 1) => {
     const el = trackRef.current;
@@ -368,31 +367,7 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
           <polygon points="144,665.1 192,582.0 240,665.1" fill="#A2432D" fillOpacity="0.18" />
         </svg>
 
-        {/* Self-drawing sweeping copper SVG path */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 600 220"
-          fill="none"
-          className="pointer-events-none absolute right-6 top-10 hidden h-52 w-[480px] opacity-80 lg:block"
-        >
-          <motion.path
-            d="M 20 35 C 140 -10, 220 120, 320 95 C 420 70, 460 15, 520 55 C 570 88, 560 165, 480 185"
-            stroke="#D56630"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            style={{ pathLength: pathDraw }}
-          />
-          <motion.path
-            d="M 498 168 L 478 186 L 502 198"
-            stroke="#D56630"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{ pathLength: pathDraw }}
-          />
-        </svg>
-
-        {/* Centered Section Header */}
+        {/* Centered Section Header (2 crisp lines) */}
         <div className="relative z-10 mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
           <motion.div
             initial={{ opacity: 0, y: 26 }}
@@ -405,16 +380,16 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
               Our Members
             </p>
 
-            <h2 className="relative mt-3 font-display text-[clamp(2.4rem,6vw,5rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-[#D88A4B]">
+            <h2 className="relative mt-3 font-display text-[clamp(1.85rem,4.1vw,3.45rem)] font-extrabold uppercase leading-[1.02] tracking-[-0.03em] text-[#D88A4B]">
               <span className="group/heading block">
                 <SplitRollWord word="MEET" />{" "}
-                <SplitRollWord word="THE" />
-              </span>
-              <span className="group/heading block text-[#FEE7D1]">
-                <SplitRollWord word="PEOPLE" />{" "}
-                <SplitRollWord word="BEHIND" />
+                <SplitRollWord word="THE" />{" "}
+                <SplitRollWord word="PEOPLE" />
               </span>
               <span className="group/heading block">
+                <span className="text-[#FEE7D1]">
+                  <SplitRollWord word="BEHIND" />
+                </span>{" "}
                 <SplitRollWord word="HODOS" />{" "}
                 <SplitRollWord word="LAB" useLogoA />
               </span>
