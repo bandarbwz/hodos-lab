@@ -1,16 +1,17 @@
 /**
  * @file apps/public/src/components/sections/about/TeamCarouselSection.tsx
  * @description
- * Faithful Ordix `#testimonials`-style horizontal card carousel adapted to
- * HODOS LAB's visual identity (`#2B0912` dark stage, `#D88A4B` / `#FEE7D1` /
- * `#D98D6E` portrait cards with `#3A0112` / `#4B0118` ink):
- *   1. Staggered spring entrance (`y: 20%`, `scale: 0.8`, `rotate: 7deg` -> upright)
- *   2. Per-card fan tilt & lift on hover (`(-5%,-10%,-9deg)`, `(-2%,-10%,-2deg)`, `(0,-10%,0)`, `(2%,-10%,5deg)`)
- *   3. True hover-triggered diagonal calligraphic SVG `<mask>` scribble reveal
- *      (`pathLength: 0 -> 1`, `strokeWidth: 2 -> 116`) unveiling the monogram artwork behind the text
- *   4. Horizontal drag-momentum lean/skew (`.swiper-left` / `.swiper-right` feel)
- *   5. Scroll-driven outer container scale & corner morph (`1 -> 0.965`, `0 -> 3.5rem`)
- *   6. Continuous calm `levitate` animation on the floating HODOS Λ badge
+ * Horizontal team carousel styled around HODOS LAB's geometric triangle identity
+ * (`#2B0912` dark stage, `#D88A4B` / `#FEE7D1` / `#D98D6E` portrait cards):
+ *   1. Full-bleed portrait photo support (`member.avatarUrl`) with clean fallback
+ *      monogram + etched triangle lattice when no photo is uploaded yet.
+ *   2. Interactive HODOS equilateral triangle mosaic shutter reveal on hover/click
+ *      (replaces Ordix brush squiggles with staggered geometric triangles).
+ *   3. Generous vertical track headroom (`pt-24 pb-14`) so lifted/rotated cards
+ *      never clip against the horizontal scroll container's top boundary.
+ *   4. Horizontal drag-momentum lean/skew & scroll-driven outer container morph.
+ *   5. Centered 2-line heading + bottom-centered `Founders / Exec Team / Members`
+ *      controls flanked by left/right arrows.
  */
 "use client";
 
@@ -55,22 +56,35 @@ const CARD_PALETTES = [
   { bg: "#D98D6E", ink: "#3A0112", muted: "rgba(58,1,18,0.75)", badge: "rgba(58,1,18,0.12)" },
 ];
 
-/** Exact Ordix fan-tilt offsets per card index on hover */
+/** Refined fan-tilt offsets per card index on hover (fits comfortably inside pt-24 headroom) */
 const HOVER_FAN = [
-  { x: "-5%", y: "-10%", rotate: -9 },
-  { x: "-2%", y: "-10%", rotate: -2 },
-  { x: "0%", y: "-10%", rotate: 0 },
-  { x: "2%", y: "-10%", rotate: 5 },
-  { x: "3%", y: "-10%", rotate: -4 },
-  { x: "4%", y: "-10%", rotate: 6 },
+  { x: "-2%", y: "-6%", rotate: -5 },
+  { x: "-1%", y: "-6%", rotate: -2 },
+  { x: "0%", y: "-6%", rotate: 0 },
+  { x: "1%", y: "-6%", rotate: 3 },
+  { x: "2%", y: "-6%", rotate: -3 },
+  { x: "2%", y: "-6%", rotate: 4 },
 ];
 
-/** Calligraphic diagonal scribble paths for true brush-stroke mask reveal */
-const SCRIBBLE_PATHS = [
-  "M -40 120 C 30 20, 80 180, 120 40 C 170 -20, 90 360, 160 280 C 230 200, 170 430, 260 220 C 320 80, 260 400, 390 190",
-  "M -30 140 C 60 60, 190 10, 290 50 C 370 100, 310 260, 170 300 C 60 330, 40 200, 190 170 C 310 150, 370 290, 250 380",
-  "M -40 160 C 50 90, 90 320, 150 90 C 210 -10, 160 380, 240 150 C 300 40, 240 390, 370 210",
-];
+/** Staggered equilateral triangle mosaic facets covering the 340×438 card canvas */
+const TRIANGLE_FACETS = [
+  // Row 1 (top)
+  { points: "0,0 170,0 85,146", delay: 0.02, tint: 0.14 },
+  { points: "170,0 340,0 255,146", delay: 0.06, tint: 0.1 },
+  { points: "85,146 170,0 255,146", delay: 0.0, tint: 0.2 },
+  // Row 2 (middle)
+  { points: "0,0 85,146 0,292", delay: 0.1, tint: 0.08 },
+  { points: "0,292 85,146 170,292", delay: 0.05, tint: 0.16 },
+  { points: "85,146 255,146 170,292", delay: 0.03, tint: 0.22 },
+  { points: "255,146 340,0 340,292", delay: 0.11, tint: 0.09 },
+  { points: "170,292 255,146 340,292", delay: 0.07, tint: 0.15 },
+  // Row 3 (bottom)
+  { points: "0,292 170,292 85,438", delay: 0.09, tint: 0.18 },
+  { points: "0,292 85,438 0,438", delay: 0.14, tint: 0.11 },
+  { points: "85,438 170,292 255,438", delay: 0.04, tint: 0.13 },
+  { points: "170,292 340,292 255,438", delay: 0.08, tint: 0.17 },
+  { points: "255,438 340,292 340,438", delay: 0.13, tint: 0.1 },
+] as const;
 
 const EASE_SPRING_HARD: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const EASE_SPRING_MINI: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -83,10 +97,11 @@ interface TeamCardProps {
 
 function OrdixTeamCard({ member, index, dragLean }: TeamCardProps) {
   const [hovered, setHovered] = useState(false);
+  const [tapped, setTapped] = useState(false);
+  const isActive = hovered || tapped;
   const palette = CARD_PALETTES[index % CARD_PALETTES.length];
   const fan = HOVER_FAN[index % HOVER_FAN.length];
-  const scribble = SCRIBBLE_PATHS[index % SCRIBBLE_PATHS.length];
-  const maskId = `ordix-brush-mask-${member.id}`;
+  const hasPhoto = Boolean(member.avatarUrl);
   const initials = member.name
     .split(" ")
     .map((n) => n[0])
@@ -96,13 +111,13 @@ function OrdixTeamCard({ member, index, dragLean }: TeamCardProps) {
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: "20%", scale: 0.82, rotate: 7 }}
+      initial={{ opacity: 0, y: "20%", scale: 0.82, rotate: 6 }}
       whileInView={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       exit={{ opacity: 0, scale: 0.88 }}
       transition={{
-        duration: 1.05,
-        delay: Math.min(index * 0.1, 0.45),
+        duration: 1.0,
+        delay: Math.min(index * 0.09, 0.4),
         ease: EASE_SPRING_HARD,
       }}
       className="shrink-0"
@@ -110,76 +125,131 @@ function OrdixTeamCard({ member, index, dragLean }: TeamCardProps) {
       <motion.article
         onHoverStart={() => setHovered(true)}
         onHoverEnd={() => setHovered(false)}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("a")) return;
+          setTapped((prev) => !prev);
+        }}
         animate={
-          hovered
+          isActive
             ? { x: fan.x, y: fan.y, rotate: fan.rotate, scale: 1.02, skewX: 0 }
             : dragLean !== 0
               ? {
                   x: 0,
                   y: 0,
-                  rotate: dragLean * 3.2,
+                  rotate: dragLean * 2.8,
                   scale: 0.94,
-                  skewX: -dragLean * 2,
+                  skewX: -dragLean * 1.8,
                 }
               : { x: 0, y: 0, rotate: 0, scale: 1, skewX: 0 }
         }
         transition={{
-          duration: hovered ? 0.65 : 0.45,
-          delay: hovered ? 0 : index * 0.015,
+          duration: isActive ? 0.55 : 0.42,
+          delay: isActive ? 0 : index * 0.015,
           ease: EASE_SPRING_MINI,
         }}
         style={{
           backgroundColor: palette.bg,
-          color: palette.ink,
-          zIndex: hovered ? 20 : 1,
+          color: hasPhoto ? "#FEE7D1" : palette.ink,
+          zIndex: isActive ? 20 : 1,
         }}
-        className="relative flex h-[438px] w-[300px] flex-col justify-between overflow-hidden rounded-[1.35rem] p-7 will-change-transform sm:w-[322px]"
+        className="relative flex h-[438px] w-[300px] cursor-pointer flex-col justify-between overflow-hidden rounded-[1.35rem] p-7 will-change-transform sm:w-[322px]"
       >
-        {/* True Ordix hover-triggered SVG brush-stroke <mask> reveal layer */}
+        {/* Full-bleed Portrait Photo (ready for member photos) */}
+        {hasPhoto && (
+          <>
+            <motion.img
+              src={member.avatarUrl}
+              alt={member.name}
+              animate={{ scale: isActive ? 1.06 : 1 }}
+              transition={{ duration: 0.65, ease: EASE_SPRING_MINI }}
+              className="pointer-events-none absolute inset-0 size-full object-cover object-top"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2B0912]/72 via-[#2B0912]/12 to-[#2B0912]/88"
+            />
+          </>
+        )}
+
+        {/* HODOS Equilateral Triangle Mosaic Animation Layer (on hover / click) */}
         <svg
           viewBox="0 0 340 438"
           preserveAspectRatio="none"
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 size-full"
         >
-          <defs>
-            <mask id={maskId} maskUnits="userSpaceOnUse">
-              <motion.path
-                d={scribble}
-                fill="none"
-                stroke="white"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                initial={false}
-                animate={
-                  hovered
-                    ? { pathLength: 1, strokeWidth: 122 }
-                    : { pathLength: 0, strokeWidth: 2 }
-                }
-                transition={{
-                  duration: hovered ? 0.85 : 0.48,
-                  ease: EASE_SPRING_MINI,
-                }}
-              />
-            </mask>
-          </defs>
+          {/* Subtle resting etched triangle grid */}
+          {!hasPhoto && (
+            <g stroke={palette.ink} strokeOpacity="0.06" strokeWidth="1" fill="none">
+              <path d="M0 146 H340 M0 292 H340 M170 0 L0 292 M340 0 L85 438 M170 0 L340 292 M0 146 L255 438" />
+            </g>
+          )}
 
-          <g mask={`url(#${maskId})`}>
-            {/* Rich darker burgundy/copper backdrop revealed through the brush strokes */}
-            <rect width="340" height="438" fill={palette.ink} fillOpacity="0.16" />
-            <polygon points="0,438 170,120 340,438" fill={palette.ink} fillOpacity="0.12" />
-            <text
-              x="170"
-              y="220"
-              textAnchor="middle"
-              dominantBaseline="central"
-              fill={palette.ink}
-              fillOpacity="0.24"
-              className="font-display text-[138px] font-extrabold tracking-[-0.04em]"
+          {/* Staggered geometric triangle facets sweeping in/out on hover */}
+          {TRIANGLE_FACETS.map((facet, i) => (
+            <motion.polygon
+              key={i}
+              points={facet.points}
+              fill={hasPhoto ? "#FEE7D1" : palette.ink}
+              stroke={hasPhoto ? "#FEE7D1" : palette.ink}
+              strokeWidth="0.8"
+              initial={false}
+              animate={
+                isActive
+                  ? {
+                      opacity: hasPhoto ? facet.tint * 0.45 : 1,
+                      fillOpacity: hasPhoto ? facet.tint * 0.45 : facet.tint,
+                      strokeOpacity: hasPhoto ? 0.22 : 0.16,
+                      scale: 1,
+                    }
+                  : {
+                      opacity: 0,
+                      fillOpacity: 0,
+                      strokeOpacity: 0,
+                      scale: 0.78,
+                    }
+              }
+              transition={{
+                duration: isActive ? 0.48 : 0.32,
+                delay: isActive ? facet.delay : (TRIANGLE_FACETS.length - i) * 0.012,
+                ease: EASE_SPRING_MINI,
+              }}
+              style={{ transformBox: "fill-box", transformOrigin: "center" }}
+            />
+          ))}
+
+          {/* Geometric HODOS Λ emblem & initials revealed cleanly when no photo is present */}
+          {!hasPhoto && (
+            <motion.g
+              initial={false}
+              animate={
+                isActive
+                  ? { opacity: 1, scale: 1, y: 0 }
+                  : { opacity: 0.08, scale: 0.92, y: 8 }
+              }
+              transition={{ duration: 0.48, ease: EASE_SPRING_MINI }}
+              style={{ transformBox: "fill-box", transformOrigin: "center" }}
             >
-              {initials}
-            </text>
-          </g>
+              <polygon
+                points="170,132 246,268 94,268"
+                fill="none"
+                stroke={palette.ink}
+                strokeOpacity={isActive ? 0.22 : 0.1}
+                strokeWidth="2"
+              />
+              <text
+                x="170"
+                y="224"
+                textAnchor="middle"
+                dominantBaseline="central"
+                fill={palette.ink}
+                fillOpacity={isActive ? 0.28 : 0.18}
+                className="font-display text-[92px] font-extrabold tracking-[-0.04em]"
+              >
+                {initials}
+              </text>
+            </motion.g>
+          )}
         </svg>
 
         {/* Top: Name, Role & Department */}
@@ -189,19 +259,21 @@ function OrdixTeamCard({ member, index, dragLean }: TeamCardProps) {
           </h3>
           <p
             className="mt-1 font-body text-sm font-medium"
-            style={{ color: palette.muted }}
+            style={{ color: hasPhoto ? "rgba(254,231,209,0.84)" : palette.muted }}
           >
             {member.role}
           </p>
           <span
             className="mt-2.5 inline-block rounded-full px-3 py-0.5 font-heading text-[10px] font-bold uppercase tracking-[0.14em]"
-            style={{ backgroundColor: palette.badge }}
+            style={{
+              backgroundColor: hasPhoto ? "rgba(254,231,209,0.16)" : palette.badge,
+            }}
           >
             {member.department}
           </span>
         </div>
 
-        {/* Bottom: Uppercase Bio, Socials & (01) Index (clean middle space at rest, reveals artwork on hover!) */}
+        {/* Bottom: Uppercase Bio, Socials & (01) Index */}
         <div className="relative z-10 mt-auto text-center">
           <p className="font-heading text-[11px] font-extrabold uppercase leading-relaxed tracking-[0.04em]">
             {member.bio}
@@ -215,7 +287,9 @@ function OrdixTeamCard({ member, index, dragLean }: TeamCardProps) {
                 rel="noreferrer"
                 aria-label={`${member.name} GitHub`}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition-transform duration-200 hover:scale-110"
-                style={{ borderColor: `${palette.ink}45` }}
+                style={{
+                  borderColor: hasPhoto ? "rgba(254,231,209,0.45)" : `${palette.ink}45`,
+                }}
               >
                 <Github className="h-3.5 w-3.5" />
               </a>
@@ -227,7 +301,9 @@ function OrdixTeamCard({ member, index, dragLean }: TeamCardProps) {
                 rel="noreferrer"
                 aria-label={`${member.name} LinkedIn`}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition-transform duration-200 hover:scale-110"
-                style={{ borderColor: `${palette.ink}45` }}
+                style={{
+                  borderColor: hasPhoto ? "rgba(254,231,209,0.45)" : `${palette.ink}45`,
+                }}
               >
                 <Linkedin className="h-3.5 w-3.5" />
               </a>
@@ -236,7 +312,7 @@ function OrdixTeamCard({ member, index, dragLean }: TeamCardProps) {
 
           <p
             className="mt-3 font-heading text-[11px] font-bold tabular-nums"
-            style={{ color: palette.muted }}
+            style={{ color: hasPhoto ? "rgba(254,231,209,0.78)" : palette.muted }}
           >
             ({String(index + 1).padStart(2, "0")})
           </p>
@@ -393,14 +469,14 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
           </motion.div>
         </div>
 
-        {/* Horizontal Drag / Scroll Track (extra top padding gives fan-lift room!) */}
+        {/* Horizontal Drag / Scroll Track (generous pt-24 pb-12 prevents any top clipping on lifted/rotated cards) */}
         <div
           ref={trackRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className={`relative z-10 mt-6 flex cursor-grab items-stretch gap-4 overflow-x-auto px-6 pt-16 pb-10 [scrollbar-width:none] active:cursor-grabbing sm:px-10 lg:px-14 [&::-webkit-scrollbar]:hidden ${
+          className={`relative z-10 mt-0 flex cursor-grab items-stretch gap-4 overflow-x-auto px-8 pt-24 pb-12 [scrollbar-width:none] active:cursor-grabbing sm:px-12 lg:px-16 [&::-webkit-scrollbar]:hidden ${
             filteredMembers.length <= 3 ? "md:justify-center" : ""
           }`}
         >
