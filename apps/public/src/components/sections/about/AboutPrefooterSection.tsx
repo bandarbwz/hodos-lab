@@ -247,7 +247,7 @@ export function AboutPrefooterSection({
       shadowScale: number,
     ) => {
       if (charWrapRef.current) {
-        charWrapRef.current.style.transform = `translate3d(-54.5%, ${y.toFixed(2)}px, 0) rotate(${rotate.toFixed(2)}deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+        charWrapRef.current.style.transform = `translate3d(-49.5%, ${y.toFixed(2)}px, 0) rotate(${rotate.toFixed(2)}deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
       }
       if (ctaWrapRef.current) {
         ctaWrapRef.current.style.transform = `translate3d(0, ${ctaY.toFixed(2)}px, 0) scale(${ctaSx.toFixed(4)}, ${ctaSy.toFixed(4)})`;
@@ -379,7 +379,7 @@ export function AboutPrefooterSection({
         ref={charWrapRef}
         style={{
           transformOrigin: frameIdx === 0 ? "62% 2%" : "50% 96%",
-          transform: "translate3d(-54.5%, 0px, 0)",
+          transform: "translate3d(-49.5%, 0px, 0)",
         }}
         className="pointer-events-none absolute top-[-16px] left-1/2 z-40 h-[448px] w-[348px] will-change-transform sm:h-[490px] sm:w-[381px]"
       >
@@ -403,7 +403,7 @@ export function AboutPrefooterSection({
           ref={shadowRef}
           aria-hidden="true"
           style={{ opacity: 0, transform: "translate3d(-50%, 0, 0) scaleX(0.3)" }}
-          className="absolute -bottom-1 left-[54%] h-3 w-36 rounded-full bg-[#3A0112]/16 blur-[4px] will-change-transform"
+          className="absolute -bottom-1 left-[50%] h-3 w-36 rounded-full bg-[#3A0112]/16 blur-[4px] will-change-transform"
         />
       </div>
 
