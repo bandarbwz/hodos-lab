@@ -110,7 +110,6 @@ function buildStats(ws: WorkshopItem): ReadingStat[] {
     { value: ws.dateLabel.replace(" 2027", "").replace(" 2026", ""), label: "Date" },
     { value: meta.duration, label: "Duration" },
     { value: meta.level, label: "Track" },
-    { value: meta.seats, label: meta.format, restOnly: true },
   ];
 }
 
@@ -139,7 +138,7 @@ export default function WorkshopsPage() {
       </div>
 
       {/* Main Content */}
-      <section className="relative z-10 mx-auto max-w-6xl px-5 pt-32 pb-24 sm:px-8 sm:pt-36 sm:pb-28">
+      <section className="relative z-10 mx-auto max-w-[1440px] px-5 pt-32 pb-24 sm:px-8 sm:pt-36 sm:pb-28">
         {/* Centered Header (matching /about style) */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -147,11 +146,7 @@ export default function WorkshopsPage() {
           transition={{ duration: 0.65, ease: EASE_CALM }}
           className="text-center"
         >
-          <p className="font-heading text-[11px] font-bold uppercase tracking-[0.26em] text-[#4B0118]/65">
-            Cyberjaya · Hands-On Sessions
-          </p>
-
-          <h1 className="mt-3 font-display text-[clamp(2.2rem,5.2vw,4.25rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.03em]">
+          <h1 className="font-display text-[clamp(2.2rem,5.2vw,4.25rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.03em]">
             <span className="group/heading inline-flex flex-wrap items-center justify-center gap-x-[0.22em]">
               <span className="text-[#4B0118]">
                 <SplitRollWord word="HODOS" />
@@ -213,7 +208,7 @@ export default function WorkshopsPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.45, ease: EASE_CALM }}
-              className="mx-auto grid max-w-[1000px] grid-cols-1 gap-8 md:grid-cols-2"
+              className="mx-auto grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
             >
               {filtered.map((ws) => {
                 const actionLabel =
@@ -233,7 +228,7 @@ export default function WorkshopsPage() {
                       scenes={WORKSHOP_MEDIA[ws.id] ?? WORKSHOP_MEDIA["ws-1"]}
                       resumeLabel={actionLabel}
                       width="100%"
-                      height="510px"
+                      height="376px"
                       fontHref={null}
                       onResume={() =>
                         navigateWithTransition("/get-involved", "GET INVOLVED")
