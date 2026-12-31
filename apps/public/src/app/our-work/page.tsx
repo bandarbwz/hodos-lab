@@ -34,6 +34,7 @@ import {
   X,
 } from "lucide-react";
 import { AboutTriangleBackdrop } from "@/components/sections/about/AboutShowcaseSection";
+import { AboutPrefooterSection } from "@/components/sections/about/AboutPrefooterSection";
 import { HeroTriangleGrid } from "@/components/brand/HeroTriangleGrid";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import {
@@ -573,8 +574,8 @@ export default function OurWorkPage() {
   );
   const outerRadius = useTransform(
     smoothSpan,
-    [0, 0.25, 0.75, 1],
-    ["3.5rem", "0rem", "0rem", "3.5rem"],
+    [0, 0.25, 0.72, 1],
+    ["3.5rem", "0rem", "0rem", "4.5rem"],
   );
 
   const openAchievementLink = (id: string) => {
@@ -725,6 +726,13 @@ export default function OurWorkPage() {
           </motion.div>
         </section>
       </div>
+
+      {/* Prefooter Character Drop Stage — BUILD WITH US */}
+      <AboutPrefooterSection
+        ctaLabel="BUILD WITH US"
+        ctaHref="/get-involved"
+        ctaPageTitle="GET INVOLVED"
+      />
 
       {/* Project Detail Modal with Multi-Image Carousel */}
       <ProjectDetailModal

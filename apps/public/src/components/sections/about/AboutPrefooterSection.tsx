@@ -202,7 +202,17 @@ function TriangleBursts({
   );
 }
 
-export function AboutPrefooterSection() {
+export interface AboutPrefooterSectionProps {
+  ctaLabel?: string;
+  ctaHref?: string;
+  ctaPageTitle?: string;
+}
+
+export function AboutPrefooterSection({
+  ctaLabel = "JOIN US",
+  ctaHref = "/get-involved",
+  ctaPageTitle = "GET INVOLVED",
+}: AboutPrefooterSectionProps = {}) {
   const stageRef = useRef<HTMLElement>(null);
   const charWrapRef = useRef<HTMLDivElement>(null);
   const ctaWrapRef = useRef<HTMLDivElement>(null);
@@ -349,7 +359,7 @@ export function AboutPrefooterSection() {
 
   const handleJoinClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    navigateWithTransition("/get-involved", "GET INVOLVED", e);
+    navigateWithTransition(ctaHref, ctaPageTitle, e);
   };
 
   return (
@@ -405,7 +415,7 @@ export function AboutPrefooterSection() {
         <TriangleBursts side="left" active={ctaHovered} />
 
         <motion.a
-          href="/get-involved"
+          href={ctaHref}
           onClick={handleJoinClick}
           onHoverStart={() => setCtaHovered(true)}
           onHoverEnd={() => setCtaHovered(false)}
@@ -441,7 +451,7 @@ export function AboutPrefooterSection() {
               transition={{ duration: 0.5, ease: [0.17, 1, 0.32, 1] }}
               className="block leading-[1.25em] text-[#FEE7D1]"
             >
-              JOIN US
+              {ctaLabel}
             </motion.span>
             <motion.span
               aria-hidden="true"
@@ -450,7 +460,7 @@ export function AboutPrefooterSection() {
               transition={{ duration: 0.5, ease: [0.17, 1, 0.32, 1] }}
               className="block leading-[1.25em] text-[#4B0118]"
             >
-              JOIN US
+              {ctaLabel}
             </motion.span>
           </span>
         </motion.a>
