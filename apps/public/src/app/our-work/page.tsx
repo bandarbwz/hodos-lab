@@ -459,10 +459,10 @@ export default function OurWorkPage() {
   const achievements = getPublicAchievements();
   const projects = getPublicProjects();
 
-  // Exact /about page-over-page recede on Sheet 1 (Achievements) as Sheet 2 (Projects) slides over it
+  // Track Sheet 2 rising over Sheet 1 so sticky Achievements truly recedes (scale, fade, round)
   const { scrollYProgress: topProgress } = useScroll({
-    target: topWrapRef,
-    offset: ["start start", "end start"],
+    target: projectsRef,
+    offset: ["start end", "start 12%"],
   });
   const smoothTop = useSpring(topProgress, {
     stiffness: 110,
@@ -470,8 +470,8 @@ export default function OurWorkPage() {
     mass: 0.45,
   });
   const heroScale = useTransform(smoothTop, [0, 1], [1, 0.92]);
-  const heroOpacity = useTransform(smoothTop, [0, 0.72, 0.96], [1, 0.72, 0]);
-  const heroRadius = useTransform(smoothTop, [0, 0.6], ["0rem", "3rem"]);
+  const heroOpacity = useTransform(smoothTop, [0, 0.72, 1], [1, 0.72, 0.12]);
+  const heroRadius = useTransform(smoothTop, [0, 0.7], ["0rem", "3rem"]);
 
   // Exact /about rounded Deep Burgundy sheet morph on Sheet 2 (Projects)
   const { scrollYProgress: spanProgress } = useScroll({
