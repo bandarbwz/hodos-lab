@@ -122,8 +122,12 @@ function TeamMemberCard({
         ? -12
         : 12;
 
-  const iconColor = palette.ink;
-  const iconBorder = palette.iconBorder;
+  // When photo reveals on hover, switch bottom text & icons to crisp Warm Ivory #FEE7D1
+  const showingPhoto = hasPhoto && isActive;
+  const textInk = showingPhoto ? "#FEE7D1" : palette.ink;
+  const roleInk = showingPhoto ? "rgba(254,231,209,0.9)" : palette.role;
+  const iconColor = showingPhoto ? "#FEE7D1" : palette.ink;
+  const iconBorder = showingPhoto ? "rgba(254,231,209,0.48)" : palette.iconBorder;
 
   const socialItems = [
     {
@@ -159,21 +163,47 @@ function TeamMemberCard({
       transition={{ duration: 0.56, ease: EASE_SILK }}
       style={{
         backgroundColor: palette.bg,
-        color: palette.ink,
+        color: textInk,
         zIndex: isActive ? 10 : 1,
         boxShadow: isActive
           ? "0 26px 52px -16px rgba(18, 0, 6, 0.52)"
           : "0 8px 24px -18px rgba(18, 0, 6, 0.2)",
       }}
-      className="relative flex h-[420px] w-[290px] shrink-0 cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[1.35rem] px-7 pt-11 pb-8 will-change-transform sm:h-[438px] sm:w-[316px]"
+      className="relative flex h-[420px] w-[290px] shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-[1.35rem] p-7 transition-colors duration-500 will-change-transform sm:h-[438px] sm:w-[316px]"
     >
-      {/* Crisp distortion-free equilateral triangle layer STRICTLY BEHIND portrait (z-0) */}
+      {/* Full-bleed Member Photo covering the ENTIRE card — smoothly reveals on hover/click */}
+      {hasPhoto && (
+        <>
+          <motion.img
+            src={member.avatarUrl}
+            alt={member.name}
+            loading="eager"
+            decoding="sync"
+            initial={false}
+            animate={{
+              opacity: isActive ? 1 : 0,
+              scale: isActive ? 1.03 : 1.08,
+            }}
+            transition={{ duration: 0.62, ease: EASE_SILK }}
+            className="pointer-events-none absolute inset-0 z-0 size-full object-cover object-top"
+          />
+          <motion.div
+            aria-hidden="true"
+            initial={false}
+            animate={{ opacity: isActive ? 1 : 0 }}
+            transition={{ duration: 0.55, ease: EASE_SILK }}
+            className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#4B0118]/92 via-[#4B0118]/28 to-transparent"
+          />
+        </>
+      )}
+
+      {/* Resting / Hover Crisp Equilateral Triangle Mosaic (sits OVER the photo on hover!) */}
       <svg
         viewBox="0 0 340 438"
         preserveAspectRatio="xMidYMid slice"
         shapeRendering="geometricPrecision"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 size-full"
+        className="pointer-events-none absolute inset-0 z-10 size-full"
       >
         <defs>
           <pattern
@@ -185,8 +215,8 @@ function TeamMemberCard({
             <path
               d="M 0 50.23 L 29 0 L 58 50.23 M 0 0 L 58 0 M 0 50.23 L 58 50.23"
               fill="none"
-              stroke={palette.facet}
-              strokeOpacity="0.065"
+              stroke={showingPhoto ? "#FEE7D1" : palette.facet}
+              strokeOpacity={showingPhoto ? "0.1" : "0.065"}
               strokeWidth="0.75"
               vectorEffect="non-scaling-stroke"
             />
@@ -199,8 +229,8 @@ function TeamMemberCard({
           <motion.polygon
             key={i}
             points={facet.points}
-            fill={palette.facet}
-            stroke={palette.facet}
+            fill={showingPhoto ? "#D56630" : palette.facet}
+            stroke={showingPhoto ? "#FEE7D1" : palette.facet}
             strokeWidth="0.6"
             vectorEffect="non-scaling-stroke"
             initial={false}
@@ -208,8 +238,8 @@ function TeamMemberCard({
               isActive
                 ? {
                     opacity: 1,
-                    fillOpacity: facet.tint * 0.72,
-                    strokeOpacity: 0.11,
+                    fillOpacity: showingPhoto ? facet.tint * 0.8 : facet.tint * 0.72,
+                    strokeOpacity: showingPhoto ? 0.2 : 0.11,
                   }
                 : {
                     opacity: 0,
@@ -225,58 +255,34 @@ function TeamMemberCard({
           />
         ))}
 
-        {/* Proportionally crisp monogram initials (BK, AY, etc.) behind portrait & above triangles */}
+        {/* Clean initials monogram at rest (hides smoothly when full-bleed photo reveals) */}
         <motion.text
           x="170"
-          y={hasPhoto ? "274" : "180"}
+          y="186"
           textAnchor="middle"
           dominantBaseline="central"
           fill={palette.ink}
           initial={false}
           animate={
-            isActive
-              ? { opacity: hasPhoto ? 0.16 : 0.22, scale: 1.02 }
-              : { opacity: hasPhoto ? 0 : 0.12, scale: 0.96 }
+            showingPhoto
+              ? { opacity: 0, scale: 0.94 }
+              : isActive
+                ? { opacity: 0.22, scale: 1.03 }
+                : { opacity: 0.15, scale: 1 }
           }
-          transition={{ duration: 0.62, ease: EASE_SILK }}
+          transition={{ duration: 0.55, ease: EASE_SILK }}
           style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          className="font-display text-[94px] font-extrabold tracking-[-0.04em]"
+          className="font-display text-[108px] font-extrabold tracking-[-0.04em]"
         >
           {initials}
         </motion.text>
       </svg>
 
-      {/* High-resolution crisp Circular Member Portrait (strictly above animation layer at z-20) */}
-      <div className="relative z-20 flex flex-1 items-center justify-center">
-        {hasPhoto ? (
-          <div className="h-40 w-40 overflow-hidden rounded-full bg-white shadow-[0_14px_30px_-12px_rgba(75,1,24,0.28)] [transform:translateZ(0)] sm:h-44 sm:w-44">
-            <motion.img
-              src={member.avatarUrl}
-              alt={member.name}
-              loading="eager"
-              decoding="sync"
-              animate={{ scale: isActive ? 1.04 : 1 }}
-              transition={{ duration: 0.68, ease: EASE_SILK }}
-              className="size-full object-cover object-top"
-            />
-          </div>
-        ) : (
-          <div
-            style={{ borderColor: palette.iconBorder }}
-            className="flex h-40 w-40 items-center justify-center rounded-full border sm:h-44 sm:w-44"
-          >
-            <span className="font-display text-4xl font-extrabold tracking-[-0.03em] opacity-40">
-              {initials}
-            </span>
-          </div>
-        )}
-      </div>
-
       {/* Bottom: Role ABOVE, Name BELOW, and 3 Circular Social Icons (GitHub / LinkedIn / Portfolio) */}
-      <div className="relative z-10 text-center">
+      <div className="relative z-20 text-center">
         <p
-          className="font-heading text-[11px] font-bold uppercase tracking-[0.14em]"
-          style={{ color: palette.role }}
+          className="font-heading text-[11px] font-bold uppercase tracking-[0.14em] transition-colors duration-400"
+          style={{ color: roleInk }}
         >
           {member.role}
         </p>
