@@ -212,8 +212,9 @@ export const MOCK_MEMBERS: MemberItem[] = [
     role: "President",
     department: "Core Team",
     bio: "Founder and President of HODOS LAB, driving student-industry bridges and hands-on technical culture.",
+    avatarUrl: "/images/members/bandar-khaled.jpg",
     githubUrl: "https://github.com/bandarbwz",
-    linkedinUrl: "https://linkedin.com",
+    linkedinUrl: "https://www.linkedin.com/in/bandarbawazir/",
     isFeatured: true,
   },
   {

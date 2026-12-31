@@ -147,55 +147,39 @@ function TeamMemberCard({
       transition={{ duration: 0.56, ease: EASE_SILK }}
       style={{
         backgroundColor: palette.bg,
-        color: hasPhoto ? "#FEE7D1" : palette.ink,
+        color: palette.ink,
         zIndex: isActive ? 10 : 1,
+        boxShadow: isActive
+          ? "0 26px 52px -16px rgba(18, 0, 6, 0.52)"
+          : "0 8px 24px -18px rgba(18, 0, 6, 0.2)",
       }}
-      className="relative flex h-[420px] w-[290px] shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-[1.35rem] p-7 will-change-transform sm:h-[438px] sm:w-[316px]"
+      className="relative flex h-[420px] w-[290px] shrink-0 cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[1.35rem] px-7 pt-11 pb-8 will-change-transform sm:h-[438px] sm:w-[316px]"
     >
-      {/* Full-bleed Portrait Photo (ready for member photos) */}
-      {hasPhoto && (
-        <>
-          <motion.img
-            src={member.avatarUrl}
-            alt={member.name}
-            animate={{ scale: isActive ? 1.04 : 1 }}
-            transition={{ duration: 0.78, ease: EASE_SILK }}
-            className="pointer-events-none absolute inset-0 size-full object-cover object-top"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2B0912]/88 via-[#2B0912]/22 to-transparent"
-          />
-        </>
-      )}
-
-      {/* HODOS Equilateral Triangle Mosaic Animation (calm & smooth) */}
+      {/* HODOS Equilateral Triangle Mosaic + Monogram Initials (appear smoothly on hover/select) */}
       <svg
         viewBox="0 0 340 438"
         preserveAspectRatio="none"
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 size-full"
       >
-        {!hasPhoto && (
-          <g stroke={palette.facet} strokeOpacity="0.08" strokeWidth="1" fill="none">
-            <path d="M0 146 H340 M0 292 H340 M170 0 L0 292 M340 0 L85 438 M170 0 L340 292 M0 146 L255 438" />
-          </g>
-        )}
+        <g stroke={palette.facet} strokeOpacity="0.06" strokeWidth="1" fill="none">
+          <path d="M0 146 H340 M0 292 H340 M170 0 L0 292 M340 0 L85 438 M170 0 L340 292 M0 146 L255 438" />
+        </g>
 
         {TRIANGLE_FACETS.map((facet, i) => (
           <motion.polygon
             key={i}
             points={facet.points}
-            fill={hasPhoto ? "#FEE7D1" : palette.facet}
-            stroke={hasPhoto ? "#FEE7D1" : palette.facet}
+            fill={palette.facet}
+            stroke={palette.facet}
             strokeWidth="0.8"
             initial={false}
             animate={
               isActive
                 ? {
-                    opacity: hasPhoto ? facet.tint * 0.36 : 1,
-                    fillOpacity: hasPhoto ? facet.tint * 0.36 : facet.tint * 0.72,
-                    strokeOpacity: hasPhoto ? 0.18 : 0.12,
+                    opacity: 1,
+                    fillOpacity: facet.tint * 0.72,
+                    strokeOpacity: 0.12,
                   }
                 : {
                     opacity: 0,
@@ -211,45 +195,56 @@ function TeamMemberCard({
           />
         ))}
 
-        {/* Clean fallback geometric monogram when no photo is uploaded yet */}
-        {!hasPhoto && (
-          <motion.g
-            initial={false}
-            animate={
-              isActive
-                ? { opacity: 1, scale: 1.03 }
-                : { opacity: 0.78, scale: 1 }
-            }
-            transition={{ duration: 0.65, ease: EASE_SILK }}
-            style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          >
-            <polygon
-              points="170,112 244,244 96,244"
-              fill="none"
-              stroke={palette.ink}
-              strokeOpacity={isActive ? 0.24 : 0.14}
-              strokeWidth="2"
-            />
-            <text
-              x="170"
-              y="202"
-              textAnchor="middle"
-              dominantBaseline="central"
-              fill={palette.ink}
-              fillOpacity={isActive ? 0.26 : 0.16}
-              className="font-display text-[88px] font-extrabold tracking-[-0.04em]"
-            >
-              {initials}
-            </text>
-          </motion.g>
-        )}
+        {/* Initials monogram (BK, AY, etc.) gently fades in on hover/select */}
+        <motion.text
+          x="170"
+          y="224"
+          textAnchor="middle"
+          dominantBaseline="central"
+          fill={palette.ink}
+          initial={false}
+          animate={
+            isActive
+              ? { opacity: hasPhoto ? 0.16 : 0.24, scale: 1.03 }
+              : { opacity: hasPhoto ? 0 : 0.14, scale: 0.96 }
+          }
+          transition={{ duration: 0.65, ease: EASE_SILK }}
+          style={{ transformBox: "fill-box", transformOrigin: "center" }}
+          className="font-display text-[112px] font-extrabold tracking-[-0.04em]"
+        >
+          {initials}
+        </motion.text>
       </svg>
+
+      {/* Clean Circular Member Portrait (nothing cluttered on the sides) */}
+      <div className="relative z-10 flex flex-1 items-center justify-center">
+        {hasPhoto ? (
+          <div className="h-40 w-40 overflow-hidden rounded-full bg-white shadow-[0_12px_28px_-12px_rgba(75,1,24,0.28)] sm:h-44 sm:w-44">
+            <motion.img
+              src={member.avatarUrl}
+              alt={member.name}
+              animate={{ scale: isActive ? 1.05 : 1 }}
+              transition={{ duration: 0.68, ease: EASE_SILK }}
+              className="size-full object-cover object-top"
+            />
+          </div>
+        ) : (
+          <div
+            style={{ borderColor: palette.iconBorder }}
+            className="flex h-40 w-40 items-center justify-center rounded-full border sm:h-44 sm:w-44"
+          >
+            <span className="font-display text-4xl font-extrabold tracking-[-0.03em] opacity-40">
+              {initials}
+            </span>
+          </div>
+        )}
+      </div>
 
       {/* Bottom: Role ABOVE, Name BELOW, and 3 Circular Social Icons (GitHub / LinkedIn / Portfolio) */}
       <div className="relative z-10 text-center">
         <p
           className="font-heading text-[11px] font-bold uppercase tracking-[0.14em]"
-          style={{ color: hasPhoto ? "rgba(254,231,209,0.88)" : palette.role }}
+          style={{ color: palette.role }}
         >
           {member.role}
         </p>
