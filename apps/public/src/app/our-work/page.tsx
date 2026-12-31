@@ -16,8 +16,14 @@
  */
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -28,6 +34,7 @@ import {
   X,
 } from "lucide-react";
 import { AboutTriangleBackdrop } from "@/components/sections/about/AboutShowcaseSection";
+import { HeroTriangleGrid } from "@/components/brand/HeroTriangleGrid";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import {
   ReadingMorphCard,
@@ -446,9 +453,46 @@ export default function OurWorkPage() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null,
   );
+  const topWrapRef = useRef<HTMLDivElement>(null);
+  const projectsRef = useRef<HTMLElement>(null);
 
   const achievements = getPublicAchievements();
   const projects = getPublicProjects();
+
+  // Exact /about page-over-page recede on Sheet 1 (Achievements) as Sheet 2 (Projects) slides over it
+  const { scrollYProgress: topProgress } = useScroll({
+    target: topWrapRef,
+    offset: ["start start", "end start"],
+  });
+  const smoothTop = useSpring(topProgress, {
+    stiffness: 110,
+    damping: 26,
+    mass: 0.45,
+  });
+  const heroScale = useTransform(smoothTop, [0, 1], [1, 0.92]);
+  const heroOpacity = useTransform(smoothTop, [0, 0.72, 0.96], [1, 0.72, 0]);
+  const heroRadius = useTransform(smoothTop, [0, 0.6], ["0rem", "3rem"]);
+
+  // Exact /about rounded Deep Burgundy sheet morph on Sheet 2 (Projects)
+  const { scrollYProgress: spanProgress } = useScroll({
+    target: projectsRef,
+    offset: ["start end", "end start"],
+  });
+  const smoothSpan = useSpring(spanProgress, {
+    stiffness: 100,
+    damping: 26,
+    mass: 0.45,
+  });
+  const outerScale = useTransform(
+    smoothSpan,
+    [0, 0.25, 0.75, 1],
+    [0.955, 1, 1, 0.975],
+  );
+  const outerRadius = useTransform(
+    smoothSpan,
+    [0, 0.25, 0.75, 1],
+    ["3.5rem", "0rem", "0rem", "3.5rem"],
+  );
 
   const openAchievementLink = (id: string) => {
     const url = ACHIEVEMENT_LINKS[id];
@@ -462,7 +506,7 @@ export default function OurWorkPage() {
       data-light-nav-surface="true"
       className="relative min-h-svh overflow-x-clip bg-[#F5F0E7]"
     >
-      {/* Seamless Full-Page Equilateral Triangle Backdrop behind BOTH sections */}
+      {/* Seamless Full-Page Equilateral Triangle Backdrop */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
@@ -471,163 +515,192 @@ export default function OurWorkPage() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,240,231,0.52)_0%,rgba(245,240,231,0.12)_65%,transparent_100%)]" />
       </div>
 
-      {/* 1. HODOS ACHIEVEMENTS FIRST — matching heading size & generous spacing below */}
-      <section className="relative z-10 mx-auto max-w-[1320px] px-5 pt-32 pb-24 sm:px-8 sm:pt-36 sm:pb-32">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: EASE_CALM }}
-          className="text-center"
-        >
-          <h1 className="font-display text-[clamp(2rem,4.5vw,3.5rem)] font-extrabold uppercase leading-[1] tracking-[-0.03em]">
-            <span className="group/heading inline-flex flex-wrap items-center justify-center gap-x-[0.22em]">
-              <span className="text-[#4B0118]">
-                <SplitRollWord word="HODOS" />
-              </span>
-              <span className="text-[#D56630]">
-                <SplitRollWord word="ACHIEVEMENTS" />
-              </span>
-            </span>
-          </h1>
-        </motion.div>
-
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {achievements.map((item, idx) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.55,
-                delay: idx * 0.08,
-                ease: EASE_CALM,
-              }}
-              className="flex justify-center"
-            >
-              <ReadingMorphCard
-                title={item.title}
-                author={`${item.badgeLabel ?? "Milestone"} · ${item.dateLabel}`}
-                synopsis={item.summary}
-                stats={buildAchievementStats(item)}
-                scenes={ACHIEVEMENT_MEDIA[item.id] ?? ACHIEVEMENT_MEDIA["ach-1"]}
-                resumeLabel="View Link"
-                width="100%"
-                height="440px"
-                fontHref={null}
-                onResume={() => openAchievementLink(item.id)}
-              />
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* 2. OUR PROJECTS SECOND — SAME seamless triangle backdrop & matched heading scale */}
-      <section className="relative z-10 mx-auto max-w-[1320px] px-5 pt-4 pb-28 sm:px-8 sm:pt-8 sm:pb-32">
-        <div className="text-center">
-          <h2 className="font-display text-[clamp(2rem,4.5vw,3.5rem)] font-extrabold uppercase leading-[1] tracking-[-0.03em]">
-            <span className="group/heading inline-flex flex-wrap items-center justify-center gap-x-[0.22em]">
-              <span className="text-[#4B0118]">
-                <SplitRollWord word="OUR" />
-              </span>
-              <span className="text-[#D56630]">
-                <SplitRollWord word="PROJECTS" />
-              </span>
-            </span>
-          </h2>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {projects.map((project, idx) => {
-            const cover =
-              project.coverImage ??
-              PROJECT_GALLERIES[project.id]?.[0]?.src ??
-              PROJECT_GALLERIES["pr-1"][0].src;
-
-            return (
-              <motion.article
-                key={project.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => setSelectedProject(project)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setSelectedProject(project);
-                  }
-                }}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.55,
-                  delay: idx * 0.07,
-                  ease: EASE_CALM,
-                }}
-                className="group relative flex h-[440px] cursor-pointer flex-col justify-end overflow-hidden rounded-[1.5rem] bg-[#4B0118] p-6 ring-1 ring-inset ring-[#FEE7D1]/16 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 [clip-path:inset(0_round_1.5rem)] [transform:translateZ(0)]"
+      {/* Page-over-Page Pair (exact /about scroll transition!) */}
+      <div className="relative">
+        {/* Sheet 1: Sticky Achievements Showcase (recedes smoothly beneath Sheet 2) */}
+        <div ref={topWrapRef} className="relative z-10 lg:sticky lg:top-0">
+          <motion.div
+            style={{
+              scale: heroScale,
+              opacity: heroOpacity,
+              borderRadius: heroRadius,
+            }}
+            className="origin-top overflow-hidden will-change-transform"
+          >
+            <section className="mx-auto max-w-[1320px] px-5 pt-32 pb-20 sm:px-8 sm:pt-36 sm:pb-24">
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, ease: EASE_CALM }}
+                className="text-center"
               >
-                <img
-                  src={cover}
-                  alt={project.title}
-                  className="pointer-events-none absolute inset-0 size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#4B0118]/94 via-[#4B0118]/36 to-transparent"
-                />
+                <h1 className="font-display text-[clamp(2rem,4.5vw,3.5rem)] font-extrabold uppercase leading-[1] tracking-[-0.03em]">
+                  <span className="group/heading inline-flex flex-wrap items-center justify-center gap-x-[0.22em]">
+                    <span className="text-[#4B0118]">
+                      <SplitRollWord word="HODOS" />
+                    </span>
+                    <span className="text-[#D56630]">
+                      <SplitRollWord word="ACHIEVEMENTS" />
+                    </span>
+                  </span>
+                </h1>
+              </motion.div>
 
-                <div className="relative z-10">
-                  <p className="font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-[#D56630]">
-                    {project.category}
-                  </p>
-                  <h3 className="mt-1 font-display text-xl font-extrabold leading-snug tracking-[-0.02em] text-[#FEE7D1]">
-                    {project.title}
-                  </h3>
-
-                  {/* 3 Circular Links: GitHub, LinkedIn, Site */}
-                  <div
-                    className="mt-4 flex items-center gap-2"
-                    onClick={(e) => e.stopPropagation()}
+              <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {achievements.map((item, idx) => (
+                  <motion.div
+                    key={item.id}
+                    initial={{ opacity: 0, y: 22 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.55,
+                      delay: idx * 0.08,
+                      ease: EASE_CALM,
+                    }}
+                    className="flex justify-center"
                   >
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${project.title} GitHub`}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FEE7D1]/35 bg-[#4B0118]/45 text-[#FEE7D1] backdrop-blur-md transition-colors hover:border-[#D56630] hover:bg-[#D56630]"
-                      >
-                        <Github className="h-4 w-4" />
-                      </a>
-                    )}
-                    {project.linkedinUrl && (
-                      <a
-                        href={project.linkedinUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${project.title} LinkedIn`}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FEE7D1]/35 bg-[#4B0118]/45 text-[#FEE7D1] backdrop-blur-md transition-colors hover:border-[#D56630] hover:bg-[#D56630]"
-                      >
-                        <Linkedin className="h-4 w-4" />
-                      </a>
-                    )}
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${project.title} Site`}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FEE7D1]/35 bg-[#4B0118]/45 text-[#FEE7D1] backdrop-blur-md transition-colors hover:border-[#D56630] hover:bg-[#D56630]"
-                      >
-                        <Globe className="h-4 w-4" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </motion.article>
-            );
-          })}
+                    <ReadingMorphCard
+                      title={item.title}
+                      author={`${item.badgeLabel ?? "Milestone"} · ${item.dateLabel}`}
+                      synopsis={item.summary}
+                      stats={buildAchievementStats(item)}
+                      scenes={ACHIEVEMENT_MEDIA[item.id] ?? ACHIEVEMENT_MEDIA["ach-1"]}
+                      resumeLabel="View Link"
+                      width="100%"
+                      height="440px"
+                      fontHref={null}
+                      onResume={() => openAchievementLink(item.id)}
+                    />
+                  </motion.div>
+                ))}
+              </div>
+            </section>
+          </motion.div>
         </div>
-      </section>
+
+        {/* Sheet 2: Deep Burgundy OUR PROJECTS Sheet (exact /about colors + page-over-page rise) */}
+        <section
+          ref={projectsRef}
+          className="relative z-30 scroll-mt-12 overflow-x-clip bg-transparent pt-10 pb-0 sm:pt-14 sm:pb-0"
+        >
+          <motion.div
+            data-dark-nav-surface="true"
+            style={{ scale: outerScale, borderRadius: outerRadius }}
+            className="relative overflow-hidden bg-[#4B0118] pt-20 pb-24 shadow-[0_-28px_70px_-28px_rgba(75,1,24,0.45)] will-change-transform sm:pt-24 sm:pb-28"
+          >
+            {/* Exact /about & Home Hero Deep Burgundy Triangle Lattice */}
+            <HeroTriangleGrid interactive={false} />
+
+            <div className="relative z-10 mx-auto max-w-[1260px] px-5 sm:px-8">
+              <div className="text-center">
+                <h2 className="font-display text-[clamp(2rem,4.5vw,3.5rem)] font-extrabold uppercase leading-[1] tracking-[-0.03em]">
+                  <span className="group/heading inline-flex flex-wrap items-center justify-center gap-x-[0.22em]">
+                    <span className="text-[#FEE7D1]">
+                      <SplitRollWord word="OUR" />
+                    </span>
+                    <span className="text-[#D56630]">
+                      <SplitRollWord word="PROJECTS" />
+                    </span>
+                  </span>
+                </h2>
+              </div>
+
+              {/* Landscape Rectangular Project Cards matching SkillProof reference (~396 × 336px) */}
+              <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {projects.map((project, idx) => {
+                  const cover =
+                    project.coverImage ??
+                    PROJECT_GALLERIES[project.id]?.[0]?.src ??
+                    PROJECT_GALLERIES["pr-1"][0].src;
+
+                  return (
+                    <motion.article
+                      key={project.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setSelectedProject(project)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedProject(project);
+                        }
+                      }}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{
+                        duration: 0.55,
+                        delay: idx * 0.07,
+                        ease: EASE_CALM,
+                      }}
+                      className="group relative flex aspect-[1.18/1] w-full cursor-pointer flex-col justify-end overflow-hidden rounded-[1.5rem] bg-[#4B0118] p-6 ring-1 ring-inset ring-[#FEE7D1]/18 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 [clip-path:inset(0_round_1.5rem)] [transform:translateZ(0)]"
+                    >
+                      <img
+                        src={cover}
+                        alt={project.title}
+                        className="pointer-events-none absolute inset-0 size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#4B0118]/94 via-[#4B0118]/36 to-transparent"
+                      />
+
+                      <div className="relative z-10">
+                        <p className="font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-[#D56630]">
+                          {project.category}
+                        </p>
+                        <h3 className="mt-1 font-display text-xl font-extrabold leading-snug tracking-[-0.02em] text-[#FEE7D1]">
+                          {project.title}
+                        </h3>
+
+                        {/* 3 Circular Links: GitHub, LinkedIn, Site */}
+                        <div
+                          className="mt-4 flex items-center gap-2"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {project.githubUrl && (
+                            <a
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`${project.title} GitHub`}
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FEE7D1]/35 bg-[#4B0118]/45 text-[#FEE7D1] backdrop-blur-md transition-colors hover:border-[#D56630] hover:bg-[#D56630]"
+                            >
+                              <Github className="h-4 w-4" />
+                            </a>
+                          )}
+                          {project.linkedinUrl && (
+                            <a
+                              href={project.linkedinUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`${project.title} LinkedIn`}
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FEE7D1]/35 bg-[#4B0118]/45 text-[#FEE7D1] backdrop-blur-md transition-colors hover:border-[#D56630] hover:bg-[#D56630]"
+                            >
+                              <Linkedin className="h-4 w-4" />
+                            </a>
+                          )}
+                          {project.liveUrl && (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`${project.title} Site`}
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FEE7D1]/35 bg-[#4B0118]/45 text-[#FEE7D1] backdrop-blur-md transition-colors hover:border-[#D56630] hover:bg-[#D56630]"
+                            >
+                              <Globe className="h-4 w-4" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </motion.article>
+                  );
+                })}
+              </div>
+            </div>
+          </motion.div>
+        </section>
+      </div>
 
       {/* Project Detail Modal with Multi-Image Carousel */}
       <ProjectDetailModal
