@@ -49,6 +49,7 @@ export interface ProjectBuilder {
   avatarUrl?: string;
   githubUrl?: string;
   linkedinUrl?: string;
+  portfolioUrl?: string;
 }
 
 /**
