@@ -100,7 +100,10 @@ export function Navbar() {
       const vh = window.innerHeight || 900;
       let isLight = false;
       if (pathname !== "/") {
-        isLight = window.scrollY > 240;
+        const startsLight = Boolean(
+          document.querySelector('[data-light-nav-surface="true"]'),
+        );
+        isLight = startsLight || window.scrollY > 240;
       } else {
         const runwayTotal = Math.max(1, vh * 0.9);
         const p = Math.min(1, Math.max(0, window.scrollY / runwayTotal));
