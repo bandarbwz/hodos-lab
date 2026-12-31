@@ -110,8 +110,8 @@ function TeamMemberCard({
         ? -12
         : 12;
 
-  const iconColor = hasPhoto ? "#FEE7D1" : palette.ink;
-  const iconBorder = hasPhoto ? "rgba(254,231,209,0.42)" : palette.iconBorder;
+  const iconColor = palette.ink;
+  const iconBorder = palette.iconBorder;
 
   const socialItems = [
     {
@@ -198,19 +198,19 @@ function TeamMemberCard({
         {/* Initials monogram (BK, AY, etc.) gently fades in on hover/select */}
         <motion.text
           x="170"
-          y="224"
+          y={hasPhoto ? "274" : "180"}
           textAnchor="middle"
           dominantBaseline="central"
           fill={palette.ink}
           initial={false}
           animate={
             isActive
-              ? { opacity: hasPhoto ? 0.16 : 0.24, scale: 1.03 }
-              : { opacity: hasPhoto ? 0 : 0.14, scale: 0.96 }
+              ? { opacity: hasPhoto ? 0.14 : 0.22, scale: 1.03 }
+              : { opacity: hasPhoto ? 0 : 0.12, scale: 0.96 }
           }
           transition={{ duration: 0.65, ease: EASE_SILK }}
           style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          className="font-display text-[112px] font-extrabold tracking-[-0.04em]"
+          className="font-display text-[92px] font-extrabold tracking-[-0.04em]"
         >
           {initials}
         </motion.text>
