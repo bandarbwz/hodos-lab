@@ -162,14 +162,14 @@ function TeamMemberCard({
       }}
       transition={{ duration: 0.56, ease: EASE_SILK }}
       style={{
-        backgroundColor: palette.bg,
+        backgroundColor: hasPhoto ? "#4B0118" : palette.bg,
         color: textInk,
         zIndex: isActive ? 10 : 1,
         boxShadow: isActive
           ? "0 26px 52px -16px rgba(18, 0, 6, 0.52)"
           : "0 8px 24px -18px rgba(18, 0, 6, 0.2)",
       }}
-      className="relative flex h-[420px] w-[290px] shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-[1.35rem] p-7 transition-colors duration-500 will-change-transform sm:h-[438px] sm:w-[316px]"
+      className="relative flex h-[420px] w-[290px] shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-[1.35rem] p-7 ring-1 ring-inset ring-[#FEE7D1]/16 transition-colors duration-500 will-change-transform [clip-path:inset(0_round_1.35rem)] [transform:translateZ(0)] sm:h-[438px] sm:w-[316px]"
     >
       {/* Full-bleed Member Photo ALWAYS visible & ultra-sharp */}
       {hasPhoto && (
