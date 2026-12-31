@@ -24,6 +24,7 @@ import {
 } from "motion/react";
 import { ArrowLeft, ArrowRight, Github, Linkedin } from "lucide-react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
+import { HodosButton } from "@/components/shared/HodosButton";
 import type { MemberDepartment, MemberItem } from "@hodos/shared";
 
 const DEPARTMENTS: Array<"All" | MemberDepartment> = [
@@ -321,7 +322,7 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
       <motion.div
         data-dark-nav-surface="true"
         style={{ scale: outerScale, borderRadius: outerRadius }}
-        className="relative overflow-hidden bg-[#2B0912] py-20 will-change-transform sm:py-28"
+        className="relative overflow-hidden bg-[#2B0912] pt-20 pb-20 shadow-[0_-28px_70px_-28px_rgba(43,9,18,0.45)] will-change-transform sm:pt-28 sm:pb-24"
       >
         {/* Subtle equilateral triangle lattice etched into the dark stage */}
         <svg
@@ -404,20 +405,22 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
                   <SplitRollWord word="LAB" useLogoA />
                 </span>
 
-                {/* Continuously levitating HODOS Λ badge (mirrors Ordix's 10s levitate mark) */}
+                {/* Continuously levitating custom HODOS builder character (blends seamlessly on #2B0912, zero text overlap) */}
                 <motion.span
                   aria-hidden="true"
-                  animate={{ y: [0, -10, 0], rotate: [-2, 3, -2] }}
+                  animate={{ y: [0, -14, 0], rotate: [-1.2, 1.2, -1.2] }}
                   transition={{
-                    duration: 8,
+                    duration: 7.5,
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}
-                  className="pointer-events-none absolute -right-28 top-1/2 hidden h-20 w-20 -translate-y-1/2 items-center justify-center rounded-2xl border border-[#FEE7D1]/25 bg-[#4B0118]/90 text-[#FEE7D1] shadow-[0_22px_45px_-16px_rgba(0,0,0,0.45)] backdrop-blur-md xl:flex"
+                  className="pointer-events-none absolute -right-56 top-1/2 z-0 hidden w-[260px] -translate-y-1/2 select-none mix-blend-lighten lg:block xl:-right-72 xl:w-[300px]"
                 >
-                  <svg viewBox="0 0 100 100" className="h-9 w-9" fill="currentColor">
-                    <path d="M 41 4 L 59 4 L 98 98 L 76 98 L 50 32 L 24 98 L 2 98 Z" />
-                  </svg>
+                  <img
+                    src="/images/hodos-builder-levitate.jpg"
+                    alt=""
+                    className="h-auto w-full object-contain"
+                  />
                 </motion.span>
               </h2>
             </motion.div>
@@ -500,6 +503,24 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
             ))}
           </AnimatePresence>
         </div>
+
+        {/* Bottom JOIN US CTA (Ordix prefooter-button spirit in HODOS LAB style) */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.65, ease: EASE_SPRING_MINI }}
+          className="relative z-10 mt-10 flex flex-col items-center justify-center px-6 text-center"
+        >
+          <div className="rounded-full border border-[#FEE7D1]/18 bg-[#4B0118]/55 px-9 py-4 backdrop-blur-md transition-colors duration-300 hover:border-[#D88A4B]/60">
+            <HodosButton
+              href="/get-involved"
+              label="Join Us"
+              pageTitle="GET INVOLVED"
+              variant="dark"
+            />
+          </div>
+        </motion.div>
       </motion.div>
     </section>
   );
