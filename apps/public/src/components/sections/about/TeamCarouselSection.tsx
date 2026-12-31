@@ -57,21 +57,33 @@ const CARD_PALETTES = [
   { bg: "#A2432D", ink: "#FEE7D1", role: "rgba(254,231,209,0.86)", iconBorder: "rgba(254,231,209,0.42)", iconHoverBg: "rgba(254,231,209,0.15)", facet: "#FEE7D1" },
 ];
 
-/** Staggered equilateral triangle mosaic facets covering the 340×438 card canvas */
+/** Mathematically true equilateral triangle lattice (side = 116px, height = 100.46px) centered on 340×438 */
 const TRIANGLE_FACETS = [
-  { points: "0,0 170,0 85,146", delay: 0.04, tint: 0.13 },
-  { points: "170,0 340,0 255,146", delay: 0.11, tint: 0.09 },
-  { points: "85,146 170,0 255,146", delay: 0.0, tint: 0.18 },
-  { points: "0,0 85,146 0,292", delay: 0.17, tint: 0.07 },
-  { points: "0,292 85,146 170,292", delay: 0.09, tint: 0.14 },
-  { points: "85,146 255,146 170,292", delay: 0.06, tint: 0.2 },
-  { points: "255,146 340,0 340,292", delay: 0.19, tint: 0.08 },
-  { points: "170,292 255,146 340,292", delay: 0.13, tint: 0.14 },
-  { points: "0,292 170,292 85,438", delay: 0.15, tint: 0.16 },
-  { points: "0,292 85,438 0,438", delay: 0.23, tint: 0.1 },
-  { points: "85,438 170,292 255,438", delay: 0.08, tint: 0.12 },
-  { points: "170,292 340,292 255,438", delay: 0.14, tint: 0.15 },
-  { points: "255,438 340,292 340,438", delay: 0.21, tint: 0.09 },
+  // Row 1 (top)
+  { points: "-28,100.5 30,0 88,100.5", delay: 0.04, tint: 0.1 },
+  { points: "30,0 146,0 88,100.5", delay: 0.09, tint: 0.07 },
+  { points: "88,100.5 146,0 204,100.5", delay: 0.0, tint: 0.13 },
+  { points: "146,0 262,0 204,100.5", delay: 0.07, tint: 0.08 },
+  { points: "204,100.5 262,0 320,100.5", delay: 0.05, tint: 0.11 },
+  { points: "262,0 378,0 320,100.5", delay: 0.12, tint: 0.06 },
+  // Row 2
+  { points: "-28,100.5 88,100.5 30,200.9", delay: 0.14, tint: 0.07 },
+  { points: "30,200.9 88,100.5 146,200.9", delay: 0.03, tint: 0.12 },
+  { points: "88,100.5 204,100.5 146,200.9", delay: 0.02, tint: 0.15 },
+  { points: "146,200.9 204,100.5 262,200.9", delay: 0.06, tint: 0.11 },
+  { points: "204,100.5 320,100.5 262,200.9", delay: 0.1, tint: 0.09 },
+  { points: "262,200.9 320,100.5 378,200.9", delay: 0.16, tint: 0.06 },
+  // Row 3
+  { points: "-28,301.4 30,200.9 88,301.4", delay: 0.18, tint: 0.08 },
+  { points: "30,200.9 146,200.9 88,301.4", delay: 0.08, tint: 0.1 },
+  { points: "88,301.4 146,200.9 204,301.4", delay: 0.04, tint: 0.14 },
+  { points: "146,200.9 262,200.9 204,301.4", delay: 0.11, tint: 0.09 },
+  { points: "204,301.4 262,200.9 320,301.4", delay: 0.15, tint: 0.12 },
+  // Row 4 (bottom)
+  { points: "30,401.8 88,301.4 146,401.8", delay: 0.2, tint: 0.07 },
+  { points: "88,301.4 204,301.4 146,401.8", delay: 0.13, tint: 0.1 },
+  { points: "146,401.8 204,301.4 262,401.8", delay: 0.17, tint: 0.08 },
+  { points: "204,301.4 320,301.4 262,401.8", delay: 0.22, tint: 0.06 },
 ] as const;
 
 const EASE_SILK: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -155,16 +167,33 @@ function TeamMemberCard({
       }}
       className="relative flex h-[420px] w-[290px] shrink-0 cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[1.35rem] px-7 pt-11 pb-8 will-change-transform sm:h-[438px] sm:w-[316px]"
     >
-      {/* HODOS Equilateral Triangle Mosaic + Monogram Initials (appear smoothly on hover/select) */}
+      {/* Crisp distortion-free equilateral triangle layer STRICTLY BEHIND portrait (z-0) */}
       <svg
         viewBox="0 0 340 438"
-        preserveAspectRatio="none"
+        preserveAspectRatio="xMidYMid slice"
+        shapeRendering="geometricPrecision"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 size-full"
+        className="pointer-events-none absolute inset-0 z-0 size-full"
       >
-        <g stroke={palette.facet} strokeOpacity="0.06" strokeWidth="1" fill="none">
-          <path d="M0 146 H340 M0 292 H340 M170 0 L0 292 M340 0 L85 438 M170 0 L340 292 M0 146 L255 438" />
-        </g>
+        <defs>
+          <pattern
+            id={`card-lattice-${member.id}`}
+            width="58"
+            height="50.23"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 0 50.23 L 29 0 L 58 50.23 M 0 0 L 58 0 M 0 50.23 L 58 50.23"
+              fill="none"
+              stroke={palette.facet}
+              strokeOpacity="0.065"
+              strokeWidth="0.75"
+              vectorEffect="non-scaling-stroke"
+            />
+          </pattern>
+        </defs>
+
+        <rect width="340" height="438" fill={`url(#card-lattice-${member.id})`} />
 
         {TRIANGLE_FACETS.map((facet, i) => (
           <motion.polygon
@@ -172,14 +201,15 @@ function TeamMemberCard({
             points={facet.points}
             fill={palette.facet}
             stroke={palette.facet}
-            strokeWidth="0.8"
+            strokeWidth="0.6"
+            vectorEffect="non-scaling-stroke"
             initial={false}
             animate={
               isActive
                 ? {
                     opacity: 1,
                     fillOpacity: facet.tint * 0.72,
-                    strokeOpacity: 0.12,
+                    strokeOpacity: 0.11,
                   }
                 : {
                     opacity: 0,
@@ -188,14 +218,14 @@ function TeamMemberCard({
                   }
             }
             transition={{
-              duration: isActive ? 0.72 : 0.48,
-              delay: isActive ? facet.delay : (TRIANGLE_FACETS.length - i) * 0.018,
+              duration: isActive ? 0.68 : 0.45,
+              delay: isActive ? facet.delay : (TRIANGLE_FACETS.length - i) * 0.012,
               ease: EASE_SILK,
             }}
           />
         ))}
 
-        {/* Initials monogram (BK, AY, etc.) gently fades in on hover/select */}
+        {/* Proportionally crisp monogram initials (BK, AY, etc.) behind portrait & above triangles */}
         <motion.text
           x="170"
           y={hasPhoto ? "274" : "180"}
@@ -205,25 +235,27 @@ function TeamMemberCard({
           initial={false}
           animate={
             isActive
-              ? { opacity: hasPhoto ? 0.14 : 0.22, scale: 1.03 }
+              ? { opacity: hasPhoto ? 0.16 : 0.22, scale: 1.02 }
               : { opacity: hasPhoto ? 0 : 0.12, scale: 0.96 }
           }
-          transition={{ duration: 0.65, ease: EASE_SILK }}
+          transition={{ duration: 0.62, ease: EASE_SILK }}
           style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          className="font-display text-[92px] font-extrabold tracking-[-0.04em]"
+          className="font-display text-[94px] font-extrabold tracking-[-0.04em]"
         >
           {initials}
         </motion.text>
       </svg>
 
-      {/* Clean Circular Member Portrait (nothing cluttered on the sides) */}
-      <div className="relative z-10 flex flex-1 items-center justify-center">
+      {/* High-resolution crisp Circular Member Portrait (strictly above animation layer at z-20) */}
+      <div className="relative z-20 flex flex-1 items-center justify-center">
         {hasPhoto ? (
-          <div className="h-40 w-40 overflow-hidden rounded-full bg-white shadow-[0_12px_28px_-12px_rgba(75,1,24,0.28)] sm:h-44 sm:w-44">
+          <div className="h-40 w-40 overflow-hidden rounded-full bg-white shadow-[0_14px_30px_-12px_rgba(75,1,24,0.28)] [transform:translateZ(0)] sm:h-44 sm:w-44">
             <motion.img
               src={member.avatarUrl}
               alt={member.name}
-              animate={{ scale: isActive ? 1.05 : 1 }}
+              loading="eager"
+              decoding="sync"
+              animate={{ scale: isActive ? 1.04 : 1 }}
               transition={{ duration: 0.68, ease: EASE_SILK }}
               className="size-full object-cover object-top"
             />
