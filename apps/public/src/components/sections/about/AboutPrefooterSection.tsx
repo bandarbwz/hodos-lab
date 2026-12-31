@@ -1,30 +1,55 @@
 /**
  * @file apps/public/src/components/sections/about/AboutPrefooterSection.tsx
  * @description
- * Ordix-inspired prefooter reveal section sitting flush beneath the dark
- * rounded bottom edge of `TeamCarouselSection`:
- *   1. Transparent editorial HODOS builder character (`hodos-character-hanging.png`)
- *      is anchored at `top: -18px` (`z-40`) so his raised curled fist physically
- *      grips the dark `#2B0912` rounded bottom edge of the section above.
- *   2. Continuous scroll-linked spring choreography (`useScroll` + `useSpring`)
- *      releases his grip, smoothly drops him down (`0px -> 82px`), cross-morphs
- *      seamlessly into his confident standing pose (`hodos-character-standing.png`)
- *      with squash-and-stretch impact, and lands his shoes directly on top of
- *      the `JOIN US` pill button — triggering a physical cushion dip on the button.
- *   3. `JOIN US` pill CTA features Ordix's elastic squeeze, rising cream dome,
- *      dual rolling label, and copper SVG burst lines on hover.
+ * True 7-frame 2D cel-animation prefooter inspired by Ordix (`#prefooter-guy`),
+ * adapted 100% to HODOS LAB's visual identity (ZERO opacity crossfade):
+ *   - Frame 1 (`hodos-anim-1.png`): Curled fist physically grips the dark
+ *     `#2B0912` rounded bottom edge of `TeamCarouselSection` (`top: -16px`, `z-40`).
+ *   - On downward scroll into view, plays the timed 7-frame 2D drop sequence:
+ *     1. Grip edge -> 2. Fingers open & release -> 3. Mid-air tucked jump/fall
+ *     (tie & blazer flying) -> 4. Pre-landing reach -> 5. Deep squash-landing
+ *     crouch right on top of `JOIN US` (triggering a physical button dip) ->
+ *     6. Rising up swinging hand to hip -> 7. Standing tall & confident.
+ *   - Scrolling back up above the section resets cleanly to Frame 1 (gripping).
+ *   - `JOIN US` pill CTA replicates Ordix's elastic squeeze, rising cream dome,
+ *     dual rolling label, and copper SVG burst lines on hover.
  */
 "use client";
 
-import React, { useRef, useState } from "react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { usePageTransition } from "@/components/layout/TransitionProvider";
+
+const ANIM_FRAMES = [
+  "/images/hodos-anim-1.png", // 0: Hanging & gripping dark page edge
+  "/images/hodos-anim-2.png", // 1: Fingers open & release
+  "/images/hodos-anim-3.png", // 2: Mid-air tucked drop (tie & blazer swept up)
+  "/images/hodos-anim-4.png", // 3: Legs extending down pre-landing
+  "/images/hodos-anim-5.png", // 4: Deep squash-landing crouch on JOIN US
+  "/images/hodos-anim-6.png", // 5: Rising up, left hand swinging to hip
+  "/images/hodos-anim-7.png", // 6: Standing proud, hand on hip
+] as const;
+
+/** Exact vertical offset (px) and subtle body tilt per animation frame */
+const FRAME_PHYSICS = [
+  { y: 0, rotate: 0 },     // Frame 1: Gripping dark bottom edge
+  { y: 6, rotate: 1.5 },   // Frame 2: Release
+  { y: 36, rotate: -3.5 }, // Frame 3: Mid-air drop
+  { y: 64, rotate: 1.5 },  // Frame 4: Pre-landing
+  { y: 76, rotate: 0 },    // Frame 5: Squash landing impact on JOIN US
+  { y: 76, rotate: 0 },    // Frame 6: Rising up
+  { y: 76, rotate: 0 },    // Frame 7: Standing tall
+] as const;
+
+/** Timed cel-animation playback schedule (ms from drop trigger) */
+const PLAYBACK_SCHEDULE: Array<{ frame: number; delayMs: number }> = [
+  { frame: 1, delayMs: 0 },
+  { frame: 2, delayMs: 110 },
+  { frame: 3, delayMs: 240 },
+  { frame: 4, delayMs: 360 },
+  { frame: 5, delayMs: 530 },
+  { frame: 6, delayMs: 670 },
+];
 
 /** Ordix-style burst lines flanking the JOIN US pill CTA */
 function BurstLines({
@@ -78,79 +103,81 @@ function BurstLines({
 
 export function AboutPrefooterSection() {
   const stageRef = useRef<HTMLElement>(null);
-  const [ctaHovered, setCtaHovered] = useState(false);
+  const lastScrollY = useRef(0);
+  const hasPlayedRef = useRef(false);
+  const timersRef = useRef<number[]>([]);
   const prefersReducedMotion = useReducedMotion();
+  const [frameIdx, setFrameIdx] = useState(0);
+  const [ctaHovered, setCtaHovered] = useState(false);
   const { navigateWithTransition } = usePageTransition();
 
-  // Continuous scroll-linked choreography from the moment the dark edge enters view
-  // until the prefooter stage settles centered in the viewport
-  const { scrollYProgress } = useScroll({
-    target: stageRef,
-    offset: ["start 92%", "end 88%"],
-  });
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setFrameIdx(6);
+      hasPlayedRef.current = true;
+      return;
+    }
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 115,
-    damping: 22,
-    mass: 0.55,
-  });
+    lastScrollY.current = window.scrollY;
 
-  // Vertical descent: locked gripping the dark bottom edge (0px) -> shoes land cleanly right above JOIN US (+52px)
-  const dropY = useTransform(
-    smoothProgress,
-    [0, 0.24, 0.68, 0.78, 1],
-    prefersReducedMotion ? [52, 52, 52, 52, 52] : [0, 0, 57, 52, 52],
-  );
+    const clearTimers = () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+    };
 
-  // Subtle physical tilt during release & mid-air drop
-  const bodyRotate = useTransform(
-    smoothProgress,
-    [0, 0.18, 0.45, 0.72, 1],
-    prefersReducedMotion ? [0, 0, 0, 0, 0] : [0, 1.5, -3.5, 0, 0],
-  );
+    const playSequence = () => {
+      if (hasPlayedRef.current) return;
+      hasPlayedRef.current = true;
+      clearTimers();
+      for (const step of PLAYBACK_SCHEDULE) {
+        const id = window.setTimeout(() => {
+          setFrameIdx(step.frame);
+        }, step.delayMs);
+        timersRef.current.push(id);
+      }
+    };
 
-  // Squash & stretch on impact with the JOIN US button
-  const bodyScaleY = useTransform(
-    smoothProgress,
-    [0, 0.24, 0.52, 0.7, 0.82, 1],
-    prefersReducedMotion ? [1, 1, 1, 1, 1, 1] : [1, 1, 1.045, 0.935, 1.02, 1],
-  );
-  const bodyScaleX = useTransform(
-    smoothProgress,
-    [0, 0.24, 0.52, 0.7, 0.82, 1],
-    prefersReducedMotion ? [1, 1, 1, 1, 1, 1] : [1, 1, 0.965, 1.055, 0.985, 1],
-  );
+    const resetSequence = () => {
+      if (!hasPlayedRef.current && frameIdx === 0) return;
+      clearTimers();
+      hasPlayedRef.current = false;
+      setFrameIdx(0);
+    };
 
-  // Seamless cross-morph between hanging pose (gripping dark edge) and landed standing pose
-  const hangingOpacity = useTransform(
-    smoothProgress,
-    [0, 0.44, 0.62],
-    prefersReducedMotion ? [0, 0, 0] : [1, 1, 0],
-  );
-  const standingOpacity = useTransform(
-    smoothProgress,
-    [0.44, 0.62, 1],
-    prefersReducedMotion ? [1, 1, 1] : [0, 1, 1],
-  );
+    const handleScroll = () => {
+      const el = stageRef.current;
+      if (!el) return;
 
-  // Contact shadow appears right as shoes touch down above JOIN US
-  const shadowOpacity = useTransform(
-    smoothProgress,
-    [0.58, 0.76, 1],
-    prefersReducedMotion ? [1, 1, 1] : [0, 1, 1],
-  );
-  const shadowScaleX = useTransform(
-    smoothProgress,
-    [0.58, 0.76, 1],
-    prefersReducedMotion ? [1, 1, 1] : [0.4, 1.08, 1],
-  );
+      const currentY = window.scrollY;
+      const scrollingDown = currentY >= lastScrollY.current;
+      lastScrollY.current = currentY;
 
-  // JOIN US pill button reacts with a physical cushion dip when he lands directly on top of it
-  const ctaImpactY = useTransform(
-    smoothProgress,
-    [0.64, 0.73, 0.85, 1],
-    prefersReducedMotion ? [0, 0, 0, 0] : [0, 7, -1, 0],
-  );
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+
+      // Trigger full 7-frame cel drop once prefooter enters ~64% of viewport on downward scroll
+      if (scrollingDown && rect.top < vh * 0.64 && rect.bottom > vh * 0.15) {
+        playSequence();
+      }
+
+      // Reset cleanly back to hanging pose when scrolled back up above the prefooter
+      if (rect.top > vh * 0.9) {
+        resetSequence();
+      }
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      clearTimers();
+    };
+  }, [prefersReducedMotion]);
+
+  const physics = FRAME_PHYSICS[frameIdx];
+  const isHanging = frameIdx === 0;
+  const isImpact = frameIdx === 4;
+  const isLanded = frameIdx >= 4;
 
   const handleJoinClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -161,7 +188,7 @@ export function AboutPrefooterSection() {
     <section
       ref={stageRef}
       data-light-nav-surface="true"
-      className="relative z-40 flex h-[590px] w-full flex-col items-center justify-end overflow-visible bg-transparent px-6 pb-14 sm:h-[640px] sm:pb-16"
+      className="relative z-40 flex h-[620px] w-full flex-col items-center justify-end overflow-visible bg-transparent px-6 pb-12 sm:h-[670px] sm:pb-12"
     >
       {/* Solid Warm Ivory floor starting cleanly at the seam (below dark rounded corners) */}
       <div
@@ -169,51 +196,77 @@ export function AboutPrefooterSection() {
         className="pointer-events-none absolute inset-0 -z-10 bg-[#F5F0E7]"
       />
 
-      {/* Character Container — anchored at top:-18px so raised fist physically grips the dark bottom edge */}
+      {/* 7-Frame Zero-Crossfade Cel Animation Character — anchored at top:-16px gripping dark edge */}
       <motion.div
-        style={{
-          y: dropY,
-          rotate: bodyRotate,
-          scaleY: bodyScaleY,
-          scaleX: bodyScaleX,
-          transformOrigin: "50% 92%",
+        animate={{
+          y: physics.y + (frameIdx === 6 && ctaHovered ? -5 : 0),
+          rotate: physics.rotate,
         }}
-        className="pointer-events-none absolute top-[-18px] left-1/2 z-40 h-[430px] w-[210px] -translate-x-1/2 will-change-transform sm:h-[468px] sm:w-[230px]"
+        transition={{
+          y: {
+            duration: frameIdx <= 3 ? 0.14 : 0.18,
+            ease: frameIdx <= 3 ? [0.45, 0, 0.85, 0.45] : [0.22, 1, 0.36, 1],
+          },
+          rotate: { duration: 0.14, ease: "easeOut" },
+        }}
+        className="pointer-events-none absolute top-[-16px] left-1/2 z-40 h-[448px] w-[348px] -translate-x-1/2 will-change-transform sm:h-[490px] sm:w-[381px]"
       >
+        {/* Subtle pendulum sway ONLY while gripping the dark edge (Frame 1) */}
         <motion.div
-          animate={{ y: ctaHovered ? -5 : 0 }}
-          transition={{ type: "spring", stiffness: 280, damping: 20 }}
+          animate={
+            isHanging && !prefersReducedMotion
+              ? { rotate: [-1.4, 1.4, -1.4] }
+              : { rotate: 0 }
+          }
+          transition={
+            isHanging
+              ? { duration: 2.6, repeat: Infinity, ease: "easeInOut" }
+              : { duration: 0.15 }
+          }
+          style={{ transformOrigin: "62% 2%" }}
           className="relative size-full"
         >
-          {/* Pose 1: Hanging & Physically Gripping the Dark Page Edge */}
-          <motion.img
-            src="/images/hodos-character-hanging.png"
-            alt=""
-            aria-hidden="true"
-            style={{ opacity: hangingOpacity }}
-            className="absolute inset-0 size-full object-contain object-top select-none"
-          />
+          {/* All 7 preloaded transparent cel frames — instant crisp swap, ZERO opacity fade! */}
+          {ANIM_FRAMES.map((src, idx) => (
+            <img
+              key={src}
+              src={src}
+              alt={
+                idx === 6
+                  ? "HODOS LAB builder standing above Join Us"
+                  : ""
+              }
+              aria-hidden={idx !== 6}
+              loading="eager"
+              decoding="sync"
+              style={{
+                visibility: frameIdx === idx ? "visible" : "hidden",
+              }}
+              className="absolute inset-0 size-full object-contain select-none"
+            />
+          ))}
 
-          {/* Pose 2: Landed & Standing Confidently Right Above JOIN US */}
-          <motion.img
-            src="/images/hodos-character-standing.png"
-            alt="HODOS LAB builder holding a copper briefcase"
-            style={{ opacity: standingOpacity }}
-            className="absolute inset-0 size-full object-contain object-bottom select-none"
-          />
-
-          {/* Ground Contact Shadow right beneath his shoes */}
+          {/* Ground Contact Shadow right beneath his shoes on landing */}
           <motion.div
             aria-hidden="true"
-            style={{ opacity: shadowOpacity, scaleX: shadowScaleX }}
-            className="absolute -bottom-1.5 left-1/2 h-3 w-36 -translate-x-1/2 rounded-full bg-[#3A0112]/18 blur-[4px]"
+            animate={{
+              opacity: isLanded ? (isImpact ? 1 : 0.78) : 0,
+              scaleX: isImpact ? 1.25 : isLanded ? 1 : 0.35,
+            }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute -bottom-1 left-1/2 h-3 w-36 -translate-x-1/2 rounded-full bg-[#3A0112]/18 blur-[4px]"
           />
         </motion.div>
       </motion.div>
 
-      {/* Ordix-style JOIN US Pill CTA — positioned directly beneath the character's landed shoes */}
+      {/* Ordix-style JOIN US Pill CTA — cushions down physically on Frame 5 landing impact! */}
       <motion.div
-        style={{ y: ctaImpactY }}
+        animate={{
+          y: isImpact ? 7 : 0,
+          scaleX: isImpact ? 1.03 : 1,
+          scaleY: isImpact ? 0.95 : 1,
+        }}
+        transition={{ type: "spring", stiffness: 360, damping: 20 }}
         className="relative z-30 flex items-center justify-center gap-1.5"
       >
         <BurstLines side="left" active={ctaHovered} />
