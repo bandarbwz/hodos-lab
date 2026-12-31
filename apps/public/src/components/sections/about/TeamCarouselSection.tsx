@@ -24,7 +24,6 @@ import {
 } from "motion/react";
 import { ArrowLeft, ArrowRight, Github, Linkedin } from "lucide-react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
-import { HodosButton } from "@/components/shared/HodosButton";
 import type { MemberDepartment, MemberItem } from "@hodos/shared";
 
 const DEPARTMENTS: Array<"All" | MemberDepartment> = [
@@ -262,11 +261,11 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
     damping: 26,
     mass: 0.45,
   });
-  const outerScale = useTransform(smoothSpan, [0, 0.25, 0.78, 1], [0.955, 1, 1, 0.965]);
+  const outerScale = useTransform(smoothSpan, [0, 0.25, 0.72, 1], [0.955, 1, 1, 0.975]);
   const outerRadius = useTransform(
     smoothSpan,
-    [0, 0.25, 0.78, 1],
-    ["3.5rem", "0rem", "0rem", "3.5rem"],
+    [0, 0.25, 0.72, 1],
+    ["3.5rem", "0rem", "0rem", "4.5rem"],
   );
   const pathDraw = useTransform(smoothSpan, [0.1, 0.55], [0, 1]);
 
@@ -317,7 +316,7 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
       ref={sectionRef}
       id="our-members"
       aria-label="Meet the Team"
-      className="relative z-10 scroll-mt-12 overflow-x-clip bg-transparent py-10 sm:py-16"
+      className="relative z-10 scroll-mt-12 overflow-x-clip bg-transparent pt-10 pb-0 sm:pt-16 sm:pb-0"
     >
       <motion.div
         data-dark-nav-surface="true"
@@ -490,7 +489,7 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="relative z-10 mt-6 flex cursor-grab items-stretch gap-4 overflow-x-auto px-6 pt-16 pb-10 [scrollbar-width:none] active:cursor-grabbing sm:px-10 lg:px-14 [&::-webkit-scrollbar]:hidden"
+          className="relative z-10 mt-6 flex cursor-grab items-stretch gap-4 overflow-x-auto px-6 pt-16 pb-16 [scrollbar-width:none] active:cursor-grabbing sm:px-10 sm:pb-20 lg:px-14 [&::-webkit-scrollbar]:hidden"
         >
           <AnimatePresence mode="popLayout">
             {filteredMembers.map((member, idx) => (
@@ -503,24 +502,6 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
             ))}
           </AnimatePresence>
         </div>
-
-        {/* Bottom JOIN US CTA (Ordix prefooter-button spirit in HODOS LAB style) */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.65, ease: EASE_SPRING_MINI }}
-          className="relative z-10 mt-10 flex flex-col items-center justify-center px-6 text-center"
-        >
-          <div className="rounded-full border border-[#FEE7D1]/18 bg-[#4B0118]/55 px-9 py-4 backdrop-blur-md transition-colors duration-300 hover:border-[#D88A4B]/60">
-            <HodosButton
-              href="/get-involved"
-              label="Join Us"
-              pageTitle="GET INVOLVED"
-              variant="dark"
-            />
-          </div>
-        </motion.div>
       </motion.div>
     </section>
   );

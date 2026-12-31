@@ -2,10 +2,15 @@
  * @file apps/public/src/app/about/page.tsx
  * @description
  * Public About Page (`/about`).
- * Uses a stacked page-over-page layered scroll rhythm:
- *   1. Seamless equilateral triangle backdrop + `AboutShowcaseSection` (sticky gentle scale-back)
- *   2. Rounded Ivory sheet rising over it (`Lab Leadership`)
- *   3. Rounded Deep Burgundy sheet rising over it (`TeamCarouselSection` + `JOIN US` CTA)
+ * True Ordix-style page-over-page layered scroll architecture:
+ *   1. Sheet 1 (`AboutShowcaseSection`): Sticky-pinned on desktop and gently
+ *      recedes (`scale: 1 -> 0.93`) as Sheet 2 slides physically up over it.
+ *   2. Sheet 2 (`Lab Leadership`): Rounded Warm Ivory page rising over Sheet 1.
+ *   3. Sheet 3 (`TeamCarouselSection`): Dark `#2B0912` page rising over Sheet 2
+ *      with top & bottom corner morph (`rounded-[4.5rem]`) lifting off Sheet 4.
+ *   4. Sheet 4 (`AboutPrefooterSection`): Dedicated Warm Ivory prefooter stage
+ *      where the HODOS builder character hangs from the dark rounded bottom rim,
+ *      drops down on scroll, and lands standing right above the `JOIN US` pill CTA.
  */
 "use client";
 
@@ -16,6 +21,7 @@ import {
   AboutTriangleBackdrop,
 } from "@/components/sections/about/AboutShowcaseSection";
 import { TeamCarouselSection } from "@/components/sections/about/TeamCarouselSection";
+import { AboutPrefooterSection } from "@/components/sections/about/AboutPrefooterSection";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { getPublicMembers } from "@/lib/contentService";
 
@@ -26,7 +32,7 @@ export default function AboutPage() {
   const leadership = members.filter((m) => m.department === "Core Team");
   const topWrapRef = useRef<HTMLDivElement>(null);
 
-  // Subtle depth recede on the hero showcase as the next sheet rises over it
+  // Page-over-page recede on Sheet 1 as Sheet 2 slides physically over it
   const { scrollYProgress: topProgress } = useScroll({
     target: topWrapRef,
     offset: ["start start", "end start"],
@@ -36,8 +42,9 @@ export default function AboutPage() {
     damping: 26,
     mass: 0.45,
   });
-  const heroScale = useTransform(smoothTop, [0, 1], [1, 0.94]);
-  const heroOpacity = useTransform(smoothTop, [0, 0.92, 1], [1, 0.85, 0.65]);
+  const heroScale = useTransform(smoothTop, [0, 1], [1, 0.92]);
+  const heroOpacity = useTransform(smoothTop, [0, 0.85, 1], [1, 0.78, 0.48]);
+  const heroRadius = useTransform(smoothTop, [0, 0.6], ["0rem", "3rem"]);
 
   return (
     <div className="relative overflow-x-clip bg-[#F5F0E7]">
@@ -50,11 +57,15 @@ export default function AboutPage() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,240,231,0.52)_0%,rgba(245,240,231,0.12)_65%,transparent_100%)]" />
       </div>
 
-      {/* Sheet 1: About Showcase (recedes smoothly beneath Sheet 2) */}
-      <div ref={topWrapRef} className="relative z-10">
+      {/* Sheet 1: Sticky About Showcase (stays pinned while Sheet 2 slides over it) */}
+      <div ref={topWrapRef} className="relative z-10 lg:sticky lg:top-0">
         <motion.div
-          style={{ scale: heroScale, opacity: heroOpacity }}
-          className="origin-top will-change-transform"
+          style={{
+            scale: heroScale,
+            opacity: heroOpacity,
+            borderRadius: heroRadius,
+          }}
+          className="origin-top overflow-hidden will-change-transform"
         >
           <AboutShowcaseSection />
         </motion.div>
@@ -62,7 +73,7 @@ export default function AboutPage() {
 
       {/* Sheet 2: Lab Leadership (rises up like a crisp rounded page over Sheet 1) */}
       {leadership.length > 0 && (
-        <section className="relative z-20 -mt-8 rounded-t-[2.5rem] border-t border-[#4B0118]/12 bg-[#FBF7EF]/96 py-16 shadow-[0_-24px_60px_-28px_rgba(75,1,24,0.2)] backdrop-blur-md sm:rounded-t-[3.5rem] sm:py-24">
+        <section className="relative z-20 rounded-t-[2.75rem] border-t border-[#4B0118]/12 bg-[#FBF7EF]/97 py-16 shadow-[0_-28px_70px_-24px_rgba(75,1,24,0.24)] backdrop-blur-md sm:rounded-t-[3.75rem] sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -122,10 +133,13 @@ export default function AboutPage() {
         </section>
       )}
 
-      {/* Sheet 3: Dark Ordix-Style Team Carousel + JOIN US CTA (rises up over Sheet 2) */}
+      {/* Sheet 3: Dark Ordix-Style Team Carousel (rises over Sheet 2, lifts rounded bottom off Sheet 4) */}
       <div className="relative z-30 -mt-10">
         <TeamCarouselSection members={members} />
       </div>
+
+      {/* Sheet 4: Ordix Prefooter Stage — Character hangs from dark bottom rim, drops down & stands above JOIN US */}
+      <AboutPrefooterSection />
     </div>
   );
 }
