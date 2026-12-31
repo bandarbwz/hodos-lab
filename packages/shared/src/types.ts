@@ -127,6 +127,7 @@ export interface MemberItem {
   avatarUrl?: string;
   githubUrl?: string;
   linkedinUrl?: string;
+  portfolioUrl?: string;
   isFeatured?: boolean;
 }
 

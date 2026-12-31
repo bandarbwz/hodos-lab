@@ -1,16 +1,17 @@
 /**
  * @file apps/public/src/components/sections/about/TeamCarouselSection.tsx
  * @description
- * Minimalist horizontal team showcase styled around HODOS LAB's geometric
+ * Refined horizontal team showcase styled around HODOS LAB's geometric
  * triangle identity (`#2B0912` dark stage, `#D88A4B` / `#FEE7D1` / `#D98D6E`
  * portrait cards):
- *   1. Clean cards showing ONLY `name` and `role` (ready for full-bleed
- *      `member.avatarUrl` portrait photos; no department pills, bios, or numbers).
- *   2. Cards stay grounded & upright on hover/click (no jumping or tilting);
- *      subtle HODOS equilateral triangle mosaic sweeps inside on interaction.
- *   3. Smooth directional horizontal glide between `Founders`, `Exec Team`, and
- *      `Members` tabs (replaces jarring popLayout fade/flash).
- *   4. Centered 2-line heading + bottom-centered filter bar flanked by arrows.
+ *   1. Clean cards showing Role (`President`) ABOVE, Name (`Bandar Khaled`)
+ *      BELOW, and 3 circular buttons (`GitHub`, `LinkedIn`, `Portfolio`).
+ *      Ready for full-bleed `member.avatarUrl` portrait photos.
+ *   2. Calm, gentle hover interaction: hovered card glides slightly upward
+ *      (`y: -10px`, zero dizzy tilt) while neighboring cards gently part left/right
+ *      (`±10px`) and the HODOS triangle mosaic unfolds slowly inside.
+ *   3. Smooth, slower directional slide (`0.62s`) between `Founders`, `Exec Team`,
+ *      and `Members` tabs so switching feels calm and effortless on the eyes.
  */
 "use client";
 
@@ -22,7 +23,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Github, Globe, Linkedin } from "lucide-react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import type { MemberItem } from "@hodos/shared";
 
@@ -51,38 +52,47 @@ function matchesCategory(member: MemberItem, category: TeamCategory): boolean {
 
 const CARD_PALETTES = [
   { bg: "#D88A4B", ink: "#3A0112", muted: "rgba(58,1,18,0.74)" },
-  { bg: "#FEE7D1", ink: "#4B0118", muted: "rgba(75,1,24,0.7)" },
+  { bg: "#FEE7D1", ink: "#4B0118", muted: "rgba(75,1,24,0.72)" },
   { bg: "#D98D6E", ink: "#3A0112", muted: "rgba(58,1,18,0.74)" },
 ];
 
 /** Staggered equilateral triangle mosaic facets covering the 340×438 card canvas */
 const TRIANGLE_FACETS = [
-  { points: "0,0 170,0 85,146", delay: 0.02, tint: 0.14 },
-  { points: "170,0 340,0 255,146", delay: 0.06, tint: 0.1 },
-  { points: "85,146 170,0 255,146", delay: 0.0, tint: 0.2 },
-  { points: "0,0 85,146 0,292", delay: 0.1, tint: 0.08 },
-  { points: "0,292 85,146 170,292", delay: 0.05, tint: 0.16 },
-  { points: "85,146 255,146 170,292", delay: 0.03, tint: 0.22 },
-  { points: "255,146 340,0 340,292", delay: 0.11, tint: 0.09 },
-  { points: "170,292 255,146 340,292", delay: 0.07, tint: 0.15 },
-  { points: "0,292 170,292 85,438", delay: 0.09, tint: 0.18 },
-  { points: "0,292 85,438 0,438", delay: 0.14, tint: 0.11 },
-  { points: "85,438 170,292 255,438", delay: 0.04, tint: 0.13 },
-  { points: "170,292 340,292 255,438", delay: 0.08, tint: 0.17 },
-  { points: "255,438 340,292 340,438", delay: 0.13, tint: 0.1 },
+  { points: "0,0 170,0 85,146", delay: 0.04, tint: 0.13 },
+  { points: "170,0 340,0 255,146", delay: 0.11, tint: 0.09 },
+  { points: "85,146 170,0 255,146", delay: 0.0, tint: 0.18 },
+  { points: "0,0 85,146 0,292", delay: 0.17, tint: 0.07 },
+  { points: "0,292 85,146 170,292", delay: 0.09, tint: 0.14 },
+  { points: "85,146 255,146 170,292", delay: 0.06, tint: 0.2 },
+  { points: "255,146 340,0 340,292", delay: 0.19, tint: 0.08 },
+  { points: "170,292 255,146 340,292", delay: 0.13, tint: 0.14 },
+  { points: "0,292 170,292 85,438", delay: 0.15, tint: 0.16 },
+  { points: "0,292 85,438 0,438", delay: 0.23, tint: 0.1 },
+  { points: "85,438 170,292 255,438", delay: 0.08, tint: 0.12 },
+  { points: "170,292 340,292 255,438", delay: 0.14, tint: 0.15 },
+  { points: "255,438 340,292 340,438", delay: 0.21, tint: 0.09 },
 ] as const;
 
-const EASE_CALM: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const EASE_SILK: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface TeamCardProps {
   member: MemberItem;
   index: number;
+  hoveredIndex: number | null;
+  onHoverStart: (idx: number) => void;
+  onHoverEnd: () => void;
 }
 
-function TeamMemberCard({ member, index }: TeamCardProps) {
-  const [hovered, setHovered] = useState(false);
-  const [tapped, setTapped] = useState(false);
-  const isActive = hovered || tapped;
+function TeamMemberCard({
+  member,
+  index,
+  hoveredIndex,
+  onHoverStart,
+  onHoverEnd,
+}: TeamCardProps) {
+  const [selected, setSelected] = useState(false);
+  const isHovered = hoveredIndex === index;
+  const isActive = isHovered || selected;
   const palette = CARD_PALETTES[index % CARD_PALETTES.length];
   const hasPhoto = Boolean(member.avatarUrl);
   const initials = member.name
@@ -91,16 +101,55 @@ function TeamMemberCard({ member, index }: TeamCardProps) {
     .join("")
     .slice(0, 2);
 
+  // Gently part neighboring cards outward when a card is hovered
+  const nudgeX =
+    hoveredIndex === null || hoveredIndex === index
+      ? 0
+      : index < hoveredIndex
+        ? -12
+        : 12;
+
+  const iconColor = hasPhoto ? "#FEE7D1" : palette.ink;
+  const iconBorder = hasPhoto ? "rgba(254,231,209,0.42)" : `${palette.ink}42`;
+
+  const socialItems = [
+    {
+      label: `${member.name} GitHub`,
+      href: member.githubUrl,
+      icon: Github,
+    },
+    {
+      label: `${member.name} LinkedIn`,
+      href: member.linkedinUrl,
+      icon: Linkedin,
+    },
+    {
+      label: `${member.name} Portfolio`,
+      href: member.portfolioUrl,
+      icon: Globe,
+    },
+  ];
+
   return (
-    <article
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onClick={() => setTapped((prev) => !prev)}
+    <motion.article
+      onMouseEnter={() => onHoverStart(index)}
+      onMouseLeave={onHoverEnd}
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("a")) return;
+        setSelected((prev) => !prev);
+      }}
+      animate={{
+        y: isActive ? -10 : 0,
+        x: nudgeX,
+        scale: isActive ? 1.015 : 1,
+      }}
+      transition={{ duration: 0.56, ease: EASE_SILK }}
       style={{
         backgroundColor: palette.bg,
         color: hasPhoto ? "#FEE7D1" : palette.ink,
+        zIndex: isActive ? 10 : 1,
       }}
-      className="relative flex h-[412px] w-[290px] shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-[1.35rem] p-7 transition-shadow duration-300 sm:h-[430px] sm:w-[316px]"
+      className="relative flex h-[420px] w-[290px] shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-[1.35rem] p-7 will-change-transform sm:h-[438px] sm:w-[316px]"
     >
       {/* Full-bleed Portrait Photo (ready for member photos) */}
       {hasPhoto && (
@@ -109,17 +158,17 @@ function TeamMemberCard({ member, index }: TeamCardProps) {
             src={member.avatarUrl}
             alt={member.name}
             animate={{ scale: isActive ? 1.04 : 1 }}
-            transition={{ duration: 0.55, ease: EASE_CALM }}
+            transition={{ duration: 0.78, ease: EASE_SILK }}
             className="pointer-events-none absolute inset-0 size-full object-cover object-top"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2B0912]/86 via-[#2B0912]/20 to-transparent"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2B0912]/88 via-[#2B0912]/22 to-transparent"
           />
         </>
       )}
 
-      {/* HODOS Equilateral Triangle Mosaic Animation (stays upright, no tilt/jump) */}
+      {/* HODOS Equilateral Triangle Mosaic Animation (calm & smooth) */}
       <svg
         viewBox="0 0 340 438"
         preserveAspectRatio="none"
@@ -143,9 +192,9 @@ function TeamMemberCard({ member, index }: TeamCardProps) {
             animate={
               isActive
                 ? {
-                    opacity: hasPhoto ? facet.tint * 0.4 : 1,
-                    fillOpacity: hasPhoto ? facet.tint * 0.4 : facet.tint,
-                    strokeOpacity: hasPhoto ? 0.2 : 0.14,
+                    opacity: hasPhoto ? facet.tint * 0.36 : 1,
+                    fillOpacity: hasPhoto ? facet.tint * 0.36 : facet.tint,
+                    strokeOpacity: hasPhoto ? 0.18 : 0.14,
                   }
                 : {
                     opacity: 0,
@@ -154,9 +203,9 @@ function TeamMemberCard({ member, index }: TeamCardProps) {
                   }
             }
             transition={{
-              duration: isActive ? 0.42 : 0.28,
-              delay: isActive ? facet.delay : (TRIANGLE_FACETS.length - i) * 0.01,
-              ease: EASE_CALM,
+              duration: isActive ? 0.72 : 0.48,
+              delay: isActive ? facet.delay : (TRIANGLE_FACETS.length - i) * 0.018,
+              ease: EASE_SILK,
             }}
           />
         ))}
@@ -170,11 +219,11 @@ function TeamMemberCard({ member, index }: TeamCardProps) {
                 ? { opacity: 1, scale: 1.03 }
                 : { opacity: 0.72, scale: 1 }
             }
-            transition={{ duration: 0.4, ease: EASE_CALM }}
+            transition={{ duration: 0.65, ease: EASE_SILK }}
             style={{ transformBox: "fill-box", transformOrigin: "center" }}
           >
             <polygon
-              points="170,116 244,248 96,248"
+              points="170,112 244,244 96,244"
               fill="none"
               stroke={palette.ink}
               strokeOpacity={isActive ? 0.24 : 0.12}
@@ -182,7 +231,7 @@ function TeamMemberCard({ member, index }: TeamCardProps) {
             />
             <text
               x="170"
-              y="206"
+              y="202"
               textAnchor="middle"
               dominantBaseline="central"
               fill={palette.ink}
@@ -195,19 +244,52 @@ function TeamMemberCard({ member, index }: TeamCardProps) {
         )}
       </svg>
 
-      {/* Bottom: ONLY Name & Role */}
+      {/* Bottom: Role ABOVE, Name BELOW, and 3 Circular Social Icons (GitHub / LinkedIn / Portfolio) */}
       <div className="relative z-10 text-center">
-        <h3 className="font-display text-2xl font-extrabold tracking-[-0.02em]">
-          {member.name}
-        </h3>
         <p
-          className="mt-1 font-body text-sm font-semibold"
-          style={{ color: hasPhoto ? "rgba(254,231,209,0.88)" : palette.muted }}
+          className="font-heading text-[11px] font-bold uppercase tracking-[0.14em]"
+          style={{ color: hasPhoto ? "rgba(254,231,209,0.86)" : palette.muted }}
         >
           {member.role}
         </p>
+
+        <h3 className="mt-1 font-display text-2xl font-extrabold tracking-[-0.02em]">
+          {member.name}
+        </h3>
+
+        <div className="mt-4 flex items-center justify-center gap-2.5">
+          {socialItems.map((item) => {
+            const Icon = item.icon;
+            if (item.href) {
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={item.label}
+                  style={{ borderColor: iconBorder, color: iconColor }}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 hover:bg-[#3A0112]/12"
+                >
+                  <Icon className="h-4 w-4" />
+                </a>
+              );
+            }
+            return (
+              <span
+                key={item.label}
+                aria-label={`${item.label} (coming soon)`}
+                title="Coming soon"
+                style={{ borderColor: iconBorder, color: iconColor }}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border opacity-45"
+              >
+                <Icon className="h-4 w-4" />
+              </span>
+            );
+          })}
+        </div>
       </div>
-    </article>
+    </motion.article>
   );
 }
 
@@ -218,6 +300,7 @@ interface TeamCarouselSectionProps {
 export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
   const [activeCategory, setActiveCategory] = useState<TeamCategory>("Founders");
   const [slideDir, setSlideDir] = useState<1 | -1>(1);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const dragState = useRef<{
@@ -251,6 +334,7 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
     if (next === activeCategory) return;
     const prevIdx = TEAM_CATEGORIES.indexOf(activeCategory);
     const nextIdx = TEAM_CATEGORIES.indexOf(next);
+    setHoveredIndex(null);
     setSlideDir(nextIdx >= prevIdx ? 1 : -1);
     setActiveCategory(next);
     trackRef.current?.scrollTo({ left: 0, behavior: "smooth" });
@@ -337,7 +421,7 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.68, ease: EASE_CALM }}
+            transition={{ duration: 0.68, ease: EASE_SILK }}
             className="flex flex-col items-center text-center"
           >
             <h2 className="relative font-display text-[clamp(1.85rem,4.1vw,3.45rem)] font-extrabold uppercase leading-[1.02] tracking-[-0.03em] text-[#D88A4B]">
@@ -357,28 +441,36 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
           </motion.div>
         </div>
 
-        {/* Horizontal Drag / Scroll Track with calm directional glide on category switch */}
+        {/* Horizontal Drag / Scroll Track with calm, silky directional slide */}
         <div
           ref={trackRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="relative z-10 mt-2 overflow-x-auto px-6 pt-12 pb-10 [scrollbar-width:none] sm:px-10 lg:px-14 [&::-webkit-scrollbar]:hidden"
+          onMouseLeave={() => setHoveredIndex(null)}
+          className="relative z-10 mt-2 overflow-x-auto px-8 pt-14 pb-10 [scrollbar-width:none] sm:px-12 lg:px-16 [&::-webkit-scrollbar]:hidden"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeCategory}
-              initial={{ opacity: 0, x: slideDir * 44 }}
+              initial={{ opacity: 0, x: slideDir * 28 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: slideDir * -32 }}
-              transition={{ duration: 0.34, ease: EASE_CALM }}
+              exit={{ opacity: 0, x: slideDir * -20 }}
+              transition={{ duration: 0.62, ease: EASE_SILK }}
               className={`flex items-stretch gap-5 ${
                 filteredMembers.length <= 3 ? "md:justify-center" : "w-max"
               }`}
             >
               {filteredMembers.map((member, idx) => (
-                <TeamMemberCard key={member.id} member={member} index={idx} />
+                <TeamMemberCard
+                  key={member.id}
+                  member={member}
+                  index={idx}
+                  hoveredIndex={hoveredIndex}
+                  onHoverStart={setHoveredIndex}
+                  onHoverEnd={() => setHoveredIndex(null)}
+                />
               ))}
             </motion.div>
           </AnimatePresence>
@@ -414,8 +506,8 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
                       layoutId="team-carousel-category-pill"
                       transition={{
                         type: "spring",
-                        stiffness: 360,
-                        damping: 32,
+                        stiffness: 300,
+                        damping: 30,
                       }}
                       className="absolute inset-0 rounded-full bg-[#D88A4B]"
                     />
