@@ -1,15 +1,16 @@
 /**
  * @file apps/public/src/components/sections/about/TeamCarouselSection.tsx
  * @description
- * Full Ordix-inspired dark horizontal team carousel for `/about` (`#our-members`):
- *   1. Scroll-driven rounded container scale & corner morph (`0.93 -> 1`, `4rem -> 0rem`)
- *   2. Vertical-scroll-linked horizontal track glide (`useScroll` + `useSpring` + `x`)
- *      layered smoothly with pointer drag, filter pills, and arrow buttons
- *   3. Animated calligraphic SVG brush-stroke reveal mask (`stroke-dashoffset` sweep)
- *      inside every portrait card, inspired by Ordix's `mask-reveal-*`
- *   4. Self-drawing copper SVG guide path (`pathLength` driven by scroll) inspired by
- *      Ordix's `wa-path` / `data-path-paint`
- *   5. Gently bobbing geometric HODOS Λ floating badge inside the stacked headline
+ * Faithful Ordix `#testimonials`-style horizontal card carousel adapted to
+ * HODOS LAB's visual identity (`#2B0912` dark stage, `#D88A4B` / `#FEE7D1` /
+ * `#D98D6E` portrait cards with `#3A0112` / `#4B0118` ink):
+ *   1. Staggered spring entrance (`y: 20%`, `scale: 0.8`, `rotate: 7deg` -> upright)
+ *   2. Per-card fan tilt & lift on hover (`(-5%,-10%,-9deg)`, `(-2%,-10%,-2deg)`, `(0,-10%,0)`, `(2%,-10%,5deg)`)
+ *   3. True hover-triggered diagonal calligraphic SVG `<mask>` scribble reveal
+ *      (`pathLength: 0 -> 1`, `strokeWidth: 2 -> 116`) unveiling the monogram artwork behind the text
+ *   4. Horizontal drag-momentum lean/skew (`.swiper-left` / `.swiper-right` feel)
+ *   5. Scroll-driven outer container scale & corner morph (`1 -> 0.965`, `0 -> 3.5rem`)
+ *   6. Continuous calm `levitate` animation on the floating HODOS Λ badge
  */
 "use client";
 
@@ -39,141 +40,241 @@ const CARD_PALETTES = [
   { bg: "#D98D6E", ink: "#3A0112", muted: "rgba(58,1,18,0.75)", badge: "rgba(58,1,18,0.12)" },
 ];
 
-const EASE_CALM: [number, number, number, number] = [0.22, 1, 0.36, 1];
+/** Exact Ordix fan-tilt offsets per card index on hover */
+const HOVER_FAN = [
+  { x: "-5%", y: "-10%", rotate: -9 },
+  { x: "-2%", y: "-10%", rotate: -2 },
+  { x: "0%", y: "-10%", rotate: 0 },
+  { x: "2%", y: "-10%", rotate: 5 },
+  { x: "3%", y: "-10%", rotate: -4 },
+  { x: "4%", y: "-10%", rotate: 6 },
+];
+
+/** Calligraphic diagonal scribble paths for true brush-stroke mask reveal */
+const SCRIBBLE_PATHS = [
+  "M -40 120 C 30 20, 80 180, 120 40 C 170 -20, 90 360, 160 280 C 230 200, 170 430, 260 220 C 320 80, 260 400, 390 190",
+  "M -30 140 C 60 60, 190 10, 290 50 C 370 100, 310 260, 170 300 C 60 330, 40 200, 190 170 C 310 150, 370 290, 250 380",
+  "M -40 160 C 50 90, 90 320, 150 90 C 210 -10, 160 380, 240 150 C 300 40, 240 390, 370 210",
+];
+
+const EASE_SPRING_HARD: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const EASE_SPRING_MINI: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+interface TeamCardProps {
+  member: MemberItem;
+  index: number;
+  dragLean: -1 | 0 | 1;
+}
+
+function OrdixTeamCard({ member, index, dragLean }: TeamCardProps) {
+  const [hovered, setHovered] = useState(false);
+  const palette = CARD_PALETTES[index % CARD_PALETTES.length];
+  const fan = HOVER_FAN[index % HOVER_FAN.length];
+  const scribble = SCRIBBLE_PATHS[index % SCRIBBLE_PATHS.length];
+  const maskId = `ordix-brush-mask-${member.id}`;
+  const initials = member.name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2);
+
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: "20%", scale: 0.82, rotate: 7 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      exit={{ opacity: 0, scale: 0.88 }}
+      transition={{
+        duration: 1.05,
+        delay: Math.min(index * 0.1, 0.45),
+        ease: EASE_SPRING_HARD,
+      }}
+      className="shrink-0"
+    >
+      <motion.article
+        onHoverStart={() => setHovered(true)}
+        onHoverEnd={() => setHovered(false)}
+        animate={
+          hovered
+            ? { x: fan.x, y: fan.y, rotate: fan.rotate, scale: 1.02, skewX: 0 }
+            : dragLean !== 0
+              ? {
+                  x: 0,
+                  y: 0,
+                  rotate: dragLean * 3.2,
+                  scale: 0.94,
+                  skewX: -dragLean * 2,
+                }
+              : { x: 0, y: 0, rotate: 0, scale: 1, skewX: 0 }
+        }
+        transition={{
+          duration: hovered ? 0.65 : 0.45,
+          delay: hovered ? 0 : index * 0.015,
+          ease: EASE_SPRING_MINI,
+        }}
+        style={{
+          backgroundColor: palette.bg,
+          color: palette.ink,
+          zIndex: hovered ? 20 : 1,
+        }}
+        className="relative flex h-[438px] w-[300px] flex-col justify-between overflow-hidden rounded-[1.35rem] p-7 will-change-transform sm:w-[322px]"
+      >
+        {/* True Ordix hover-triggered SVG brush-stroke <mask> reveal layer */}
+        <svg
+          viewBox="0 0 340 438"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 size-full"
+        >
+          <defs>
+            <mask id={maskId} maskUnits="userSpaceOnUse">
+              <motion.path
+                d={scribble}
+                fill="none"
+                stroke="white"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={false}
+                animate={
+                  hovered
+                    ? { pathLength: 1, strokeWidth: 122 }
+                    : { pathLength: 0, strokeWidth: 2 }
+                }
+                transition={{
+                  duration: hovered ? 0.85 : 0.48,
+                  ease: EASE_SPRING_MINI,
+                }}
+              />
+            </mask>
+          </defs>
+
+          <g mask={`url(#${maskId})`}>
+            {/* Rich darker burgundy/copper backdrop revealed through the brush strokes */}
+            <rect width="340" height="438" fill={palette.ink} fillOpacity="0.16" />
+            <polygon points="0,438 170,120 340,438" fill={palette.ink} fillOpacity="0.12" />
+            <text
+              x="170"
+              y="220"
+              textAnchor="middle"
+              dominantBaseline="central"
+              fill={palette.ink}
+              fillOpacity="0.24"
+              className="font-display text-[138px] font-extrabold tracking-[-0.04em]"
+            >
+              {initials}
+            </text>
+          </g>
+        </svg>
+
+        {/* Top: Name, Role & Department */}
+        <div className="relative z-10 text-center">
+          <h3 className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+            {member.name}
+          </h3>
+          <p
+            className="mt-1 font-body text-sm font-medium"
+            style={{ color: palette.muted }}
+          >
+            {member.role}
+          </p>
+          <span
+            className="mt-2.5 inline-block rounded-full px-3 py-0.5 font-heading text-[10px] font-bold uppercase tracking-[0.14em]"
+            style={{ backgroundColor: palette.badge }}
+          >
+            {member.department}
+          </span>
+        </div>
+
+        {/* Bottom: Uppercase Bio, Socials & (01) Index (clean middle space at rest, reveals artwork on hover!) */}
+        <div className="relative z-10 mt-auto text-center">
+          <p className="font-heading text-[11px] font-extrabold uppercase leading-relaxed tracking-[0.04em]">
+            {member.bio}
+          </p>
+
+          <div className="mt-4 flex items-center justify-center gap-2">
+            {member.githubUrl && (
+              <a
+                href={member.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${member.name} GitHub`}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition-transform duration-200 hover:scale-110"
+                style={{ borderColor: `${palette.ink}45` }}
+              >
+                <Github className="h-3.5 w-3.5" />
+              </a>
+            )}
+            {member.linkedinUrl && (
+              <a
+                href={member.linkedinUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${member.name} LinkedIn`}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition-transform duration-200 hover:scale-110"
+                style={{ borderColor: `${palette.ink}45` }}
+              >
+                <Linkedin className="h-3.5 w-3.5" />
+              </a>
+            )}
+          </div>
+
+          <p
+            className="mt-3 font-heading text-[11px] font-bold tabular-nums"
+            style={{ color: palette.muted }}
+          >
+            ({String(index + 1).padStart(2, "0")})
+          </p>
+        </div>
+      </motion.article>
+    </motion.div>
+  );
+}
 
 interface TeamCarouselSectionProps {
   members: MemberItem[];
 }
 
-/** Animated brush-stroke SVG reveal mask (mirrors Ordix's `mask-reveal-*`) */
-function BrushMaskMonogram({
-  id,
-  initials,
-  ink,
-  bg,
-  index,
-}: {
-  id: string;
-  initials: string;
-  ink: string;
-  bg: string;
-  index: number;
-}) {
-  const maskId = `hodos-brush-mask-${id}`;
-  return (
-    <div className="relative flex h-28 w-28 items-center justify-center">
-      <svg
-        viewBox="0 0 140 140"
-        className="size-full overflow-visible"
-        aria-hidden="true"
-      >
-        <defs>
-          <mask id={maskId} maskUnits="userSpaceOnUse">
-            <motion.path
-              d="M -10 110 C 18 25, 38 125, 68 35 C 92 -10, 108 118, 152 28"
-              fill="none"
-              stroke="white"
-              strokeWidth="92"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={{ pathLength: 0.15 }}
-              whileInView={{ pathLength: 1 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{
-                duration: 1.05,
-                delay: 0.12 + index * 0.08,
-                ease: EASE_CALM,
-              }}
-            />
-          </mask>
-        </defs>
-
-        <g mask={`url(#${maskId})`}>
-          <circle
-            cx="70"
-            cy="70"
-            r="56"
-            fill={ink}
-            fillOpacity="0.1"
-            stroke={ink}
-            strokeOpacity="0.35"
-            strokeWidth="1.5"
-          />
-          <text
-            x="70"
-            y="70"
-            textAnchor="middle"
-            dominantBaseline="central"
-            fill={ink}
-            className="font-display text-[36px] font-extrabold tracking-[-0.03em]"
-          >
-            {initials}
-          </text>
-        </g>
-
-        {/* Outer ring that rotates softly on card hover */}
-        <circle
-          cx="70"
-          cy="70"
-          r="64"
-          fill="none"
-          stroke={bg === "#FEE7D1" ? "#D56630" : ink}
-          strokeOpacity="0.28"
-          strokeWidth="1.25"
-          strokeDasharray="6 10"
-          className="origin-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/member:rotate-45"
-        />
-      </svg>
-    </div>
-  );
-}
-
 export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
   const [activeDept, setActiveDept] = useState<"All" | MemberDepartment>("All");
+  const [dragLean, setDragLean] = useState<-1 | 0 | 1>(0);
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const dragState = useRef<{
     isDown: boolean;
     startX: number;
+    lastX: number;
     scrollLeft: number;
-  }>({ isDown: false, startX: 0, scrollLeft: 0 });
+  }>({ isDown: false, startX: 0, lastX: 0, scrollLeft: 0 });
 
   const filteredMembers = members.filter((member) =>
     activeDept === "All" ? true : member.department === activeDept,
   );
 
-  // 1. Scroll-linked container morph (scale & border-radius)
-  const { scrollYProgress: entryProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "start 15%"],
-  });
-  const smoothEntry = useSpring(entryProgress, {
-    stiffness: 110,
-    damping: 26,
-    mass: 0.5,
-  });
-  const outerScale = useTransform(smoothEntry, [0, 1], [0.925, 1]);
-  const outerRadius = useTransform(smoothEntry, [0, 1], ["4rem", "0rem"]);
-
-  // 2. Scroll-linked horizontal card glide + self-drawing SVG path across the whole section
+  // Scroll-linked outer container morph (scale & border-radius)
   const { scrollYProgress: spanProgress } = useScroll({
     target: sectionRef,
     offset: ["start end", "end start"],
   });
   const smoothSpan = useSpring(spanProgress, {
-    stiffness: 95,
-    damping: 24,
-    mass: 0.5,
+    stiffness: 100,
+    damping: 26,
+    mass: 0.45,
   });
-  const glideX = useTransform(smoothSpan, [0.1, 0.85], [44, -90]);
-  const emblemY = useTransform(smoothSpan, [0, 1], [24, -32]);
-  const emblemRotate = useTransform(smoothSpan, [0, 1], [-8, 10]);
-  const pathDraw = useTransform(smoothSpan, [0.08, 0.55], [0, 1]);
+  const outerScale = useTransform(smoothSpan, [0, 0.25, 0.78, 1], [0.955, 1, 1, 0.965]);
+  const outerRadius = useTransform(
+    smoothSpan,
+    [0, 0.25, 0.78, 1],
+    ["3.5rem", "0rem", "0rem", "3.5rem"],
+  );
+  const pathDraw = useTransform(smoothSpan, [0.1, 0.55], [0, 1]);
 
   const scrollTrack = (direction: -1 | 1) => {
     const el = trackRef.current;
     if (!el) return;
-    el.scrollBy({ left: direction * 380, behavior: "smooth" });
+    setDragLean(direction);
+    el.scrollBy({ left: direction * 360, behavior: "smooth" });
+    window.setTimeout(() => setDragLean(0), 420);
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -183,6 +284,7 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
     dragState.current = {
       isDown: true,
       startX: e.clientX,
+      lastX: e.clientX,
       scrollLeft: el.scrollLeft,
     };
     el.setPointerCapture(e.pointerId);
@@ -192,12 +294,18 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
     const el = trackRef.current;
     if (!el || !dragState.current.isDown) return;
     const dx = e.clientX - dragState.current.startX;
-    el.scrollLeft = dragState.current.scrollLeft - dx * 1.2;
+    const vx = e.clientX - dragState.current.lastX;
+    dragState.current.lastX = e.clientX;
+    if (Math.abs(vx) > 2) {
+      setDragLean(vx < 0 ? 1 : -1);
+    }
+    el.scrollLeft = dragState.current.scrollLeft - dx * 1.15;
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = trackRef.current;
     dragState.current.isDown = false;
+    setDragLean(0);
     if (el && el.hasPointerCapture(e.pointerId)) {
       el.releasePointerCapture(e.pointerId);
     }
@@ -245,7 +353,7 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
           <polygon points="144,665.1 192,582.0 240,665.1" fill="#A2432D" fillOpacity="0.18" />
         </svg>
 
-        {/* Self-drawing sweeping copper SVG path (Ordix `wa-path` / `data-path-paint`) */}
+        {/* Self-drawing sweeping copper SVG path */}
         <svg
           aria-hidden="true"
           viewBox="0 0 600 220"
@@ -270,13 +378,12 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
         </svg>
 
         <div className="relative z-10 mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-          {/* Header Row: Giant stacked display heading + floating HODOS Λ badge */}
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <motion.div
               initial={{ opacity: 0, y: 26 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.72, ease: EASE_CALM }}
+              transition={{ duration: 0.72, ease: EASE_SPRING_MINI }}
               className="relative"
             >
               <p className="font-heading text-[11px] font-bold uppercase tracking-[0.26em] text-[#D98D6E]">
@@ -297,10 +404,15 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
                   <SplitRollWord word="LAB" useLogoA />
                 </span>
 
-                {/* Floating geometric HODOS Λ mark bobbing gently beside the headline (zero text overlap) */}
+                {/* Continuously levitating HODOS Λ badge (mirrors Ordix's 10s levitate mark) */}
                 <motion.span
                   aria-hidden="true"
-                  style={{ y: emblemY, rotate: emblemRotate }}
+                  animate={{ y: [0, -10, 0], rotate: [-2, 3, -2] }}
+                  transition={{
+                    duration: 8,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
                   className="pointer-events-none absolute -right-28 top-1/2 hidden h-20 w-20 -translate-y-1/2 items-center justify-center rounded-2xl border border-[#FEE7D1]/25 bg-[#4B0118]/90 text-[#FEE7D1] shadow-[0_22px_45px_-16px_rgba(0,0,0,0.45)] backdrop-blur-md xl:flex"
                 >
                   <svg viewBox="0 0 100 100" className="h-9 w-9" fill="currentColor">
@@ -368,139 +480,25 @@ export function TeamCarouselSection({ members }: TeamCarouselSectionProps) {
           </div>
         </div>
 
-        {/* Horizontal Drag / Scroll Card Track with subtle scroll-linked glide */}
+        {/* Horizontal Drag / Scroll Track (extra top padding gives fan-lift room!) */}
         <div
           ref={trackRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="relative z-10 mt-14 cursor-grab overflow-x-auto px-6 pb-6 [scrollbar-width:none] active:cursor-grabbing sm:px-10 lg:px-14 [&::-webkit-scrollbar]:hidden"
+          className="relative z-10 mt-6 flex cursor-grab items-stretch gap-4 overflow-x-auto px-6 pt-16 pb-10 [scrollbar-width:none] active:cursor-grabbing sm:px-10 lg:px-14 [&::-webkit-scrollbar]:hidden"
         >
-          <motion.div
-            style={{ x: activeDept === "All" ? glideX : 0 }}
-            className="flex gap-5 will-change-transform"
-          >
-            <AnimatePresence mode="popLayout">
-              {filteredMembers.map((member, idx) => {
-                const palette = CARD_PALETTES[idx % CARD_PALETTES.length];
-                const initials = member.name
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")
-                  .slice(0, 2);
-
-                return (
-                  <motion.article
-                    key={member.id}
-                    layout
-                    initial={{ opacity: 0, y: 46, rotate: idx % 2 === 0 ? -3 : 3, scale: 0.94 }}
-                    whileInView={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    exit={{ opacity: 0, scale: 0.92 }}
-                    transition={{
-                      duration: 0.65,
-                      delay: idx * 0.06,
-                      ease: EASE_CALM,
-                    }}
-                    style={{
-                      backgroundColor: palette.bg,
-                      color: palette.ink,
-                    }}
-                    className="group/member relative flex h-[438px] w-[310px] shrink-0 flex-col justify-between overflow-hidden rounded-[1.5rem] p-7 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2.5 sm:w-[342px]"
-                  >
-                    {/* Animated calligraphic SVG brush-stroke flourish on hover */}
-                    <svg
-                      viewBox="0 0 340 438"
-                      fill="none"
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 size-full"
-                    >
-                      <path
-                        d="M -20 350 C 60 220, 150 390, 220 200 C 260 100, 300 180, 360 70"
-                        stroke={palette.ink}
-                        strokeOpacity="0.09"
-                        strokeWidth="44"
-                        strokeLinecap="round"
-                        className="transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [stroke-dasharray:680] [stroke-dashoffset:680] group-hover/member:[stroke-dashoffset:0]"
-                      />
-                    </svg>
-
-                    {/* Top: Name & Role */}
-                    <div className="relative z-10 text-center">
-                      <h3 className="font-display text-2xl font-extrabold tracking-[-0.02em]">
-                        {member.name}
-                      </h3>
-                      <p
-                        className="mt-1 font-body text-sm font-medium"
-                        style={{ color: palette.muted }}
-                      >
-                        {member.role}
-                      </p>
-                      <span
-                        className="mt-2.5 inline-block rounded-full px-3 py-0.5 font-heading text-[10px] font-bold uppercase tracking-[0.14em]"
-                        style={{ backgroundColor: palette.badge }}
-                      >
-                        {member.department}
-                      </span>
-                    </div>
-
-                    {/* Center: Animated Brush-Stroke Mask Monogram */}
-                    <div className="relative z-10 flex items-center justify-center">
-                      <BrushMaskMonogram
-                        id={member.id}
-                        initials={initials}
-                        ink={palette.ink}
-                        bg={palette.bg}
-                        index={idx}
-                      />
-                    </div>
-
-                    {/* Bottom: Concise Bio, Socials & (01) Index */}
-                    <div className="relative z-10 text-center">
-                      <p className="font-heading text-[11px] font-extrabold uppercase leading-relaxed tracking-[0.04em]">
-                        {member.bio}
-                      </p>
-
-                      <div className="mt-4 flex items-center justify-center gap-2">
-                        {member.githubUrl && (
-                          <a
-                            href={member.githubUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`${member.name} GitHub`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all duration-200 hover:scale-110"
-                            style={{ borderColor: `${palette.ink}40` }}
-                          >
-                            <Github className="h-3.5 w-3.5" />
-                          </a>
-                        )}
-                        {member.linkedinUrl && (
-                          <a
-                            href={member.linkedinUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`${member.name} LinkedIn`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all duration-200 hover:scale-110"
-                            style={{ borderColor: `${palette.ink}40` }}
-                          >
-                            <Linkedin className="h-3.5 w-3.5" />
-                          </a>
-                        )}
-                      </div>
-
-                      <p
-                        className="mt-3 font-heading text-[11px] font-bold tabular-nums"
-                        style={{ color: palette.muted }}
-                      >
-                        ({String(idx + 1).padStart(2, "0")})
-                      </p>
-                    </div>
-                  </motion.article>
-                );
-              })}
-            </AnimatePresence>
-          </motion.div>
+          <AnimatePresence mode="popLayout">
+            {filteredMembers.map((member, idx) => (
+              <OrdixTeamCard
+                key={member.id}
+                member={member}
+                index={idx}
+                dragLean={dragLean}
+              />
+            ))}
+          </AnimatePresence>
         </div>
       </motion.div>
     </section>
