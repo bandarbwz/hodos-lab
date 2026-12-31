@@ -323,8 +323,8 @@ export function AboutPrefooterSection() {
         // Alive idle: calm breathing + subtle weight shift + continuous 60fps briefcase swing!
         const breath = Math.sin(now * 0.0028) * 1.8;
         const swayBody = Math.sin(now * 0.0014) * 0.65;
-        const hoverBoost = ctaHoveredRef.current ? 1.55 : 1;
-        const briefcaseSwing = Math.sin(now * 0.0032) * 6.5 * hoverBoost;
+        const hoverBoost = ctaHoveredRef.current ? 1.45 : 1;
+        const briefcaseSwing = Math.sin(now * 0.0032) * 3.8 * hoverBoost;
         const hoverLift = ctaHoveredRef.current ? -6 : 0;
 
         applyDirectTransforms(
