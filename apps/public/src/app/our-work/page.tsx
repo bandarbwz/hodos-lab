@@ -107,8 +107,8 @@ const ACHIEVEMENT_LINKS: Record<string, string> = {
 
 function buildAchievementStats(item: AchievementItem): ReadingStat[] {
   return [
-    { value: item.dateLabel.split(" ")[0], label: "Month" },
-    { value: item.badgeLabel ?? "Award", label: "Type" },
+    { value: item.dateLabel.split(" ")[0].slice(0, 3) + " " + (item.dateLabel.split(" ")[1] ?? ""), label: "Date" },
+    { value: item.badgeLabel === "Featured Milestone" ? "Featured" : (item.badgeLabel ?? "Award"), label: "Type" },
   ];
 }
 

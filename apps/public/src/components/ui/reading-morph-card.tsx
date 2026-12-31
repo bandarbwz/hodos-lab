@@ -153,7 +153,8 @@ const css =
   ".rmc-btn>.rmc-solid{position:absolute;inset:0;border-radius:inherit;background:#4B0118;box-shadow:inset 0 0 0 1px rgba(75,1,24,.15)}" +
   ".rmc-btn>.rmc-bl{position:absolute;inset:0;display:grid;place-items:center}.rmc-btn>.rmc-bl-l{color:#FEE7D1}.rmc-btn>.rmc-bl-d{color:#FEE7D1}" +
   ".rmc-btn:focus-visible,.rmc-arrow:focus-visible,.rmc-dot:focus-visible{outline:2px solid #D56630;outline-offset:2px}" +
-  ".rmc-btnshadow{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;box-shadow:0 10px 20px -10px rgba(75,1,24,.45);z-index:2}";
+  ".rmc-btnshadow{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;box-shadow:0 10px 20px -10px rgba(75,1,24,.45);z-index:2}" +
+  "@container (max-width:340px){.rmc-ghost-b .rmc-foot{flex-wrap:wrap;gap:8px 10px}.rmc-ghost-b .rmc-gstats{width:100%;justify-content:space-between}.rmc-ghost-b .rmc-gbtn{flex:1 1 100%;margin-left:0}}";
 
 type Live = {
   frame: HTMLDivElement | null;
