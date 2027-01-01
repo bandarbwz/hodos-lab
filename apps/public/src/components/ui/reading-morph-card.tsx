@@ -105,7 +105,8 @@ const R_IN = R_OUT - INSET;
 const OMEGA = 6;
 
 const css =
-  ".rmc-card{position:relative;flex:none;max-width:100%;overflow:hidden;border-radius:20px;clip-path:inset(0 round 20px);contain:layout paint;isolation:isolate;background:#FBF7EF;font-family:var(--font-body,'Manrope',ui-sans-serif,system-ui,sans-serif);-webkit-tap-highlight-color:transparent;outline:none;box-shadow:0 8px 22px -16px rgba(75,1,24,.18);cursor:pointer}" +
+  ".rmc-card{position:relative;flex:none;max-width:100%;overflow:hidden;border-radius:20px;clip-path:inset(0 round 20px);transform:translateZ(0);contain:layout paint;isolation:isolate;background:transparent;font-family:var(--font-body,'Manrope',ui-sans-serif,system-ui,sans-serif);-webkit-tap-highlight-color:transparent;outline:none;box-shadow:0 8px 22px -16px rgba(75,1,24,.18);cursor:pointer}" +
+  ".rmc-card-bg{position:absolute;inset:0;border-radius:inherit;background:#FBF7EF;opacity:0;pointer-events:none;z-index:-1;transition:opacity .28s ease}" +
   ".rmc-card *,.rmc-card *::before,.rmc-card *::after{box-sizing:border-box}" +
   ".rmc-card img{max-width:none}" +
   ".rmc-card:focus-visible{box-shadow:0 8px 22px -16px rgba(75,1,24,.18),0 0 0 2px #D56630}" +
@@ -570,6 +571,12 @@ export function ReadingMorphCard({
     >
       <style>{css}</style>
       {fontHref ? <link rel="stylesheet" href={fontHref} /> : null}
+      {/* Cream reading surface fades in only when morphing open — zero corner fringes on dark backgrounds */}
+      <div
+        aria-hidden="true"
+        className="rmc-card-bg"
+        style={{ opacity: isOpen ? 1 : 0 }}
+      />
 
       {/* Ghost A (Rest — Dark Full-Bleed Face) */}
       <div ref={ghostA} className="rmc-ghost rmc-ghost-a" aria-hidden="true">
@@ -644,7 +651,7 @@ export function ReadingMorphCard({
             src={sc.src}
             alt={j === current ? sc.alt : ""}
             aria-hidden={j === current ? undefined : true}
-            loading="eager"
+            loading={j === 0 ? "eager" : "lazy"}
             decoding="async"
             draggable={false}
             style={{ maxWidth: "none", width: "100%", height: "100%" }}

@@ -100,6 +100,8 @@ export function LatestNewsSection({ news }: LatestNewsSectionProps) {
                     <img
                       src={NEWS_IMAGES[index % NEWS_IMAGES.length]}
                       alt={item.title}
+                      loading={index === 0 ? "eager" : "lazy"}
+                      decoding="async"
                       className="pointer-events-none absolute inset-0 size-full object-cover"
                     />
 
