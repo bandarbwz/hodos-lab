@@ -38,8 +38,8 @@ interface HodosPillButtonProps {
 }
 
 const SIZE_CLASSES: Record<PillSize, string> = {
-  sm: "px-5 py-2 text-xs tracking-[0.08em]",
-  md: "px-7 py-3 text-xs tracking-[0.1em]",
+  sm: "px-5 py-2 text-[11px] tracking-[0.07em]",
+  md: "px-7 py-3 text-xs tracking-[0.09em]",
   lg: "px-12 py-4.5 text-base tracking-[0.08em] sm:px-14 sm:py-5 sm:text-lg",
 };
 

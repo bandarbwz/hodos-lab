@@ -240,7 +240,7 @@ function ShowcaseCard({
     scrollProgress,
     (p) => index - p * Math.max(1, totalCards - 1),
   );
-  const x = useTransform(offset, (o) => o * 560);
+  const x = useTransform(offset, (o) => o * 640);
   const y = useTransform(offset, (o) => -o * 88);
   const rotateY = useTransform(offset, [-1.6, 0, 1.6], [24, 0, -24]);
   const rotateZ = useTransform(offset, [-1.6, 0, 1.6], [4, 0, -4]);
@@ -264,7 +264,7 @@ function ShowcaseCard({
         zIndex,
         transformPerspective: 1400,
       }}
-      className="absolute left-1/2 top-1/2 -ml-[42vw] -mt-[175px] w-[84vw] max-w-[440px] shrink-0 will-change-transform sm:-ml-[220px] sm:-mt-[185px] sm:w-[440px]"
+      className="absolute left-1/2 top-1/2 -ml-[42vw] -mt-[175px] w-[84vw] max-w-[540px] shrink-0 will-change-transform sm:-ml-[270px] sm:-mt-[198px] sm:w-[540px]"
     >
       <ReadingMorphCard
         title={card.title}
@@ -275,7 +275,7 @@ function ShowcaseCard({
         resumeLabel={card.resumeLabel}
         onResume={onNavigate}
         width="100%"
-        height="340px"
+        height="395px"
       />
     </motion.div>
   );
