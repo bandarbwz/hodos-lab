@@ -197,37 +197,34 @@ function TimelineCard({
             backgroundColor:
               event.accentBg ?? (isLight ? "#EAD7C7" : "#4B0118"),
           }}
-          className="relative aspect-[5/4] w-full overflow-hidden rounded-[20px] [clip-path:inset(0_round_20px)] [transform:translateZ(0)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.015]"
+          className="relative flex aspect-[5/4] w-full flex-col overflow-hidden rounded-[20px] [clip-path:inset(0_round_20px)] [transform:translateZ(0)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.015]"
         >
-          {/* Full-bleed card artwork with subtle scroll parallax */}
-          <motion.div
-            className="absolute inset-0 will-change-transform"
-            style={{ scale: mediaScale, x: mediaX }}
-          >
-            {event.media}
-          </motion.div>
+          {/* Top Artwork Stage (vivid colors, zero heavy dark shadow, artwork never overlaps bottom text) */}
+          <div className="relative min-h-0 flex-1 overflow-hidden">
+            <motion.div
+              className="absolute inset-0 will-change-transform"
+              style={{ scale: mediaScale, x: mediaX }}
+            >
+              {event.media}
+            </motion.div>
 
-          {/* Soft feathery scrim — preserves vivid card colors while keeping text legible */}
-          <div
-            aria-hidden="true"
-            style={{
-              background: isLight
-                ? "linear-gradient(180deg, rgba(234,215,199,0.42) 0%, rgba(234,215,199,0) 26%, rgba(234,215,199,0) 64%, rgba(234,215,199,0.72) 100%)"
-                : "linear-gradient(180deg, rgba(16,4,8,0.24) 0%, rgba(16,4,8,0) 26%, rgba(16,4,8,0) 64%, rgba(16,4,8,0.38) 100%)",
-            }}
-            className="pointer-events-none absolute inset-0"
-          />
+            {/* Minimal top corner lift only for crisp title legibility */}
+            <div
+              aria-hidden="true"
+              style={{
+                background: isLight
+                  ? "linear-gradient(180deg, rgba(234,215,199,0.5) 0%, rgba(234,215,199,0) 42%)"
+                  : "linear-gradient(180deg, rgba(16,4,8,0.22) 0%, rgba(16,4,8,0) 40%)",
+              }}
+              className="pointer-events-none absolute inset-0"
+            />
 
-          {/* Unified ReadingMorphCard typography with crisp pure white text on dark cards */}
-          <div className="relative z-10 flex size-full flex-col justify-between p-5 sm:p-6">
-            <div>
+            <div className="relative z-10 p-5 sm:p-6">
               <h3
                 id={`${id}-title`}
                 className={cn(
                   "truncate font-display text-[19px] font-bold leading-[1.18] tracking-[-0.025em] antialiased sm:text-[21px]",
-                  isLight
-                    ? "text-[#4B0118]"
-                    : "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)]",
+                  isLight ? "text-[#4B0118]" : "text-white",
                 )}
               >
                 {event.title}
@@ -236,28 +233,22 @@ function TimelineCard({
                 id={`${id}-date`}
                 className={cn(
                   "mt-0.5 font-body text-[11.5px] font-medium leading-[1.3] antialiased",
-                  isLight
-                    ? "text-[#8F351C]"
-                    : "text-white/88 drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]",
+                  isLight ? "text-[#8F351C]" : "text-white/88",
                 )}
               >
                 {event.eyebrow ?? dateLabel}
               </p>
             </div>
+          </div>
 
-            {event.meta ? (
-              <p
-                className={cn(
-                  "font-body text-[12.5px] font-medium leading-[1.45] antialiased sm:text-[13px]",
-                  isLight
-                    ? "text-[#2E0A14]"
-                    : "text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]",
-                )}
-              >
+          {/* Solid Warm Ivory Footer Band — 100% readable AAA contrast on every single card */}
+          {event.meta ? (
+            <div className="relative z-10 shrink-0 border-t border-[#4B0118]/10 bg-[#FBF7EF] px-5 py-3.5 sm:px-6 sm:py-4">
+              <p className="font-body text-[12.5px] font-medium leading-[1.45] text-[#4B0118] antialiased sm:text-[13px]">
                 {event.meta}
               </p>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
 
           <motion.div
             aria-hidden="true"
