@@ -46,7 +46,46 @@ const INTEREST_OPTIONS = [
   "UI/UX & Product Design",
   "Hardware & Prototyping",
   "Operations & Events",
+  "Other",
 ];
+
+/**
+ * Staggered word mask-roll reveal matching the site's vertical slot-roll
+ * motion language on tab switches + hover per-letter roll via `SplitRollWord`.
+ */
+function HeadlineSlotReveal({
+  text,
+  className = "",
+}: {
+  text: string;
+  className?: string;
+}) {
+  const words = text.split(" ");
+  return (
+    <span className={`group/heading inline-flex flex-wrap gap-x-[0.26em] ${className}`}>
+      {words.map((word, idx) => (
+        <span
+          key={`${word}-${idx}`}
+          className="inline-block overflow-hidden pb-[0.06em]"
+        >
+          <motion.span
+            initial={{ y: "110%" }}
+            animate={{ y: "0%" }}
+            exit={{ y: "-110%" }}
+            transition={{
+              duration: 0.42,
+              delay: idx * 0.045,
+              ease: [0.76, 0, 0.24, 1],
+            }}
+            className="inline-block"
+          >
+            <SplitRollWord word={word} />
+          </motion.span>
+        </span>
+      ))}
+    </span>
+  );
+}
 
 const TABS: {
   id: InvolvedTabId;
@@ -108,6 +147,7 @@ export default function GetInvolvedPage() {
   const [activeTabId, setActiveTabId] = useState<InvolvedTabId>("join");
   const [joinSubmitted, setJoinSubmitted] = useState(false);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [otherInterest, setOtherInterest] = useState("");
   const [contactSent, setContactSent] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -126,22 +166,28 @@ export default function GetInvolvedPage() {
   const activeTab = TABS.find((t) => t.id === activeTabId) ?? TABS[0];
 
   function toggleInterest(option: string) {
-    setSelectedInterests((prev) =>
-      prev.includes(option)
-        ? prev.filter((item) => item !== option)
-        : [...prev, option]
-    );
+    setSelectedInterests((prev) => {
+      const exists = prev.includes(option);
+      if (exists && option === "Other") {
+        setOtherInterest("");
+      }
+      return exists ? prev.filter((item) => item !== option) : [...prev, option];
+    });
   }
 
   async function handleJoinSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
+    const trimmedOther = otherInterest.trim();
+    const finalInterests = selectedInterests.map((item) =>
+      item === "Other" && trimmedOther ? `Other: ${trimmedOther}` : item
+    );
     await submitJoinApplication({
       fullName: String(formData.get("fullName") ?? ""),
       universityEmail: String(formData.get("universityEmail") ?? ""),
       facultyProgramme: String(formData.get("faculty") ?? ""),
       yearOfStudy: String(formData.get("yearOfStudy") ?? ""),
-      areasOfInterest: selectedInterests,
+      areasOfInterest: finalInterests,
       motivation: String(formData.get("motivation") ?? ""),
     });
     setJoinSubmitted(true);
@@ -275,95 +321,108 @@ export default function GetInvolvedPage() {
           >
             <PanelTriangleAccent />
 
-            <div className="relative z-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-10">
-              {/* Left Column: Active Intro + Partner Note + Direct Channels */}
-              <div className="flex flex-col gap-7 lg:col-span-5 lg:sticky lg:top-28">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeTab.id}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.3, ease: EASE_CALM }}
-                  >
-                    <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-[#D56630]">
-                      {activeTab.eyebrow}
-                    </p>
-                    <h2 className="mt-3 font-display text-3xl font-extrabold leading-[1.12] tracking-[-0.025em] text-[#4B0118] sm:text-[2.15rem]">
-                      {activeTab.headline}
-                    </h2>
-                    <p className="mt-3.5 max-w-md font-body text-sm leading-relaxed text-[#4B0118]/80 sm:text-[15px]">
-                      {activeTab.body}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
-
-                {/* Partner with HODOS LAB — styled as a clean editorial note */}
-                <div className="rounded-2xl border border-[#4B0118]/12 border-l-[3px] border-l-[#D56630] bg-[#FBF7EF]/75 p-4 backdrop-blur-sm sm:p-5">
-                  <div className="flex items-center gap-2 font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-[#D56630]">
-                    <Handshake className="h-3.5 w-3.5" />
-                    Note · Partnerships
-                  </div>
-                  <p className="mt-2 font-heading text-sm font-bold text-[#4B0118]">
-                    Partner with HODOS LAB
-                  </p>
-                  <p className="mt-1.5 font-body text-xs leading-relaxed text-[#4B0118]/78 sm:text-[13px]">
-                    Companies, mentors, and faculties can collaborate with us on
-                    real industry briefs, co-hosted workshops, and student
-                    technical challenges.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTabId("message")}
-                    className="mt-3 inline-flex cursor-pointer items-center gap-1.5 font-heading text-[11px] font-bold uppercase tracking-[0.12em] text-[#4B0118] transition-colors hover:text-[#D56630]"
-                  >
-                    Discuss a partnership
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </button>
+            <div className="relative z-10 grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-10">
+              {/* Left Column: Active Intro (slot-roll animation) + Direct Channels + Editorial Partnership Note */}
+              <div className="flex flex-col justify-between gap-7 lg:col-span-5">
+                <div className="min-h-[170px]">
+                  <AnimatePresence mode="wait">
+                    <motion.div key={activeTab.id}>
+                      <div className="overflow-hidden">
+                        <motion.p
+                          initial={{ y: "105%" }}
+                          animate={{ y: "0%" }}
+                          exit={{ y: "-105%" }}
+                          transition={{
+                            duration: 0.36,
+                            ease: [0.76, 0, 0.24, 1],
+                          }}
+                          className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-[#D56630]"
+                        >
+                          {activeTab.eyebrow}
+                        </motion.p>
+                      </div>
+                      <h2 className="mt-3 font-display text-3xl font-extrabold leading-[1.1] tracking-[-0.025em] text-[#4B0118] sm:text-[2.15rem]">
+                        <HeadlineSlotReveal text={activeTab.headline} />
+                      </h2>
+                      <motion.p
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.3, delay: 0.08, ease: EASE_CALM }}
+                        className="mt-3.5 max-w-md font-body text-sm leading-relaxed text-[#4B0118]/80 sm:text-[15px]"
+                      >
+                        {activeTab.body}
+                      </motion.p>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
 
-                {/* Compact Direct Contact Links */}
-                <div>
-                  <p className="mb-2.5 font-heading text-[10px] font-bold uppercase tracking-[0.18em] text-[#4B0118]/55">
-                    Direct Channels
-                  </p>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {socialLinks.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <a
-                          key={item.label}
-                          href={item.href}
-                          target={item.external ? "_blank" : undefined}
-                          rel={item.external ? "noreferrer" : undefined}
-                          className="group flex items-center gap-2.5 rounded-xl border border-[#4B0118]/10 bg-[#FBF7EF]/65 px-3 py-2.5 transition-colors hover:border-[#D56630]/50 hover:bg-[#FBF7EF]"
-                        >
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#4B0118] text-[#FEE7D1] transition-colors group-hover:bg-[#D56630]">
-                            <Icon className="h-3.5 w-3.5" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="font-heading text-[9px] font-bold uppercase tracking-[0.14em] text-[#4B0118]/55">
-                              {item.label}
-                            </p>
-                            <p className="truncate font-body text-xs font-semibold text-[#4B0118]">
-                              {item.value}
-                            </p>
-                          </div>
-                        </a>
-                      );
-                    })}
+                <div className="flex flex-col gap-6">
+                  {/* Compact Direct Contact Links */}
+                  <div>
+                    <p className="mb-2.5 font-heading text-[10px] font-bold uppercase tracking-[0.18em] text-[#4B0118]/55">
+                      Direct Channels
+                    </p>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {socialLinks.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <a
+                            key={item.label}
+                            href={item.href}
+                            target={item.external ? "_blank" : undefined}
+                            rel={item.external ? "noreferrer" : undefined}
+                            className="group flex items-center gap-2.5 rounded-xl border border-[#4B0118]/10 bg-[#FBF7EF]/65 px-3 py-2.5 transition-colors hover:border-[#D56630]/50 hover:bg-[#FBF7EF]"
+                          >
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#4B0118] text-[#FEE7D1] transition-colors group-hover:bg-[#D56630]">
+                              <Icon className="h-3.5 w-3.5" />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="font-heading text-[9px] font-bold uppercase tracking-[0.14em] text-[#4B0118]/55">
+                                {item.label}
+                              </p>
+                              <p className="truncate font-body text-xs font-semibold text-[#4B0118]">
+                                {item.value}
+                              </p>
+                            </div>
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Minimal Editorial Partnership Strip (no generic boxed callout) */}
+                  <div className="flex items-start justify-between gap-4 border-t border-[#4B0118]/14 pt-4">
+                    <div className="min-w-0">
+                      <p className="flex items-center gap-1.5 font-heading text-xs font-bold text-[#4B0118]">
+                        <Handshake className="h-3.5 w-3.5 shrink-0 text-[#D56630]" />
+                        Partner with HODOS LAB
+                      </p>
+                      <p className="mt-1 font-body text-xs leading-relaxed text-[#4B0118]/72">
+                        Industry briefs, co-hosted workshops, and student
+                        challenges.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTabId("message")}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 border-b border-[#4B0118]/35 pb-0.5 font-heading text-[10px] font-bold uppercase tracking-[0.12em] text-[#4B0118] transition-colors hover:border-[#D56630] hover:text-[#D56630]"
+                    >
+                      Inquire
+                      <ArrowUpRight className="h-3 w-3" />
+                    </button>
                   </div>
                 </div>
               </div>
 
-              {/* Right Column: Floating Sheet with Merged Join Us / Send Message Forms */}
+              {/* Right Column: Fixed-Height Floating Sheet with Merged Join Us / Send Message Forms */}
               <motion.div
                 style={{ y: sheetY }}
                 className="lg:col-span-7 will-change-transform"
               >
-                <div className="overflow-hidden rounded-2xl border border-[#4B0118]/14 bg-[#FBF7EF] shadow-[0_28px_60px_-28px_rgba(75,1,24,0.3)]">
+                <div className="flex flex-col overflow-hidden rounded-2xl border border-[#4B0118]/14 bg-[#FBF7EF] shadow-[0_28px_60px_-28px_rgba(75,1,24,0.3)] lg:min-h-[560px]">
                   {/* Top chrome bar matching /about floating sheet */}
-                  <div className="flex items-center justify-between border-b border-[#4B0118]/10 bg-[#4B0118] px-4 py-2.5">
+                  <div className="flex shrink-0 items-center justify-between border-b border-[#4B0118]/10 bg-[#4B0118] px-4 py-2.5">
                     <div className="flex items-center gap-1.5">
                       <span className="h-2.5 w-2.5 rounded-full bg-[#D56630]" />
                       <span className="h-2.5 w-2.5 rounded-full bg-[#D98D6E]/80" />
@@ -375,7 +434,7 @@ export default function GetInvolvedPage() {
                   </div>
 
                   {/* Form Body */}
-                  <div className="p-5 sm:p-7">
+                  <div className="flex flex-1 flex-col p-5 sm:p-7">
                     <AnimatePresence mode="wait">
                       {activeTabId === "join" ? (
                         <motion.div
@@ -384,9 +443,10 @@ export default function GetInvolvedPage() {
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: -14 }}
                           transition={{ duration: 0.32, ease: EASE_CALM }}
+                          className="flex flex-1 flex-col"
                         >
                           {joinSubmitted ? (
-                            <div className="rounded-2xl border border-[#4B0118]/12 bg-[#F5F0E7] p-8 text-center">
+                            <div className="my-auto rounded-2xl border border-[#4B0118]/12 bg-[#F5F0E7] p-8 text-center">
                               <CheckCircle2 className="mx-auto h-10 w-10 text-[#D56630]" />
                               <h3 className="mt-3 font-display text-xl font-bold text-[#4B0118]">
                                 Application Received
@@ -406,7 +466,7 @@ export default function GetInvolvedPage() {
                           ) : (
                             <form
                               onSubmit={handleJoinSubmit}
-                              className="space-y-4"
+                              className="flex flex-1 flex-col gap-4"
                             >
                               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
@@ -514,6 +574,34 @@ export default function GetInvolvedPage() {
                                     );
                                   })}
                                 </div>
+                                <AnimatePresence initial={false}>
+                                  {selectedInterests.includes("Other") && (
+                                    <motion.div
+                                      initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                                      animate={{ opacity: 1, height: "auto", marginTop: 10 }}
+                                      exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                                      transition={{ duration: 0.24, ease: EASE_CALM }}
+                                      className="overflow-hidden"
+                                    >
+                                      <label
+                                        htmlFor="otherInterest"
+                                        className={LABEL_CLASS}
+                                      >
+                                        Specify Other Interest
+                                      </label>
+                                      <input
+                                        id="otherInterest"
+                                        name="otherInterest"
+                                        type="text"
+                                        required
+                                        value={otherInterest}
+                                        onChange={(e) => setOtherInterest(e.target.value)}
+                                        placeholder="e.g. Cybersecurity, Data Engineering, Robotics..."
+                                        className={INPUT_CLASS}
+                                      />
+                                    </motion.div>
+                                  )}
+                                </AnimatePresence>
                               </div>
 
                               <div>
@@ -533,7 +621,7 @@ export default function GetInvolvedPage() {
                                 />
                               </div>
 
-                              <div className="pt-1">
+                              <div className="mt-auto pt-2">
                                 <button
                                   type="submit"
                                   className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4B0118] px-7 py-3 font-heading text-xs font-bold uppercase tracking-[0.1em] text-[#FEE7D1] transition-colors hover:bg-[#D56630] sm:w-auto"
@@ -552,9 +640,10 @@ export default function GetInvolvedPage() {
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: -14 }}
                           transition={{ duration: 0.32, ease: EASE_CALM }}
+                          className="flex flex-1 flex-col"
                         >
                           {contactSent ? (
-                            <div className="rounded-2xl border border-[#4B0118]/12 bg-[#F5F0E7] p-8 text-center">
+                            <div className="my-auto rounded-2xl border border-[#4B0118]/12 bg-[#F5F0E7] p-8 text-center">
                               <CheckCircle2 className="mx-auto h-10 w-10 text-[#D56630]" />
                               <h3 className="mt-3 font-display text-xl font-bold text-[#4B0118]">
                                 Message Received
@@ -574,7 +663,7 @@ export default function GetInvolvedPage() {
                           ) : (
                             <form
                               onSubmit={handleContactSubmit}
-                              className="space-y-4"
+                              className="flex flex-1 flex-col gap-4"
                             >
                               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
@@ -612,7 +701,7 @@ export default function GetInvolvedPage() {
                                 </div>
                               </div>
 
-                              <div>
+                              <div className="flex flex-1 flex-col">
                                 <label
                                   htmlFor="contactMessage"
                                   className={LABEL_CLASS}
@@ -622,14 +711,13 @@ export default function GetInvolvedPage() {
                                 <textarea
                                   id="contactMessage"
                                   name="message"
-                                  rows={6}
                                   required
                                   placeholder="Tell us about your question, workshop idea, or partnership brief..."
-                                  className={INPUT_CLASS}
+                                  className={`${INPUT_CLASS} min-h-[240px] flex-1 resize-none`}
                                 />
                               </div>
 
-                              <div className="pt-1">
+                              <div className="mt-auto pt-2">
                                 <button
                                   type="submit"
                                   className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4B0118] px-7 py-3 font-heading text-xs font-bold uppercase tracking-[0.1em] text-[#FEE7D1] transition-colors hover:bg-[#D56630] sm:w-auto"
