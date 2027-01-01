@@ -11,6 +11,7 @@ import Link from "next/link";
 import { Instagram, Linkedin, Mail, Youtube } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandMark";
 import { HeroTriangleGrid } from "@/components/brand/HeroTriangleGrid";
+import { HodosIconButton } from "@/components/shared/HodosIconButton";
 import { usePageTransition } from "./TransitionProvider";
 import { FOOTER_LINKS, SITE_CONFIG } from "@/config/site";
 
@@ -33,40 +34,41 @@ export function Footer() {
               {SITE_CONFIG.tagline} {SITE_CONFIG.secondarySlogan}
             </p>
             <div className="flex items-center gap-3 pt-2">
-              <a
+              <HodosIconButton
                 href={`mailto:${SITE_CONFIG.contact.email}`}
-                aria-label="Email HODOS LAB"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/20 text-ivory/85 transition-colors hover:border-copper hover:bg-copper hover:text-charcoal"
+                ariaLabel="Email HODOS LAB"
+                variant="dark"
+                size="md"
               >
                 <Mail className="h-4 w-4" />
-              </a>
-              <a
+              </HodosIconButton>
+              <HodosIconButton
                 href={SITE_CONFIG.contact.instagramUrl}
                 target="_blank"
-                rel="noreferrer"
-                aria-label="HODOS LAB on Instagram"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/20 text-ivory/85 transition-colors hover:border-copper hover:bg-copper hover:text-charcoal"
+                ariaLabel="HODOS LAB on Instagram"
+                variant="dark"
+                size="md"
               >
                 <Instagram className="h-4 w-4" />
-              </a>
-              <a
+              </HodosIconButton>
+              <HodosIconButton
                 href={SITE_CONFIG.contact.linkedinUrl}
                 target="_blank"
-                rel="noreferrer"
-                aria-label="HODOS LAB on LinkedIn"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/20 text-ivory/85 transition-colors hover:border-copper hover:bg-copper hover:text-charcoal"
+                ariaLabel="HODOS LAB on LinkedIn"
+                variant="dark"
+                size="md"
               >
                 <Linkedin className="h-4 w-4" />
-              </a>
-              <a
+              </HodosIconButton>
+              <HodosIconButton
                 href={SITE_CONFIG.contact.youtubeUrl}
                 target="_blank"
-                rel="noreferrer"
-                aria-label="HODOS LAB on YouTube"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/20 text-ivory/85 transition-colors hover:border-copper hover:bg-copper hover:text-charcoal"
+                ariaLabel="HODOS LAB on YouTube"
+                variant="dark"
+                size="md"
               >
                 <Youtube className="h-4 w-4" />
-              </a>
+              </HodosIconButton>
             </div>
           </div>
 

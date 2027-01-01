@@ -25,6 +25,7 @@ import {
 } from "motion/react";
 import { Github, Globe, Linkedin } from "lucide-react";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
+import { HodosIconButton } from "@/components/shared/HodosIconButton";
 import { HeroTriangleGrid } from "@/components/brand/HeroTriangleGrid";
 import type { MemberItem } from "@hodos/shared";
 
@@ -293,31 +294,21 @@ function TeamMemberCard({
         <div className="mt-4 flex items-center justify-center gap-2.5">
           {socialItems.map((item) => {
             const Icon = item.icon;
-            if (item.href) {
-              return (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={item.label}
-                  style={{ borderColor: iconBorder, color: iconColor }}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110"
-                >
-                  <Icon className="h-4 w-4" />
-                </a>
-              );
-            }
             return (
-              <span
+              <HodosIconButton
                 key={item.label}
-                aria-label={`${item.label} (coming soon)`}
-                title="Coming soon"
-                style={{ borderColor: iconBorder, color: iconColor }}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border opacity-45"
+                href={item.href}
+                target="_blank"
+                ariaLabel={
+                  item.href ? item.label : `${item.label} (coming soon)`
+                }
+                title={item.href ? undefined : "Coming soon"}
+                variant={showingPhoto ? "dark" : "light"}
+                size="md"
+                disabled={!item.href}
               >
                 <Icon className="h-4 w-4" />
-              </span>
+              </HodosIconButton>
             );
           })}
         </div>

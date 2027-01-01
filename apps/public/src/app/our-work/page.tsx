@@ -38,6 +38,7 @@ import { AboutPrefooterSection } from "@/components/sections/about/AboutPrefoote
 import { HeroTriangleGrid } from "@/components/brand/HeroTriangleGrid";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { HodosPillButton } from "@/components/shared/HodosPillButton";
+import { HodosIconButton } from "@/components/shared/HodosIconButton";
 import {
   ReadingMorphCard,
   type ReadingScene,
@@ -479,44 +480,45 @@ function ProjectDetailModal({
                           </div>
 
                           <div className="flex shrink-0 items-center gap-1.5">
-                            {builder.linkedinUrl ? (
-                              <a
-                                href={builder.linkedinUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                aria-label={`${builder.name} LinkedIn`}
-                                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#4B0118]/20 text-[#4B0118] transition-colors hover:border-[#D56630] hover:bg-[#D56630] hover:text-[#FEE7D1]"
-                              >
-                                <Linkedin className="h-3.5 w-3.5" />
-                              </a>
-                            ) : (
-                              <span
-                                aria-label={`${builder.name} LinkedIn (coming soon)`}
-                                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#4B0118]/15 text-[#4B0118] opacity-40"
-                              >
-                                <Linkedin className="h-3.5 w-3.5" />
-                              </span>
-                            )}
+                            <HodosIconButton
+                              href={builder.linkedinUrl}
+                              target="_blank"
+                              ariaLabel={
+                                builder.linkedinUrl
+                                  ? `${builder.name} LinkedIn`
+                                  : `${builder.name} LinkedIn (coming soon)`
+                              }
+                              title={
+                                builder.linkedinUrl
+                                  ? undefined
+                                  : "LinkedIn coming soon"
+                              }
+                              variant="light"
+                              size="sm"
+                              disabled={!builder.linkedinUrl}
+                            >
+                              <Linkedin className="h-3.5 w-3.5" />
+                            </HodosIconButton>
 
-                            {builder.portfolioUrl ? (
-                              <a
-                                href={builder.portfolioUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                aria-label={`${builder.name} Portfolio`}
-                                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#4B0118]/20 text-[#4B0118] transition-colors hover:border-[#D56630] hover:bg-[#D56630] hover:text-[#FEE7D1]"
-                              >
-                                <Globe className="h-3.5 w-3.5" />
-                              </a>
-                            ) : (
-                              <span
-                                aria-label={`${builder.name} Portfolio (coming soon)`}
-                                title="Portfolio coming soon"
-                                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#4B0118]/15 text-[#4B0118] opacity-40"
-                              >
-                                <Globe className="h-3.5 w-3.5" />
-                              </span>
-                            )}
+                            <HodosIconButton
+                              href={builder.portfolioUrl}
+                              target="_blank"
+                              ariaLabel={
+                                builder.portfolioUrl
+                                  ? `${builder.name} Portfolio`
+                                  : `${builder.name} Portfolio (coming soon)`
+                              }
+                              title={
+                                builder.portfolioUrl
+                                  ? undefined
+                                  : "Portfolio coming soon"
+                              }
+                              variant="light"
+                              size="sm"
+                              disabled={!builder.portfolioUrl}
+                            >
+                              <Globe className="h-3.5 w-3.5" />
+                            </HodosIconButton>
                           </div>
                         </div>
                       );

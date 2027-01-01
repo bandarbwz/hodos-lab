@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { motion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /**
@@ -148,10 +149,11 @@ const css =
   ".rmc-dot{width:14px;height:14px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}" +
   ".rmc-dot::before{content:'';width:5px;height:5px;border-radius:999px;background:rgba(254,231,209,.48);transition:background-color .3s,transform .3s}" +
   ".rmc-dot[aria-current=true]::before{background:#FEE7D1;transform:scale(1.25)}" +
-  ".rmc-btn{position:absolute;left:0;top:0;border:0;padding:0;border-radius:999px;cursor:pointer;font-family:var(--font-heading,'Sora',ui-sans-serif,system-ui,sans-serif);font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1;white-space:nowrap;display:grid;place-items:center;overflow:hidden;background:none;z-index:3}" +
-  ".rmc-btn>.rmc-glass{position:absolute;inset:0;border-radius:inherit;background:rgba(254,231,209,.16);box-shadow:inset 0 0 0 1px rgba(254,231,209,.42),inset 0 1px 0 rgba(254,231,209,.3);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2)}" +
-  ".rmc-btn>.rmc-solid{position:absolute;inset:0;border-radius:inherit;background:#4B0118;box-shadow:inset 0 0 0 1px rgba(75,1,24,.15)}" +
-  ".rmc-btn>.rmc-bl{position:absolute;inset:0;display:grid;place-items:center}.rmc-btn>.rmc-bl-l{color:#FEE7D1}.rmc-btn>.rmc-bl-d{color:#FEE7D1}" +
+  ".rmc-btn{position:absolute;left:0;top:0;border:0;padding:0;border-radius:999px;cursor:pointer;font-family:var(--font-heading,'Sora',ui-sans-serif,system-ui,sans-serif);font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1;white-space:nowrap;display:grid;place-items:center;overflow:visible;background:none;z-index:3}" +
+  ".rmc-btn-clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}" +
+  ".rmc-btn-clip>.rmc-glass{position:absolute;inset:0;border-radius:inherit;background:rgba(254,231,209,.16);box-shadow:inset 0 0 0 1px rgba(254,231,209,.42),inset 0 1px 0 rgba(254,231,209,.3);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2)}" +
+  ".rmc-btn-clip>.rmc-solid{position:absolute;inset:0;border-radius:inherit;background:#4B0118;box-shadow:inset 0 0 0 1px rgba(75,1,24,.15)}" +
+  ".rmc-btn>.rmc-bl{position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none}.rmc-btn>.rmc-bl-l{color:#FEE7D1}.rmc-btn>.rmc-bl-d{color:#FEE7D1}" +
   ".rmc-btn:focus-visible,.rmc-arrow:focus-visible,.rmc-dot:focus-visible{outline:2px solid #D56630;outline-offset:2px}" +
   ".rmc-btnshadow{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;box-shadow:0 10px 20px -10px rgba(75,1,24,.45);z-index:2}" +
   "@container (max-width:340px){.rmc-ghost-b .rmc-foot{flex-wrap:wrap;gap:8px 10px}.rmc-ghost-b .rmc-gstats{width:100%;justify-content:space-between}.rmc-ghost-b .rmc-gbtn{flex:1 1 100%;margin-left:0}}";
@@ -221,6 +223,7 @@ export function ReadingMorphCard({
   const target = React.useRef({ m: 0, s: 0 });
 
   const [hovered, setHovered] = React.useState(false);
+  const [btnHovered, setBtnHovered] = React.useState(false);
   const [focusOpen, setFocusOpen] = React.useState(false);
   const [tapped, setTapped] = React.useState(false);
   const [index, setIndex] = React.useState(0);
@@ -787,19 +790,94 @@ export function ReadingMorphCard({
           if (onResume) onResume();
         }}
         onPointerUp={stop}
+        onMouseEnter={() => setBtnHovered(true)}
+        onMouseLeave={() => setBtnHovered(false)}
       >
-        <span
-          className="rmc-glass"
-          ref={(el) => {
-            L.glass = el;
-          }}
-        />
-        <span
-          className="rmc-solid"
-          ref={(el) => {
-            L.solid = el;
-          }}
-        />
+        {/* Clipped inner pill surface: glass + solid + rising copper dome fill */}
+        <span className="rmc-btn-clip">
+          <span
+            className="rmc-glass"
+            ref={(el) => {
+              L.glass = el;
+            }}
+          />
+          <span
+            className="rmc-solid"
+            ref={(el) => {
+              L.solid = el;
+            }}
+          />
+          <motion.span
+            aria-hidden="true"
+            initial={false}
+            animate={
+              btnHovered
+                ? { y: "0%", borderRadius: "0% 0% 0% 0%" }
+                : { y: "105%", borderRadius: "50% 50% 0% 0%" }
+            }
+            transition={{ duration: 0.45, ease: [0.31, 0.88, 0.52, 1] }}
+            style={{
+              position: "absolute",
+              inset: 0,
+              background: "#D56630",
+              pointerEvents: "none",
+            }}
+          />
+        </span>
+
+        {/* Equilateral HODOS triangle bursts firing left & right on hover */}
+        {([-1, 1] as const).map((dir) => (
+          <span
+            key={dir}
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              top: "50%",
+              [dir === -1 ? "left" : "right"]: -22,
+              width: 24,
+              height: 40,
+              transform: "translateY(-50%)",
+              pointerEvents: "none",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 4,
+            }}
+          >
+            {[
+              { x: 13 * dir, y: -13, rot: dir * 28, color: "#D56630", size: 9, delay: 0 },
+              { x: 18 * dir, y: 0, rot: dir * 90, color: isOpen ? "#4B0118" : "#FEE7D1", size: 8, delay: 0.04 },
+              { x: 12 * dir, y: 13, rot: dir * 145, color: "#A2432D", size: 8.5, delay: 0.08 },
+            ].map((t, ti) => (
+              <motion.svg
+                key={ti}
+                viewBox="0 0 16 14"
+                fill="none"
+                style={{ width: t.size, height: t.size, position: "absolute" }}
+                initial={{ x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }}
+                animate={
+                  btnHovered
+                    ? {
+                        x: [0, t.x * 0.75, t.x * 1.1],
+                        y: [0, t.y * 0.75, t.y * 1.1],
+                        scale: [0.4, 1.15, 0],
+                        opacity: [0, 1, 1, 0],
+                        rotate: [0, t.rot, t.rot + 24 * dir],
+                      }
+                    : { x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }
+                }
+                transition={{
+                  duration: 0.68,
+                  delay: t.delay,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                <polygon points="8,1 15,13 1,13" fill={t.color} />
+              </motion.svg>
+            ))}
+          </span>
+        ))}
+
         <span
           className="rmc-bl rmc-bl-l"
           ref={(el) => {
