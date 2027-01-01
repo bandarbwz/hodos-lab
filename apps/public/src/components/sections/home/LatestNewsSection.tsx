@@ -113,30 +113,20 @@ export function LatestNewsSection({ news }: LatestNewsSectionProps) {
                       className="pointer-events-none absolute inset-0"
                     />
 
-                    {/* Top: Crisp white title + subtitle on left, "More" link on right */}
-                    <div className="relative z-10 flex items-start justify-between gap-3 p-5 sm:p-6">
-                      <div className="min-w-0">
-                        <h3 className="line-clamp-2 font-display text-[17px] font-bold leading-[1.2] tracking-[-0.02em] text-white antialiased sm:text-[19px]">
-                          {item.title}
-                        </h3>
-                        <p className="mt-1 font-body text-[11.5px] font-medium text-white/85 antialiased">
-                          {statusLabel} · {item.publishedAt}
-                        </p>
-                      </div>
-
-                      <HodosButton
-                        href="/our-work"
-                        label="More"
-                        pageTitle="OUR WORK"
-                        variant="dark"
-                        className="shrink-0 text-[11px] sm:text-[11px]"
-                      />
+                    {/* Top: Full-width crisp white title + subtitle */}
+                    <div className="relative z-10 p-5 sm:p-6">
+                      <h3 className="line-clamp-2 font-display text-[19px] font-bold leading-[1.2] tracking-[-0.02em] text-white antialiased sm:text-[21px]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1 font-body text-[11.5px] font-medium text-white/85 antialiased">
+                        {statusLabel} · {item.publishedAt}
+                      </p>
                     </div>
 
-                    {/* Bottom: Matching portrait metadata divider row (Date | Type) */}
+                    {/* Bottom: Matching portrait metadata divider row (Date | Type) + "More" link */}
                     <div className="relative z-10 flex items-end justify-between gap-4 p-5 sm:p-6">
                       <div className="grid grid-cols-2 gap-4">
-                        <div className="pr-4 border-r border-white/25">
+                        <div className="border-r border-white/25 pr-4">
                           <p className="font-display text-sm font-bold leading-tight text-white antialiased">
                             {item.publishedAt}
                           </p>
@@ -153,6 +143,14 @@ export function LatestNewsSection({ news }: LatestNewsSectionProps) {
                           </p>
                         </div>
                       </div>
+
+                      <HodosButton
+                        href="/our-work"
+                        label="More"
+                        pageTitle="OUR WORK"
+                        variant="dark"
+                        className="shrink-0 text-[11px] sm:text-[11px]"
+                      />
                     </div>
                   </CardTransformed>
                 );
