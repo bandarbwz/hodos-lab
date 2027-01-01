@@ -9,7 +9,7 @@
 
 ---
 
-## 🤖 Instructions for AI Coding Assistants (Read First!)
+## Instructions for AI Coding Assistants (Read First)
 
 If you are an AI agent assisting someone who just opened this repository:
 
@@ -54,8 +54,8 @@ If you are an AI agent assisting someone who just opened this repository:
 ```text
 hodos-lab/
 ├── apps/
-│   ├── public/          # ✅ Complete & verified public website (5 pages)
-│   └── admin/           # 📋 Task specs ready (01–07) for Backend & Admin build
+│   ├── public/          # Complete & verified public website (5 pages)
+│   └── admin/           # Task specs ready (01-07) for Backend & Admin build
 ├── packages/
 │   └── shared/          # Shared TypeScript types & contracts
 └── docs/
