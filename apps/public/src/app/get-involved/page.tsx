@@ -32,6 +32,8 @@ import {
 } from "lucide-react";
 import { AboutTriangleBackdrop } from "@/components/sections/about/AboutShowcaseSection";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
+import { HodosButton } from "@/components/shared/HodosButton";
+import { HodosPillButton } from "@/components/shared/HodosPillButton";
 import { SITE_CONFIG } from "@/config/site";
 import {
   submitContactMessage,
@@ -403,14 +405,11 @@ export default function GetInvolvedPage() {
                         challenges.
                       </p>
                     </div>
-                    <button
-                      type="button"
+                    <HodosButton
+                      label="Inquire"
                       onClick={() => setActiveTabId("message")}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 border-b border-[#4B0118]/35 pb-0.5 font-heading text-[10px] font-bold uppercase tracking-[0.12em] text-[#4B0118] transition-colors hover:border-[#D56630] hover:text-[#D56630]"
-                    >
-                      Inquire
-                      <ArrowUpRight className="h-3 w-3" />
-                    </button>
+                      className="shrink-0 text-[11px] sm:text-[11px]"
+                    />
                   </div>
                 </div>
               </div>
@@ -455,13 +454,14 @@ export default function GetInvolvedPage() {
                                 Thank you for applying to HODOS LAB. Our team
                                 reviews applications on a rolling basis.
                               </p>
-                              <button
-                                type="button"
-                                onClick={() => setJoinSubmitted(false)}
-                                className="mt-5 cursor-pointer rounded-full bg-[#4B0118] px-5 py-2 font-heading text-xs font-bold uppercase tracking-[0.1em] text-[#FEE7D1] transition-colors hover:bg-[#D56630]"
-                              >
-                                Submit another response
-                              </button>
+                              <div className="mt-5">
+                                <HodosPillButton
+                                  type="button"
+                                  label="Submit another response"
+                                  size="sm"
+                                  onClick={() => setJoinSubmitted(false)}
+                                />
+                              </div>
                             </div>
                           ) : (
                             <form
@@ -622,13 +622,13 @@ export default function GetInvolvedPage() {
                               </div>
 
                               <div className="mt-auto pt-2">
-                                <button
+                                <HodosPillButton
                                   type="submit"
-                                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4B0118] px-7 py-3 font-heading text-xs font-bold uppercase tracking-[0.1em] text-[#FEE7D1] transition-colors hover:bg-[#D56630] sm:w-auto"
-                                >
-                                  Submit Application
-                                  <ArrowUpRight className="h-4 w-4" />
-                                </button>
+                                  label="Submit Application"
+                                  size="md"
+                                  trailingIcon={<ArrowUpRight className="h-4 w-4" />}
+                                  className="w-full sm:w-auto"
+                                />
                               </div>
                             </form>
                           )}
@@ -652,13 +652,14 @@ export default function GetInvolvedPage() {
                                 Thanks for reaching out to HODOS LAB. Our team
                                 will get back to you soon.
                               </p>
-                              <button
-                                type="button"
-                                onClick={() => setContactSent(false)}
-                                className="mt-5 cursor-pointer rounded-full bg-[#4B0118] px-5 py-2 font-heading text-xs font-bold uppercase tracking-[0.1em] text-[#FEE7D1] transition-colors hover:bg-[#D56630]"
-                              >
-                                Send another message
-                              </button>
+                              <div className="mt-5">
+                                <HodosPillButton
+                                  type="button"
+                                  label="Send another message"
+                                  size="sm"
+                                  onClick={() => setContactSent(false)}
+                                />
+                              </div>
                             </div>
                           ) : (
                             <form
@@ -718,13 +719,13 @@ export default function GetInvolvedPage() {
                               </div>
 
                               <div className="mt-auto pt-2">
-                                <button
+                                <HodosPillButton
                                   type="submit"
-                                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4B0118] px-7 py-3 font-heading text-xs font-bold uppercase tracking-[0.1em] text-[#FEE7D1] transition-colors hover:bg-[#D56630] sm:w-auto"
-                                >
-                                  Send Message
-                                  <Send className="h-3.5 w-3.5" />
-                                </button>
+                                  label="Send Message"
+                                  size="md"
+                                  trailingIcon={<Send className="h-3.5 w-3.5" />}
+                                  className="w-full sm:w-auto"
+                                />
                               </div>
                             </form>
                           )}

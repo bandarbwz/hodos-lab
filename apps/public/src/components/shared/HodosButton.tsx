@@ -14,7 +14,7 @@ import { usePageTransition } from "@/components/layout/TransitionProvider";
 import { cn } from "@/lib/utils";
 
 interface HodosButtonProps {
-  href: string;
+  href?: string;
   label: string;
   pageTitle?: string;
   variant?: "light" | "dark";
@@ -32,8 +32,9 @@ export function HodosButton({
 }: HodosButtonProps) {
   const { navigateWithTransition } = usePageTransition();
 
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     onClick?.();
+    if (!href) return;
     if (href.startsWith("#")) {
       e.preventDefault();
       const target = document.querySelector(href);
@@ -45,19 +46,16 @@ export function HodosButton({
   };
 
   const isDark = variant === "dark";
+  const sharedClassName = cn(
+    "group/hbtn relative inline-flex cursor-pointer items-center gap-3 pb-2 font-heading text-xs font-bold uppercase tracking-[0.2em] transition-colors duration-300 sm:text-[13px]",
+    isDark
+      ? "text-[#FEE7D1] hover:text-[#D88A4B]"
+      : "text-[#4B0118] hover:text-[#D56630]",
+    className,
+  );
 
-  return (
-    <Link
-      href={href}
-      onClick={handleClick}
-      className={cn(
-        "group/hbtn relative inline-flex items-center gap-3 pb-2 font-heading text-xs font-bold uppercase tracking-[0.2em] transition-colors duration-300 sm:text-[13px]",
-        isDark
-          ? "text-[#FEE7D1] hover:text-[#D88A4B]"
-          : "text-[#4B0118] hover:text-[#D56630]",
-        className,
-      )}
-    >
+  const innerContent = (
+    <>
       {/* Subtle geometric tick mark */}
       <span
         aria-hidden="true"
@@ -86,6 +84,20 @@ export function HodosButton({
           isDark ? "bg-[#FEE7D1]/30" : "bg-[#4B0118]/22",
         )}
       />
+    </>
+  );
+
+  if (!href) {
+    return (
+      <button type="button" onClick={onClick} className={sharedClassName}>
+        {innerContent}
+      </button>
+    );
+  }
+
+  return (
+    <Link href={href} onClick={handleLinkClick} className={sharedClassName}>
+      {innerContent}
     </Link>
   );
 }

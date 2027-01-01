@@ -37,6 +37,7 @@ import { AboutTriangleBackdrop } from "@/components/sections/about/AboutShowcase
 import { AboutPrefooterSection } from "@/components/sections/about/AboutPrefooterSection";
 import { HeroTriangleGrid } from "@/components/brand/HeroTriangleGrid";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
+import { HodosPillButton } from "@/components/shared/HodosPillButton";
 import {
   ReadingMorphCard,
   type ReadingScene,
@@ -415,27 +416,25 @@ function ProjectDetailModal({
                 {/* Project-level GitHub & Site Links */}
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   {project.githubUrl && (
-                    <a
+                    <HodosPillButton
                       href={project.githubUrl}
                       target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#4B0118] px-5 py-2.5 font-heading text-xs font-bold uppercase tracking-[0.06em] text-[#FEE7D1] transition-colors hover:bg-[#D56630]"
-                    >
-                      <Github className="h-4 w-4" />
-                      GitHub
-                    </a>
+                      label="GitHub"
+                      size="sm"
+                      variant="burgundy"
+                      leadingIcon={<Github className="h-3.5 w-3.5" />}
+                    />
                   )}
                   {project.liveUrl && (
-                    <a
+                    <HodosPillButton
                       href={project.liveUrl}
                       target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-[#4B0118]/20 bg-[#F5F0E7] px-5 py-2.5 font-heading text-xs font-bold uppercase tracking-[0.06em] text-[#4B0118] transition-colors hover:border-[#D56630] hover:bg-[#D56630] hover:text-[#FEE7D1]"
-                    >
-                      <Globe className="h-4 w-4" />
-                      Site
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
+                      label="Site"
+                      size="sm"
+                      variant="ivory"
+                      leadingIcon={<Globe className="h-3.5 w-3.5" />}
+                      trailingIcon={<ExternalLink className="h-3 w-3" />}
+                    />
                   )}
                 </div>
 

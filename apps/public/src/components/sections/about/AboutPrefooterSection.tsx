@@ -18,7 +18,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { usePageTransition } from "@/components/layout/TransitionProvider";
+import { HodosPillButton } from "@/components/shared/HodosPillButton";
 
 const ANIM_FRAMES = [
   "/images/hodos-anim-1.png", // 0: Hanging & gripping dark page edge
@@ -228,7 +228,6 @@ export function AboutPrefooterSection({
   const prefersReducedMotion = useReducedMotion();
   const [frameIdx, setFrameIdx] = useState(0);
   const [ctaHovered, setCtaHovered] = useState(false);
-  const { navigateWithTransition } = usePageTransition();
 
   useEffect(() => {
     ctaHoveredRef.current = ctaHovered;
@@ -357,11 +356,6 @@ export function AboutPrefooterSection({
     };
   }, [prefersReducedMotion]);
 
-  const handleJoinClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    navigateWithTransition(ctaHref, ctaPageTitle, e);
-  };
-
   return (
     <section
       ref={stageRef}
@@ -414,56 +408,18 @@ export function AboutPrefooterSection({
       >
         <TriangleBursts side="left" active={ctaHovered} />
 
-        <motion.a
-          href={ctaHref}
-          onClick={handleJoinClick}
-          onHoverStart={() => setCtaHovered(true)}
-          onHoverEnd={() => setCtaHovered(false)}
-          animate={
-            ctaHovered
-              ? {
-                  scaleX: [1, 1.055, 0.975, 1.01, 1],
-                  scaleY: [1, 0.93, 1.03, 0.99, 1],
-                }
-              : { scaleX: 1, scaleY: 1 }
-          }
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="group relative inline-flex cursor-pointer items-center justify-center overflow-hidden rounded-full border-[2.5px] border-[#4B0118] bg-[#4B0118] px-12 py-4.5 shadow-[0_18px_38px_-18px_rgba(75,1,24,0.45)] sm:px-14 sm:py-5"
+        <div
+          onMouseEnter={() => setCtaHovered(true)}
+          onMouseLeave={() => setCtaHovered(false)}
         >
-          {/* Rising Warm Ivory Dome Fill */}
-          <motion.span
-            aria-hidden="true"
-            initial={false}
-            animate={
-              ctaHovered
-                ? { y: "0%", borderRadius: "0% 0% 0% 0%" }
-                : { y: "105%", borderRadius: "50% 50% 0% 0%" }
-            }
-            transition={{ duration: 0.55, ease: [0.31, 0.88, 0.52, 1] }}
-            className="pointer-events-none absolute inset-0 bg-[#F5F0E7]"
+          <HodosPillButton
+            href={ctaHref}
+            pageTitle={ctaPageTitle}
+            label={ctaLabel}
+            size="lg"
+            variant="burgundy"
           />
-
-          {/* Dual-Layer Rolling Label */}
-          <span className="relative z-10 block h-[1.25em] overflow-hidden font-display text-base font-extrabold uppercase tracking-[0.08em] sm:text-lg">
-            <motion.span
-              initial={false}
-              animate={{ y: ctaHovered ? "-130%" : "0%" }}
-              transition={{ duration: 0.5, ease: [0.17, 1, 0.32, 1] }}
-              className="block leading-[1.25em] text-[#FEE7D1]"
-            >
-              {ctaLabel}
-            </motion.span>
-            <motion.span
-              aria-hidden="true"
-              initial={false}
-              animate={{ y: ctaHovered ? "-100%" : "30%" }}
-              transition={{ duration: 0.5, ease: [0.17, 1, 0.32, 1] }}
-              className="block leading-[1.25em] text-[#4B0118]"
-            >
-              {ctaLabel}
-            </motion.span>
-          </span>
-        </motion.a>
+        </div>
 
         <TriangleBursts side="right" active={ctaHovered} />
       </div>
