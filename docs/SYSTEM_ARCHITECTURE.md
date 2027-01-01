@@ -27,10 +27,24 @@ Public Website (apps/public)  ◄── Revalidated automatically via ISR / tags
 ## 2. How the System Controls Every Page
 
 ### Page 1: Home (`/`)
-- **Partner Logos Bar (`OurPartnersSection`)** → controlled by `partner_logos` table (name, logo URL, website, `is_coming_soon`, `is_visible`, `display_order`).
-- **Featured Projects (`FeaturedProjectsSection`)** → automatically pulls rows from `projects` where `is_featured = true` and `status IN ('published', 'coming_soon')`.
-- **Latest News (`LatestNewsSection`)** → pulls the latest visible rows from `news` ordered by `display_order` / `published_at`.
-- **Static brand sections** (`Hero`, `Who We Are`, `What We Offer`, `From Learning to Building`) stay version-controlled in code (editable optionally via `site_settings` later if needed).
+- **Partner Logos Bar (`OurPartnersSection` → `partner_logos`):**
+  - Actions: Add · Edit · Delete · Reorder (`display_order`) · Show/Hide (`is_visible`).
+  - Status toggle: `coming_soon` | `published`.
+  - **When `coming_soon` is selected:**
+    - Upload company logo with a **clear UI notice**: *"Upload logo on a white or transparent background."*
+    - Show a **live preview** using the exact public site card theme (`COMING SOON` overlay over faint logo).
+    - No company info/description shown on click for public visitors.
+  - **When `published` is selected:**
+    - Upload company logo (same white/transparent background notice) + live preview.
+    - Fields: Company `name`, `description` with **strict character limit + live counter** (recommended: `180` chars max), and `website_url` (validated URL).
+- **Featured Projects (`FeaturedProjectsSection` → `projects.is_featured`):**
+  - Admin picks which published projects appear on the Home page slider and controls their `display_order`.
+  - **Hard validation rule:** **EXACTLY 4 projects (`=== 4`)** must be selected — no fewer and no more (block saving if `< 4` or `> 4`).
+  - Preview shows the selected 4 projects styled as `ReadingMorphCard` slides.
+- **Latest News (`LatestNewsSection` → `news`):**
+  - Actions: Add · Edit · Delete · Reorder (`display_order`) · Status (`draft` | `coming_soon` | `published`).
+  - Fields: Portrait `image_url` (uploaded to `news` bucket), `title` (with recommended character limit so cards stay crisp), `date_label` / `published_at`, `external_url` (wired directly to the **`MORE`** link at bottom-right of each card), and live card preview.
+- **Static brand sections** (`Hero`, `Who We Are`, `What We Offer`, `From Learning to Building`) remain version-controlled in code to preserve brand integrity and performance.
 
 ### Page 2: About (`/about`)
 - **Team Carousel (`TeamCarouselSection`)** → controlled by `members` table following [`docs/TEAM_MEMBERS_SPEC.md`](./TEAM_MEMBERS_SPEC.md):
