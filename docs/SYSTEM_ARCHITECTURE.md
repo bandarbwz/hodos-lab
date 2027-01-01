@@ -70,13 +70,16 @@ Public Website (apps/public)  ◄── Revalidated automatically via ISR / tags
 - Filter tabs (`All` / `Upcoming` / `Previous`) work directly from the `timing` column.
 
 ### Page 4: Our Work (`/our-work`)
-- **Achievements (`HODOS ACHIEVEMENTS`)** → controlled by `achievements` table:
-  - `title`, `badge_label`, `date_label`, `summary`, `external_url`, `gallery_urls[]`, `status`, `is_featured`, `display_order`.
+- **Achievements (`HODOS ACHIEVEMENTS` → `achievements`):**
+  - Fields: `title`, `badge_label`, `date_label`, `summary` (recommended max **`140` chars** + live counter), `external_url` (`VIEW LINK`), `gallery_urls[]` (portrait **`3:4`**, `900 × 1200px` min, `JPG`/`WebP` `< 2 MB`), `status`, **`is_major`** (toggle for major milestones), `is_featured`, `display_order`.
+  - **Major Achievement (`is_major = true`):** Card automatically renders with a **HODOS warm gold accent theme** (`#F2CB7C` / `#D88A4B` paired with `#4B0118`).
   - Pagination arrows appear automatically when count `> 4`.
-- **Projects (`OUR PROJECTS` + Modal)** → controlled by `projects` table + `project_builders` join/list:
-  - `title`, `category`, `status`, `summary`, `intro`, `problem`, `solution`, `github_url`, `live_url`, `gallery_urls[]` (cover + modal carousel), `is_featured`, `display_order`.
-  - Team members attached per project with `name`, `role`, `avatar_url`, `linkedin_url`, `portfolio_url`.
-  - Pagination arrows appear automatically when count `> 3`.
+- **Projects (`OUR PROJECTS` + Modal → `projects` + `project_builders`):**
+  - **Unlimited projects allowed** on `/our-work` (pagination arrows appear automatically when count `> 3`). *(The **exact 4** rule applies only to the Home page `Featured Projects` slider via `is_featured`.)*
+  - Core fields: `title`, `category`, `status`, `summary` (max **`140` chars** + live counter), `intro` (max **`320` chars**), `problem` (max **`260` chars**), `solution` (max **`260` chars**), `github_url`, `live_url`, `gallery_urls[]` (landscape **`4:3`**, `1200 × 900px` min, `JPG`/`WebP` `< 2 MB`), `is_featured`, `display_order`.
+  - Team members attached per project (`project_builders`) with `name`, `role`, `avatar_url`, optional `linkedin_url`, and optional `portfolio_url`.
+- **Prefooter `START A PROJECT` Button (`site_settings.our_work_cta_url`):**
+  - Editable destination URL in Admin (same flexible routing as `JOIN US` on `/about`).
 
 ### Page 5: Get Involved (`/get-involved`)
 - **Join Us Form** → `POST /api/v1/public/join-applications` saves submissions into `join_applications` (`full_name`, `university_email`, `faculty_programme`, `year_of_study`, `areas_of_interest[]` including `"Other: <text>"`, `motivation`, `review_status`: `new` | `reviewed` | `accepted` | `rejected`).
