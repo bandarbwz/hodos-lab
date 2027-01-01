@@ -207,25 +207,27 @@ function TimelineCard({
             {event.media}
           </motion.div>
 
-          {/* Unified ReadingMorphCard top-to-bottom scrim for crisp text legibility */}
+          {/* Soft feathery scrim — preserves vivid card colors while keeping text legible */}
           <div
             aria-hidden="true"
             style={{
               background: isLight
-                ? "linear-gradient(180deg, rgba(234,215,199,0.76) 0%, rgba(234,215,199,0.06) 36%, rgba(234,215,199,0.08) 54%, rgba(234,215,199,0.92) 100%)"
-                : "linear-gradient(180deg, rgba(20,5,10,0.68) 0%, rgba(20,5,10,0.06) 38%, rgba(20,5,10,0.1) 56%, rgba(20,5,10,0.88) 100%)",
+                ? "linear-gradient(180deg, rgba(234,215,199,0.42) 0%, rgba(234,215,199,0) 26%, rgba(234,215,199,0) 64%, rgba(234,215,199,0.72) 100%)"
+                : "linear-gradient(180deg, rgba(16,4,8,0.24) 0%, rgba(16,4,8,0) 26%, rgba(16,4,8,0) 64%, rgba(16,4,8,0.38) 100%)",
             }}
             className="pointer-events-none absolute inset-0"
           />
 
-          {/* Unified typography matching ReadingMorphCard (Title top-left + subtitle below, description at bottom) */}
+          {/* Unified ReadingMorphCard typography with crisp pure white text on dark cards */}
           <div className="relative z-10 flex size-full flex-col justify-between p-5 sm:p-6">
             <div>
               <h3
                 id={`${id}-title`}
                 className={cn(
                   "truncate font-display text-[19px] font-bold leading-[1.18] tracking-[-0.025em] antialiased sm:text-[21px]",
-                  isLight ? "text-[#4B0118]" : "text-[#FEE7D1]",
+                  isLight
+                    ? "text-[#4B0118]"
+                    : "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)]",
                 )}
               >
                 {event.title}
@@ -233,8 +235,10 @@ function TimelineCard({
               <p
                 id={`${id}-date`}
                 className={cn(
-                  "mt-0.5 font-body text-[11.5px] font-medium leading-[1.3]",
-                  isLight ? "text-[#A2432D]" : "text-[#FEE7D1]/82",
+                  "mt-0.5 font-body text-[11.5px] font-medium leading-[1.3] antialiased",
+                  isLight
+                    ? "text-[#8F351C]"
+                    : "text-white/88 drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]",
                 )}
               >
                 {event.eyebrow ?? dateLabel}
@@ -244,8 +248,10 @@ function TimelineCard({
             {event.meta ? (
               <p
                 className={cn(
-                  "font-body text-xs font-medium leading-relaxed sm:text-[13px]",
-                  isLight ? "text-[#3B0A17]" : "text-[#F5F0E7]/92",
+                  "font-body text-[12.5px] font-medium leading-[1.45] antialiased sm:text-[13px]",
+                  isLight
+                    ? "text-[#2E0A14]"
+                    : "text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]",
                 )}
               >
                 {event.meta}
