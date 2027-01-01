@@ -3,8 +3,9 @@
 ---
 
 ## 1. PostgreSQL Tables
-- `profiles` (authenticated admins with `role`: `owner` | `editor`)
-- `site_settings` (`about_join_us_url`, `our_work_cta_url`, `contact_email`, `instagram_handle`, `instagram_url`, `linkedin_url`, `youtube_url`)
+- `profiles` (authenticated admins with `username`, `role`: `owner` | `editor`, `avatar_url`, `major`, `club_position`)
+- `audit_logs` (immutable Edit Log — `actor_id`, `action`, `table_name`, `record_id`, `record_label`, `changes`, `created_at`; `SELECT` only for `owner`)
+- `site_settings` (`about_join_us_url`, `our_work_cta_url`, `is_invite_enabled`, `contact_email`, `instagram_handle`, `instagram_url`, `linkedin_url`, `youtube_url`)
 - `partner_logos`
 - `members`
 - `workshops`

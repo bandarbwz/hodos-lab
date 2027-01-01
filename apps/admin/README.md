@@ -16,6 +16,7 @@ Read and implement each page in order:
 4. [`tasks/04-our-work-page.md`](./tasks/04-our-work-page.md) — Achievements (`is_major` gold highlight), Unlimited Projects + strict text limits + editable `START A PROJECT` link
 5. [`tasks/05-get-involved-page.md`](./tasks/05-get-involved-page.md) — Join Us Applications (incl. `Other: <text>`), Contact Messages, Direct Channels
 6. [`tasks/06-database-and-deployment.md`](./tasks/06-database-and-deployment.md) — Supabase Schema, RLS, Storage Buckets, Vercel Deployment
+7. [`tasks/07-auth-and-edit-log.md`](./tasks/07-auth-and-edit-log.md) — Username-Only Login (`admin`), Permanent Invite Onboarding & Immutable `Edit Log` (`audit_logs`)
 
 Also reference the root architecture docs:
 - [`../../docs/FRONTEND_COMPLETE.md`](../../docs/FRONTEND_COMPLETE.md)
