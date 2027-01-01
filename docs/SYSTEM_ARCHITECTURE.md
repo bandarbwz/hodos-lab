@@ -63,6 +63,10 @@ Public Website (apps/public)  ◄── Revalidated automatically via ISR / tags
 ### Page 3: Workshops (`/workshops`)
 - Controlled by `workshops` table:
   - `title`, `slug`, `subtitle`, `summary`, `timing` (`upcoming` | `previous`), `status` (`draft` | `coming_soon` | `published`), `date_label`, `duration_label`, `track_label`, `registration_url`, `gallery_urls[]` (multi-image scenes for `ReadingMorphCard`), `is_featured`, `display_order`.
+- **Image Upload Guideline (shown in Admin form):**
+  - Recommended aspect ratio: **Landscape `4:3` or `5:4`** (matches the `388 × 320px` card frame cleanly without cropping).
+  - Recommended resolution: **`1200 × 900px`** (minimum `960 × 720px`).
+  - Formats: **`JPG` or `WebP`** (`< 2 MB` recommended).
 - Filter tabs (`All` / `Upcoming` / `Previous`) work directly from the `timing` column.
 
 ### Page 4: Our Work (`/our-work`)
