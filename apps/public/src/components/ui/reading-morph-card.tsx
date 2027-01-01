@@ -149,7 +149,7 @@ const css =
   ".rmc-dot{width:14px;height:14px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}" +
   ".rmc-dot::before{content:'';width:5px;height:5px;border-radius:999px;background:rgba(254,231,209,.48);transition:background-color .3s,transform .3s}" +
   ".rmc-dot[aria-current=true]::before{background:#FEE7D1;transform:scale(1.25)}" +
-  ".rmc-btn{position:absolute;left:0;top:0;border:0;padding:0;border-radius:999px;cursor:pointer;font-family:var(--font-heading,'Sora',ui-sans-serif,system-ui,sans-serif);font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1;white-space:nowrap;display:grid;place-items:center;overflow:visible;background:none;z-index:3}" +
+  ".rmc-btn{position:absolute;left:0;top:0;border:0;padding:0;border-radius:999px;cursor:pointer;font-family:var(--font-heading,'Sora',ui-sans-serif,system-ui,sans-serif);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1;white-space:nowrap;display:grid;place-items:center;overflow:visible;background:none;z-index:3;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}" +
   ".rmc-btn-clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}" +
   ".rmc-btn-clip>.rmc-glass{position:absolute;inset:0;border-radius:inherit;background:rgba(254,231,209,.16);box-shadow:inset 0 0 0 1px rgba(254,231,209,.42),inset 0 1px 0 rgba(254,231,209,.3);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2)}" +
   ".rmc-btn-clip>.rmc-solid{position:absolute;inset:0;border-radius:inherit;background:#4B0118;box-shadow:inset 0 0 0 1px rgba(75,1,24,.15)}" +
@@ -825,7 +825,7 @@ export function ReadingMorphCard({
           />
         </span>
 
-        {/* Equilateral HODOS triangle bursts firing left & right on hover */}
+        {/* Crisp equilateral HODOS triangle bursts tucked tightly beside pill so they never collide with titles */}
         {([-1, 1] as const).map((dir) => (
           <span
             key={dir}
@@ -833,41 +833,42 @@ export function ReadingMorphCard({
             style={{
               position: "absolute",
               top: "50%",
-              [dir === -1 ? "left" : "right"]: -22,
-              width: 24,
-              height: 40,
+              [dir === -1 ? "left" : "right"]: -16,
+              width: 16,
+              height: 32,
               transform: "translateY(-50%)",
               pointerEvents: "none",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              zIndex: 4,
+              zIndex: 1,
             }}
           >
             {[
-              { x: 13 * dir, y: -13, rot: dir * 28, color: "#D56630", size: 9, delay: 0 },
-              { x: 18 * dir, y: 0, rot: dir * 90, color: isOpen ? "#4B0118" : "#FEE7D1", size: 8, delay: 0.04 },
-              { x: 12 * dir, y: 13, rot: dir * 145, color: "#A2432D", size: 8.5, delay: 0.08 },
+              { x: 8 * dir, y: -9, rot: dir * 28, color: "#D56630", size: 7, delay: 0 },
+              { x: 11 * dir, y: 0, rot: dir * 90, color: isOpen ? "#4B0118" : "#FEE7D1", size: 6.5, delay: 0.04 },
+              { x: 8 * dir, y: 9, rot: dir * 145, color: "#A2432D", size: 6.5, delay: 0.08 },
             ].map((t, ti) => (
               <motion.svg
                 key={ti}
                 viewBox="0 0 16 14"
                 fill="none"
+                shapeRendering="geometricPrecision"
                 style={{ width: t.size, height: t.size, position: "absolute" }}
                 initial={{ x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }}
                 animate={
                   btnHovered
                     ? {
-                        x: [0, t.x * 0.75, t.x * 1.1],
-                        y: [0, t.y * 0.75, t.y * 1.1],
-                        scale: [0.4, 1.15, 0],
+                        x: [0, t.x * 0.75, t.x],
+                        y: [0, t.y * 0.75, t.y],
+                        scale: [0.4, 1.05, 0],
                         opacity: [0, 1, 1, 0],
-                        rotate: [0, t.rot, t.rot + 24 * dir],
+                        rotate: [0, t.rot, t.rot + 20 * dir],
                       }
                     : { x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }
                 }
                 transition={{
-                  duration: 0.68,
+                  duration: 0.56,
                   delay: t.delay,
                   ease: [0.22, 1, 0.36, 1],
                 }}

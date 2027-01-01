@@ -130,7 +130,7 @@ export function HodosIconButton({
   const styles = VARIANT_STYLES[variant];
 
   const circleClasses = cn(
-    "relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border transition-colors",
+    "relative z-10 isolate inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border transition-colors antialiased",
     SIZE_CLASSES[size],
     styles.base,
     disabled && "cursor-default opacity-40",
@@ -161,48 +161,32 @@ export function HodosIconButton({
     </>
   );
 
-  const hoverAnim =
-    hovered && !disabled
-      ? {
-          scale: [1, 1.12, 0.96, 1.04],
-        }
-      : { scale: 1 };
-
-  const hoverTransition = {
-    duration: 0.45,
-    ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
-  };
-
   const control = href && !disabled ? (
-    <motion.a
+    <a
       href={href}
       target={target}
       rel={rel ?? (target === "_blank" ? "noreferrer" : undefined)}
       aria-label={ariaLabel}
       title={title}
       onClick={onClick}
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
-      animate={hoverAnim}
-      transition={hoverTransition}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       className={circleClasses}
     >
       {innerContent}
-    </motion.a>
+    </a>
   ) : onClick && !disabled ? (
-    <motion.button
+    <button
       type="button"
       aria-label={ariaLabel}
       title={title}
       onClick={onClick}
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
-      animate={hoverAnim}
-      transition={hoverTransition}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       className={circleClasses}
     >
       {innerContent}
-    </motion.button>
+    </button>
   ) : (
     <span aria-label={ariaLabel} title={title} className={circleClasses}>
       {innerContent}

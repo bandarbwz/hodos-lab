@@ -105,8 +105,8 @@ function PillTriangleBursts({
     <span
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute top-1/2 flex h-12 w-10 -translate-y-1/2 items-center justify-center",
-        isLeft ? "-left-9" : "-right-9",
+        "pointer-events-none absolute top-1/2 z-0 flex h-10 w-8 -translate-y-1/2 items-center justify-center",
+        isLeft ? "-left-7" : "-right-7",
       )}
     >
       {triangles.map((t, i) => (
@@ -114,22 +114,23 @@ function PillTriangleBursts({
           key={i}
           viewBox="0 0 16 14"
           fill="none"
+          shapeRendering="geometricPrecision"
           style={{ width: t.size, height: t.size }}
           className="absolute"
           initial={{ x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }}
           animate={
             active
               ? {
-                  x: [0, t.x * 0.85, t.x * 1.15],
-                  y: [0, t.y * 0.85, t.y * 1.15],
-                  scale: [0.3, 1.15, 0],
-                  opacity: [0, 1, 0],
-                  rotate: [0, t.rot, t.rot + 28 * dir],
+                  x: [0, t.x * 0.65, t.x * 0.9],
+                  y: [0, t.y * 0.65, t.y * 0.9],
+                  scale: [0.4, 1.05, 0],
+                  opacity: [0, 1, 1, 0],
+                  rotate: [0, t.rot, t.rot + 24 * dir],
                 }
               : { x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }
           }
           transition={{
-            duration: 0.52,
+            duration: 0.62,
             delay: t.delay,
             ease: [0.22, 1, 0.36, 1],
           }}
@@ -164,7 +165,7 @@ export function HodosPillButton({
   const isLg = size === "lg";
 
   const sharedClasses = cn(
-    "group relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full font-display font-extrabold uppercase whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-55",
+    "group relative isolate inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full font-display font-extrabold uppercase whitespace-nowrap antialiased [text-rendering:geometricPrecision] disabled:cursor-not-allowed disabled:opacity-55",
     isLg
       ? "border-[2.5px] shadow-[0_18px_38px_-18px_rgba(75,1,24,0.45)]"
       : "border-[1.5px]",
@@ -238,18 +239,7 @@ export function HodosPillButton({
     </>
   );
 
-  const hoverAnim =
-    hovered && !disabled
-      ? {
-          scaleX: [1, 1.05, 0.978, 1.01, 1],
-          scaleY: [1, 0.935, 1.028, 0.99, 1],
-        }
-      : { scaleX: 1, scaleY: 1 };
-
-  const hoverTransition = {
-    duration: 0.65,
-    ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
-  };
+  // Pure crisp hover (no scaleX/scaleY distortion that blurs glyphs or shifts adjacent layout)
   const burstScale = BURST_SCALE[size];
 
   const isFullWidth = className.includes("w-full");
@@ -297,36 +287,32 @@ export function HodosPillButton({
     };
 
     return wrapWithBursts(
-      <motion.a
+      <a
         href={href}
         target={target}
         rel={rel ?? (target === "_blank" ? "noreferrer" : undefined)}
         aria-label={ariaLabel}
         onClick={handleLinkClick}
-        onHoverStart={() => setHovered(true)}
-        onHoverEnd={() => setHovered(false)}
-        animate={hoverAnim}
-        transition={hoverTransition}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
         className={sharedClasses}
       >
         {innerContent}
-      </motion.a>,
+      </a>,
     );
   }
 
   return wrapWithBursts(
-    <motion.button
+    <button
       type={type}
       disabled={disabled}
       aria-label={ariaLabel}
       onClick={onClick}
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
-      animate={hoverAnim}
-      transition={hoverTransition}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       className={sharedClasses}
     >
       {innerContent}
-    </motion.button>,
+    </button>,
   );
 }

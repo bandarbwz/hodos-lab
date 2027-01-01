@@ -73,10 +73,10 @@ function PracticeVisual() {
   );
 }
 
-/** Stage 2: Razor-sharp concentric mentorship arcs (GPU-composited HTML/SVG, zero raster blur) */
+/** Stage 2: Distinct rich Copper/Terracotta concentric mentorship arcs (different from Stage 1 Burgundy) */
 function MentorsVisual() {
   return (
-    <div className="relative size-full overflow-hidden bg-[#660D22]">
+    <div className="relative size-full overflow-hidden bg-[#9B3A1E]">
       <svg
         viewBox="0 0 640 400"
         shapeRendering="geometricPrecision"
@@ -90,7 +90,7 @@ function MentorsVisual() {
           x2="320"
           y2="400"
           stroke="#FEE7D1"
-          strokeOpacity="0.14"
+          strokeOpacity="0.18"
           strokeWidth="1.2"
           vectorEffect="non-scaling-stroke"
         />
@@ -100,7 +100,7 @@ function MentorsVisual() {
           x2="640"
           y2="200"
           stroke="#FEE7D1"
-          strokeOpacity="0.14"
+          strokeOpacity="0.18"
           strokeWidth="1.2"
           vectorEffect="non-scaling-stroke"
         />
@@ -108,7 +108,7 @@ function MentorsVisual() {
           cx="320"
           cy="200"
           r="46"
-          fill="#D56630"
+          fill="#4B0118"
           className="animate-hodos-geo-pulse"
         />
         <circle
@@ -126,7 +126,7 @@ function MentorsVisual() {
           cy="200"
           r="142"
           fill="none"
-          stroke="#D98D6E"
+          stroke="#F2CB7C"
           strokeWidth="2.2"
           strokeDasharray="16 10"
           strokeOpacity="0.85"
@@ -146,7 +146,7 @@ function MentorsVisual() {
           style={{ animationDelay: "800ms" }}
         />
         <circle cx="414" cy="200" r="7" fill="#FEE7D1" />
-        <circle cx="220" cy="100" r="7" fill="#D88A4B" />
+        <circle cx="220" cy="100" r="7" fill="#4B0118" />
       </svg>
     </div>
   );
@@ -230,9 +230,10 @@ const JOURNEY_EVENTS: TimelineEvent[] = [
   {
     id: "practice",
     date: "2027-01-01",
-    eyebrow: "STAGE 01",
+    eyebrow: "Stage 01 · Hands-On",
     watermark: "1",
     theme: "dark",
+    accentBg: "#4B0118",
     title: "Practice",
     media: <PracticeVisual />,
     meta: "Turn classroom theory into muscle memory through weekly hands-on builds.",
@@ -240,9 +241,10 @@ const JOURNEY_EVENTS: TimelineEvent[] = [
   {
     id: "mentors",
     date: "2027-02-01",
-    eyebrow: "STAGE 02",
+    eyebrow: "Stage 02 · Guidance",
     watermark: "2",
     theme: "dark",
+    accentBg: "#9B3A1E",
     title: "Mentors",
     media: <MentorsVisual />,
     meta: "Sharpen your engineering judgment with candid feedback from industry practitioners.",
@@ -250,9 +252,10 @@ const JOURNEY_EVENTS: TimelineEvent[] = [
   {
     id: "industry",
     date: "2027-03-01",
-    eyebrow: "STAGE 03",
+    eyebrow: "Stage 03 · Exposure",
     watermark: "3",
     theme: "light",
+    accentBg: "#EAD7C7",
     title: "Industry",
     media: <IndustryVisual />,
     meta: "Tackle real technical briefs alongside partners in Cyberjaya's tech ecosystem.",
@@ -260,9 +263,10 @@ const JOURNEY_EVENTS: TimelineEvent[] = [
   {
     id: "proof",
     date: "2027-04-01",
-    eyebrow: "STAGE 04",
+    eyebrow: "Stage 04 · Portfolio",
     watermark: "4",
     theme: "dark",
+    accentBg: "#211D1C",
     title: "Proof",
     media: <ProofVisual />,
     meta: "Graduate with shipped systems, clean repositories, and work that speaks for itself.",

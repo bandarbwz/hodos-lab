@@ -55,6 +55,8 @@ export type TimelineEvent = {
   watermark?: string;
   /** Visual polarity of the card artwork so overlay text always has crisp contrast. */
   theme?: "dark" | "light";
+  /** Optional distinct base surface color for the card (prevents duplicate adjacent colors). */
+  accentBg?: string;
   title: string;
   media?: ReactNode;
   meta?: ReactNode;
@@ -191,10 +193,11 @@ function TimelineCard({
     >
       <div className="relative -translate-y-1/2">
         <div
-          className={cn(
-            "relative aspect-[5/4] w-full overflow-hidden rounded-3xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.015]",
-            isLight ? "bg-[#EAD7C7]" : "bg-[#4B0118]",
-          )}
+          style={{
+            backgroundColor:
+              event.accentBg ?? (isLight ? "#EAD7C7" : "#4B0118"),
+          }}
+          className="relative aspect-[5/4] w-full overflow-hidden rounded-[20px] [clip-path:inset(0_round_20px)] [transform:translateZ(0)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.015]"
         >
           {/* Full-bleed card artwork with subtle scroll parallax */}
           <motion.div
@@ -204,40 +207,49 @@ function TimelineCard({
             {event.media}
           </motion.div>
 
-          {/* Overlay content matched to card artwork polarity for crisp contrast */}
-          <div className="relative z-10 flex size-full flex-col justify-between">
-            <div className="px-5 pt-5 sm:px-6 sm:pt-6">
-              <p
-                id={`${id}-date`}
-                className={cn(
-                  "font-heading text-[11px] font-bold uppercase tracking-[0.18em] tabular-nums",
-                  isLight ? "text-[#A2432D]" : "text-[#FEE7D1]/85",
-                )}
-              >
-                {event.eyebrow ?? dateLabel}
-              </p>
+          {/* Unified ReadingMorphCard top-to-bottom scrim for crisp text legibility */}
+          <div
+            aria-hidden="true"
+            style={{
+              background: isLight
+                ? "linear-gradient(180deg, rgba(234,215,199,0.76) 0%, rgba(234,215,199,0.06) 36%, rgba(234,215,199,0.08) 54%, rgba(234,215,199,0.92) 100%)"
+                : "linear-gradient(180deg, rgba(20,5,10,0.68) 0%, rgba(20,5,10,0.06) 38%, rgba(20,5,10,0.1) 56%, rgba(20,5,10,0.88) 100%)",
+            }}
+            className="pointer-events-none absolute inset-0"
+          />
+
+          {/* Unified typography matching ReadingMorphCard (Title top-left + subtitle below, description at bottom) */}
+          <div className="relative z-10 flex size-full flex-col justify-between p-5 sm:p-6">
+            <div>
               <h3
                 id={`${id}-title`}
                 className={cn(
-                  "mt-0.5 truncate font-display text-lg font-extrabold uppercase tracking-[-0.02em] sm:text-xl",
+                  "truncate font-display text-[19px] font-bold leading-[1.18] tracking-[-0.025em] antialiased sm:text-[21px]",
                   isLight ? "text-[#4B0118]" : "text-[#FEE7D1]",
                 )}
               >
                 {event.title}
               </h3>
+              <p
+                id={`${id}-date`}
+                className={cn(
+                  "mt-0.5 font-body text-[11.5px] font-medium leading-[1.3]",
+                  isLight ? "text-[#A2432D]" : "text-[#FEE7D1]/82",
+                )}
+              >
+                {event.eyebrow ?? dateLabel}
+              </p>
             </div>
 
             {event.meta ? (
-              <div
+              <p
                 className={cn(
-                  "border-t px-5 py-3.5 font-body text-xs font-medium leading-relaxed backdrop-blur-md sm:px-6 sm:py-4 sm:text-sm",
-                  isLight
-                    ? "border-[#4B0118]/12 bg-[#EAD7C7]/72 text-[#3B0A17]"
-                    : "border-[#FEE7D1]/16 bg-[#2A0410]/48 text-[#F5F0E7]",
+                  "font-body text-xs font-medium leading-relaxed sm:text-[13px]",
+                  isLight ? "text-[#3B0A17]" : "text-[#F5F0E7]/92",
                 )}
               >
                 {event.meta}
-              </div>
+              </p>
             ) : null}
           </div>
 
