@@ -19,7 +19,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { HodosButton } from "@/components/shared/HodosButton";
 import { HodosEmblem } from "@/components/brand/BrandMark";
 import { HeroTriangleGrid } from "@/components/brand/HeroTriangleGrid";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
@@ -411,19 +411,12 @@ export function HeroToWhoWeAre() {
                 industry exposure, and collaborative learning.
               </p>
 
-              {/* No underline at rest; underline expands cleanly on hover without orange text flash */}
-              <Link
+              <HodosButton
                 href="/about"
-                onClick={(e) => navigateWithTransition("/about", "About", e)}
-                className="group relative inline-flex shrink-0 items-center gap-2.5 pb-1.5 font-heading text-sm font-bold text-[#4B0118] sm:text-base"
-              >
-                <span>Discover our identity &amp; team</span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-[#D56630] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
-                />
-              </Link>
+                label="Discover our identity & team"
+                pageTitle="About"
+                className="shrink-0"
+              />
             </div>
           </div>
         </div>

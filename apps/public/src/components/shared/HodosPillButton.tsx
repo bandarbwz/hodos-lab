@@ -76,6 +76,71 @@ const VARIANT_STYLES: Record<
   },
 };
 
+const BURST_SCALE: Record<PillSize, number> = {
+  sm: 0.72,
+  md: 0.85,
+  lg: 1.0,
+};
+
+/** Crisp equilateral HODOS triangles bursting outward on hover */
+function PillTriangleBursts({
+  side,
+  active,
+  scale,
+}: {
+  side: "left" | "right";
+  active: boolean;
+  scale: number;
+}) {
+  const isLeft = side === "left";
+  const dir = isLeft ? -1 : 1;
+
+  const triangles = [
+    { x: 18 * dir * scale, y: -15 * scale, rot: isLeft ? -28 : 28, color: "#D56630", size: Math.round(10 * scale), delay: 0 },
+    { x: 25 * dir * scale, y: 0, rot: isLeft ? -90 : 90, color: "#4B0118", size: Math.round(8 * scale), delay: 0.04 },
+    { x: 17 * dir * scale, y: 15 * scale, rot: isLeft ? -145 : 145, color: "#A2432D", size: Math.round(9 * scale), delay: 0.08 },
+  ];
+
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none absolute top-1/2 flex h-12 w-10 -translate-y-1/2 items-center justify-center",
+        isLeft ? "-left-9" : "-right-9",
+      )}
+    >
+      {triangles.map((t, i) => (
+        <motion.svg
+          key={i}
+          viewBox="0 0 16 14"
+          fill="none"
+          style={{ width: t.size, height: t.size }}
+          className="absolute"
+          initial={{ x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }}
+          animate={
+            active
+              ? {
+                  x: [0, t.x * 0.85, t.x * 1.15],
+                  y: [0, t.y * 0.85, t.y * 1.15],
+                  scale: [0.3, 1.15, 0],
+                  opacity: [0, 1, 0],
+                  rotate: [0, t.rot, t.rot + 28 * dir],
+                }
+              : { x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }
+          }
+          transition={{
+            duration: 0.52,
+            delay: t.delay,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+        >
+          <polygon points="8,1 15,13 1,13" fill={t.color} />
+        </motion.svg>
+      ))}
+    </span>
+  );
+}
+
 export function HodosPillButton({
   label,
   href,
@@ -185,6 +250,30 @@ export function HodosPillButton({
     duration: 0.65,
     ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
   };
+  const burstScale = BURST_SCALE[size];
+
+  const isFullWidth = className.includes("w-full");
+
+  const wrapWithBursts = (control: React.ReactNode) => (
+    <span
+      className={cn(
+        "relative inline-flex items-center justify-center",
+        isFullWidth && "w-full sm:w-auto",
+      )}
+    >
+      <PillTriangleBursts
+        side="left"
+        active={hovered && !disabled}
+        scale={burstScale}
+      />
+      {control}
+      <PillTriangleBursts
+        side="right"
+        active={hovered && !disabled}
+        scale={burstScale}
+      />
+    </span>
+  );
 
   if (href) {
     const isExternal =
@@ -207,7 +296,7 @@ export function HodosPillButton({
       navigateWithTransition(href, pageTitle ?? label.toUpperCase(), e);
     };
 
-    return (
+    return wrapWithBursts(
       <motion.a
         href={href}
         target={target}
@@ -221,11 +310,11 @@ export function HodosPillButton({
         className={sharedClasses}
       >
         {innerContent}
-      </motion.a>
+      </motion.a>,
     );
   }
 
-  return (
+  return wrapWithBursts(
     <motion.button
       type={type}
       disabled={disabled}
@@ -238,6 +327,6 @@ export function HodosPillButton({
       className={sharedClasses}
     >
       {innerContent}
-    </motion.button>
+    </motion.button>,
   );
 }

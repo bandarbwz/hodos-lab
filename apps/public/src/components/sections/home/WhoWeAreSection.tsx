@@ -22,7 +22,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { HodosButton } from "@/components/shared/HodosButton";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { usePageTransition } from "@/components/layout/TransitionProvider";
 
@@ -203,14 +203,12 @@ export function WhoWeAreSection() {
             exposure, and collaborative learning.
           </p>
 
-          <Link
+          <HodosButton
             href="/about"
-            onClick={(e) => navigateWithTransition("/about", "About", e)}
-            className="group inline-flex shrink-0 items-center gap-2.5 border-b-2 border-[#D56630] pb-1.5 font-heading text-sm font-bold text-[#4B0118] transition-colors hover:text-[#D56630] sm:text-base"
-          >
-            <span>Discover our identity &amp; team</span>
-            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
+            label="Discover our identity & team"
+            pageTitle="About"
+            className="shrink-0"
+          />
         </div>
       </div>
     </section>

@@ -17,7 +17,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { HodosPillButton } from "@/components/shared/HodosPillButton";
 
 const ANIM_FRAMES = [
@@ -146,60 +146,6 @@ function sampleAnimation(ms: number) {
     shadowAlpha: 0.8,
     shadowScale: 1,
   };
-}
-
-/** Crisp equilateral HODOS triangles bursting gently on JOIN US hover */
-function TriangleBursts({
-  side,
-  active,
-}: {
-  side: "left" | "right";
-  active: boolean;
-}) {
-  const isLeft = side === "left";
-  const dir = isLeft ? -1 : 1;
-
-  const triangles = [
-    { x: 18 * dir, y: -15, rot: isLeft ? -28 : 28, color: "#D56630", size: 10, delay: 0 },
-    { x: 25 * dir, y: 0, rot: isLeft ? -90 : 90, color: "#4B0118", size: 8, delay: 0.04 },
-    { x: 17 * dir, y: 15, rot: isLeft ? -145 : 145, color: "#A2432D", size: 9, delay: 0.08 },
-  ];
-
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none relative flex h-12 w-10 shrink-0 items-center justify-center"
-    >
-      {triangles.map((t, i) => (
-        <motion.svg
-          key={i}
-          viewBox="0 0 16 14"
-          fill="none"
-          style={{ width: t.size, height: t.size }}
-          className="absolute"
-          initial={{ x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }}
-          animate={
-            active
-              ? {
-                  x: [0, t.x * 0.85, t.x * 1.15],
-                  y: [0, t.y * 0.85, t.y * 1.15],
-                  scale: [0.3, 1.15, 0],
-                  opacity: [0, 1, 0],
-                  rotate: [0, t.rot, t.rot + 28 * dir],
-                }
-              : { x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }
-          }
-          transition={{
-            duration: 0.52,
-            delay: t.delay,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-        >
-          <polygon points="8,1 15,13 1,13" fill={t.color} />
-        </motion.svg>
-      ))}
-    </div>
-  );
 }
 
 export interface AboutPrefooterSectionProps {
@@ -401,27 +347,20 @@ export function AboutPrefooterSection({
         />
       </div>
 
-      {/* JOIN US Pill CTA with crisp equilateral HODOS triangle bursts on hover */}
+      {/* JOIN US Pill CTA with built-in equilateral HODOS triangle bursts on hover */}
       <div
         ref={ctaWrapRef}
-        className="relative z-30 flex items-center justify-center gap-1 will-change-transform"
+        className="relative z-30 flex items-center justify-center will-change-transform"
+        onMouseEnter={() => setCtaHovered(true)}
+        onMouseLeave={() => setCtaHovered(false)}
       >
-        <TriangleBursts side="left" active={ctaHovered} />
-
-        <div
-          onMouseEnter={() => setCtaHovered(true)}
-          onMouseLeave={() => setCtaHovered(false)}
-        >
-          <HodosPillButton
-            href={ctaHref}
-            pageTitle={ctaPageTitle}
-            label={ctaLabel}
-            size="lg"
-            variant="burgundy"
-          />
-        </div>
-
-        <TriangleBursts side="right" active={ctaHovered} />
+        <HodosPillButton
+          href={ctaHref}
+          pageTitle={ctaPageTitle}
+          label={ctaLabel}
+          size="lg"
+          variant="burgundy"
+        />
       </div>
     </section>
   );

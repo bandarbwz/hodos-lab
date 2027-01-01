@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { HodosButton } from "@/components/shared/HodosButton";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { usePageTransition } from "@/components/layout/TransitionProvider";
 
@@ -474,26 +475,12 @@ export function WhatWeOfferSection() {
                       </div>
 
                       <div className="mt-3.5 pt-1 sm:mt-8 sm:pt-2">
-                        <a
+                        <HodosButton
                           href={card.ctaHref}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            navigateWithTransition(
-                              card.ctaHref,
-                              card.ctaPageTitle,
-                              e,
-                            );
-                          }}
-                          style={{ color: card.ink }}
-                          className="group relative inline-flex w-fit items-center gap-2.5 pb-1.5 font-heading text-sm font-bold sm:text-base"
-                        >
-                          <span>{card.ctaLabel}</span>
-                          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                          <span
-                            aria-hidden="true"
-                            className="absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-[#D56630] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
-                          />
-                        </a>
+                          label={card.ctaLabel}
+                          pageTitle={card.ctaPageTitle}
+                          variant={card.isDark ? "dark" : "light"}
+                        />
                       </div>
                     </div>
 

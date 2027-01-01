@@ -13,6 +13,7 @@ import {
 import { ArrowUpRight, ExternalLink, Github, Linkedin, Users } from "lucide-react";
 import type { ProjectItem } from "@hodos/shared";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
+import { HodosButton } from "@/components/shared/HodosButton";
 import { usePageTransition } from "@/components/layout/TransitionProvider";
 
 interface FeaturedProjectsSectionProps {
@@ -451,21 +452,11 @@ export function FeaturedProjectsSection({
                 </span>
               </h2>
 
-              <a
+              <HodosButton
                 href="/our-work"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateWithTransition("/our-work", "OUR WORK", e);
-                }}
-                className="group relative inline-flex items-center gap-1.5 pb-1 font-heading text-xs font-bold uppercase tracking-[0.14em] text-[#4B0118]"
-              >
-                <span>View All</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-[#D56630] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-[#D56630] transition-transform duration-300 group-hover:scale-x-100"
-                />
-              </a>
+                label="View All"
+                pageTitle="OUR WORK"
+              />
             </div>
           </div>
         </div>
