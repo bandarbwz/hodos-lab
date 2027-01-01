@@ -81,10 +81,17 @@ Public Website (apps/public)  ◄── Revalidated automatically via ISR / tags
 - **Prefooter `START A PROJECT` Button (`site_settings.our_work_cta_url`):**
   - Editable destination URL in Admin (same flexible routing as `JOIN US` on `/about`).
 
-### Page 5: Get Involved (`/get-involved`)
-- **Join Us Form** → `POST /api/v1/public/join-applications` saves submissions into `join_applications` (`full_name`, `university_email`, `faculty_programme`, `year_of_study`, `areas_of_interest[]` including `"Other: <text>"`, `motivation`, `review_status`: `new` | `reviewed` | `accepted` | `rejected`).
-- **Send Message / Partnerships Form** → `POST /api/v1/public/contact-messages` saves submissions into `contact_messages` (`name`, `email`, `message`, `is_read`).
-- Admin reviews, filters, marks read/reviewed, and exports submissions inside `apps/admin`.
+### Page 5: Get Involved (`/get-involved`) — Approved
+- **Join Us Form (`join_applications`):**
+  - `POST /api/v1/public/join-applications` saves submissions (`full_name`, `university_email`, `faculty_programme`, `year_of_study`, `areas_of_interest[]` including `"Other: <text>"`, `motivation`, `review_status`: `new` | `reviewed` | `accepted` | `rejected`).
+  - Admin can search, filter by status, change review status, delete, and export CSV.
+- **Send Message / Partnerships Form (`contact_messages`):**
+  - `POST /api/v1/public/contact-messages` saves submissions (`name`, `email`, `message`, `is_read`).
+  - Admin can mark read/unread, delete, or reply via `mailto:`.
+- **Direct Channels (`site_settings`):**
+  - Editable Email, `Instagram`, `LinkedIn`, and `YouTube` links synced automatically across `/get-involved` and the global `Footer`.
+- **Image Optimization Rule (All Buckets):**
+  - Uploads capped at `2 MB` and auto-compressed to `WebP` (~`200–400 KB`) inside `apps/admin` before uploading to Supabase Storage to keep usage lean and pages fast.
 
 ---
 
