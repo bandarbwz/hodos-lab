@@ -56,6 +56,8 @@ Public Website (apps/public)  ◄── Revalidated automatically via ISR / tags
     - Keep `name` (≤ `24` chars) and `role` (≤ `22` chars) concise so text **never overflows outside the centered card layout** (with live card preview).
   - `category`: `Founders` | `Exec Team` | `Members`
   - `photo_url` (portrait `3:4` or `1:1` in `members` Storage bucket), `is_featured`, `display_order`.
+- **Prefooter `JOIN US` Button (`AboutPrefooterSection` → `site_settings.about_join_us_url`):**
+  - Editable destination URL in Admin — clicking **`JOIN US`** routes visitors to **any URL** configured by the Admin (internal path like `/get-involved` or external link such as a form/WhatsApp/registration page).
 - **About / Identity / Vision / Mission tabs** → clean static copy in code (or editable later via `site_settings`).
 
 ### Page 3: Workshops (`/workshops`)
