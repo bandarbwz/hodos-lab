@@ -1,0 +1,92 @@
+# HODOS LAB — System Architecture (Admin + Database + Deployment)
+
+This document explains how the **Admin Platform (`apps/admin`)**, **Supabase Database & Storage**, **Next.js API**, and **Vercel Deployment** work together to control every section of the public website (`apps/public`).
+
+---
+
+## 1. High-Level Flow
+
+```text
+Admin User (apps/admin)
+   │  (Supabase Auth — Email/Password + Role Check)
+   ▼
+Next.js Route Handlers / Server Actions
+   │  (Validate with Zod → Write to Postgres + Upload Images to Storage)
+   ▼
+Supabase (PostgreSQL + RLS + Storage Buckets)
+   │  (Read public rows where status IN ('published', 'coming_soon'))
+   ▼
+Public Website (apps/public)  ◄── Revalidated automatically via ISR / tags
+```
+
+- **Draft safety:** Items with `status = 'draft'` appear **only** inside `apps/admin` and are never exposed on `apps/public`.
+- **Single source of truth:** Both apps share TypeScript types & Zod schemas from `packages/shared`.
+
+---
+
+## 2. How the System Controls Every Page
+
+### Page 1: Home (`/`)
+- **Partner Logos Bar (`OurPartnersSection`)** → controlled by `partner_logos` table (name, logo URL, website, `is_coming_soon`, `is_visible`, `display_order`).
+- **Featured Projects (`FeaturedProjectsSection`)** → automatically pulls rows from `projects` where `is_featured = true` and `status IN ('published', 'coming_soon')`.
+- **Latest News (`LatestNewsSection`)** → pulls the latest visible rows from `news` ordered by `display_order` / `published_at`.
+- **Static brand sections** (`Hero`, `Who We Are`, `What We Offer`, `From Learning to Building`) stay version-controlled in code (editable optionally via `site_settings` later if needed).
+
+### Page 2: About (`/about`)
+- **Team Carousel (`TeamCarouselSection`)** → controlled by `members` table following [`docs/TEAM_MEMBERS_SPEC.md`](./TEAM_MEMBERS_SPEC.md):
+  - `category`: `Founders` | `Exec Team` | `Members`
+  - `name`, `role`, `photo_url` (cropped portrait in `members` Storage bucket), `github_url`, `linkedin_url`, `portfolio_url`, `is_featured`, `display_order`.
+- **About / Identity / Vision / Mission tabs** → clean static copy in code (or editable later via `site_settings`).
+
+### Page 3: Workshops (`/workshops`)
+- Controlled by `workshops` table:
+  - `title`, `slug`, `subtitle`, `summary`, `timing` (`upcoming` | `previous`), `status` (`draft` | `coming_soon` | `published`), `date_label`, `duration_label`, `track_label`, `registration_url`, `gallery_urls[]` (multi-image scenes for `ReadingMorphCard`), `is_featured`, `display_order`.
+- Filter tabs (`All` / `Upcoming` / `Previous`) work directly from the `timing` column.
+
+### Page 4: Our Work (`/our-work`)
+- **Achievements (`HODOS ACHIEVEMENTS`)** → controlled by `achievements` table:
+  - `title`, `badge_label`, `date_label`, `summary`, `external_url`, `gallery_urls[]`, `status`, `is_featured`, `display_order`.
+  - Pagination arrows appear automatically when count `> 4`.
+- **Projects (`OUR PROJECTS` + Modal)** → controlled by `projects` table + `project_builders` join/list:
+  - `title`, `category`, `status`, `summary`, `intro`, `problem`, `solution`, `github_url`, `live_url`, `gallery_urls[]` (cover + modal carousel), `is_featured`, `display_order`.
+  - Team members attached per project with `name`, `role`, `avatar_url`, `linkedin_url`, `portfolio_url`.
+  - Pagination arrows appear automatically when count `> 3`.
+
+### Page 5: Get Involved (`/get-involved`)
+- **Join Us Form** → `POST /api/v1/public/join-applications` saves submissions into `join_applications` (`full_name`, `university_email`, `faculty_programme`, `year_of_study`, `areas_of_interest[]` including `"Other: <text>"`, `motivation`, `review_status`: `new` | `reviewed` | `accepted` | `rejected`).
+- **Send Message / Partnerships Form** → `POST /api/v1/public/contact-messages` saves submissions into `contact_messages` (`name`, `email`, `message`, `is_read`).
+- Admin reviews, filters, marks read/reviewed, and exports submissions inside `apps/admin`.
+
+---
+
+## 3. Supabase Database & Storage Plan
+
+- **PostgreSQL Tables:**
+  - `profiles` (admin users & roles: `owner` | `editor`)
+  - `partner_logos`
+  - `members`
+  - `workshops`
+  - `achievements`
+  - `projects` (+ `project_builders`)
+  - `news`
+  - `join_applications`
+  - `contact_messages`
+- **Row Level Security (RLS):**
+  - Public read (`SELECT`) allowed **only** on public tables where `status IN ('published', 'coming_soon')` (or `is_visible = true`).
+  - Public insert (`INSERT`) allowed **only** on `join_applications` and `contact_messages`.
+  - Full CRUD (`SELECT/INSERT/UPDATE/DELETE`) allowed **only** for authenticated admins in `profiles`.
+- **Storage Buckets (public read, admin write):**
+  - `partners` · `members` · `workshops` · `achievements` · `projects` · `news`
+
+---
+
+## 4. Deployment Plan (Vercel + Supabase)
+
+- **Monorepo:** Single GitHub repo (`bandarbwz/hodos-lab`) with two separate Vercel projects:
+  1. **`hodos-lab-public`** → Root Directory: `apps/public` (main public domain, e.g. `hodoslab.com`)
+  2. **`hodos-lab-admin`** → Root Directory: `apps/admin` (admin subdomain, e.g. `admin.hodoslab.com`)
+- **Database & Auth:** One Supabase project (with separate `dev` / `prod` env vars).
+- **Environment Variables:**
+  - Public app: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `REVALIDATE_SECRET`
+  - Admin app: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server-only), `PUBLIC_SITE_URL`, `REVALIDATE_SECRET`
+- **CI/CD:** Every push to `main` auto-deploys both Vercel apps cleanly. Admin saves call `/api/revalidate` on `apps/public` so updates go live in seconds.
