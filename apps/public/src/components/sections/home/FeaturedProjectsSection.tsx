@@ -10,11 +10,14 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { ArrowUpRight, ExternalLink, Github, Linkedin, Users } from "lucide-react";
-import type { ProjectItem } from "@hodos/shared";
 import { SplitRollWord } from "@/components/shared/SplitRollWord";
 import { HodosButton } from "@/components/shared/HodosButton";
 import { usePageTransition } from "@/components/layout/TransitionProvider";
+import {
+  ReadingMorphCard,
+  type ReadingScene,
+  type ReadingStat,
+} from "@/components/ui/reading-morph-card";
 
 interface FeaturedProjectsSectionProps {
   projects: ProjectItem[];
@@ -22,15 +25,70 @@ interface FeaturedProjectsSectionProps {
 
 type ShowcaseCardData = {
   id: string;
-  shortWord: string;
   title: string;
   subtitle: string;
-  variant: 0 | 1 | 2 | 3;
-  githubUrl: string;
-  linkedinUrl: string;
-  liveUrl: string;
-  buildersCount: number;
+  synopsis: string;
+  stats: ReadingStat[];
+  scenes: ReadingScene[];
+  resumeLabel: string;
 };
+
+const HOME_PROJECT_SCENES: Record<string, ReadingScene[]> = {
+  "pr-1": [
+    {
+      src: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=85",
+      alt: "SkillProof Portfolio Engine dashboard overview",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=85",
+      alt: "SkillProof analytics and verified milestones view",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=85",
+      alt: "SkillProof source architecture and code view",
+    },
+  ],
+  "pr-2": [
+    {
+      src: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=85",
+      alt: "BriefSense AI Reviewer conceptual hero visual",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=1200&q=85",
+      alt: "BriefSense evaluation prompt pipeline interface",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=85",
+      alt: "BriefSense rubric mapping board session",
+    },
+  ],
+  "pr-3": [
+    {
+      src: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=85",
+      alt: "LabPulse Space Monitor hardware sensor board",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=85",
+      alt: "LabPulse monitored studio workspace",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=85",
+      alt: "LabPulse student hardware check-in session",
+    },
+  ],
+  "explore-all-work": [
+    {
+      src: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1200&q=85",
+      alt: "HODOS LAB full project archive showcase",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=85",
+      alt: "Student engineering teams collaborating on briefs",
+    },
+  ],
+};
+
+import type { ProjectItem } from "@hodos/shared";
 
 /** Scroll-reactive concentric geometric rings strictly contained inside #featured-projects */
 function ConcentricStageBackdrop({
@@ -175,7 +233,7 @@ function ShowcaseCard({
   index: number;
   totalCards: number;
   scrollProgress: MotionValue<number>;
-  onNavigate: (e: React.MouseEvent<HTMLDivElement>) => void;
+  onNavigate: () => void;
 }) {
   // Distance in card units from center: negative = exited left, 0 = centered, positive = entering right
   const offset = useTransform(
@@ -206,79 +264,19 @@ function ShowcaseCard({
         zIndex,
         transformPerspective: 1400,
       }}
-      onClick={onNavigate}
-      className="absolute left-1/2 top-1/2 -ml-[42vw] -mt-[170px] w-[84vw] max-w-[540px] shrink-0 cursor-pointer will-change-transform sm:-ml-[270px] sm:-mt-[195px] sm:w-[540px]"
+      className="absolute left-1/2 top-1/2 -ml-[42vw] -mt-[175px] w-[84vw] max-w-[440px] shrink-0 will-change-transform sm:-ml-[220px] sm:-mt-[185px] sm:w-[440px]"
     >
-      <div className="overflow-hidden rounded-3xl border border-[#4B0118]/16 bg-[#FBF7EF]">
-        {/* Landscape Visual Banner */}
-        <div className="aspect-[16/9.5] w-full overflow-hidden">
-          <ProjectArtwork variant={card.variant} shortWord={card.shortWord} />
-        </div>
-
-        {/* Uniform Footer (Title, Category, Arrow + GitHub / LinkedIn / Site + Builders Count) */}
-        <div className="px-5 py-4 sm:px-6 sm:py-5">
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <h3 className="truncate font-heading text-base font-bold text-[#4B0118] sm:text-lg">
-                {card.title}
-              </h3>
-              <p className="mt-0.5 font-body text-xs text-[#5A4746] sm:text-sm">
-                {card.subtitle}
-              </p>
-            </div>
-
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#4B0118]/18 text-[#4B0118] transition-colors hover:border-[#D56630] hover:bg-[#D56630] hover:text-[#FEE7D1]"
-            >
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </div>
-
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-[#4B0118]/10 pt-3"
-          >
-            <div className="flex flex-wrap items-center gap-3.5 text-xs font-medium text-[#4B0118]/80">
-              <a
-                href={card.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 transition-colors hover:text-[#D56630]"
-              >
-                <Github className="h-3.5 w-3.5" />
-                <span>GitHub</span>
-              </a>
-              <a
-                href={card.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 transition-colors hover:text-[#D56630]"
-              >
-                <Linkedin className="h-3.5 w-3.5" />
-                <span>LinkedIn</span>
-              </a>
-              <a
-                href={card.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 transition-colors hover:text-[#D56630]"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                <span>Site</span>
-              </a>
-            </div>
-
-            <span className="inline-flex items-center gap-1.5 font-heading text-[11px] font-semibold text-[#5A4746]">
-              <Users className="h-3.5 w-3.5 text-[#D56630]" />
-              <span>
-                {card.buildersCount}{" "}
-                {card.buildersCount === 1 ? "Builder" : "Builders"}
-              </span>
-            </span>
-          </div>
-        </div>
-      </div>
+      <ReadingMorphCard
+        title={card.title}
+        author={card.subtitle}
+        synopsis={card.synopsis}
+        stats={card.stats}
+        scenes={card.scenes}
+        resumeLabel={card.resumeLabel}
+        onResume={onNavigate}
+        width="100%"
+        height="340px"
+      />
     </motion.div>
   );
 }
@@ -304,29 +302,47 @@ export function FeaturedProjectsSection({
   } | null>(null);
 
   const cards: ShowcaseCardData[] = [
-    ...projects.slice(0, 3).map((project, i) => ({
+    ...projects.slice(0, 3).map((project) => ({
       id: project.id,
-      shortWord: project.title.split(" ")[0] ?? project.title,
       title: project.title,
       subtitle: `${project.category} · ${
         project.status === "coming_soon" ? "Coming Soon" : "Published"
       }`,
-      variant: (i % 3) as 0 | 1 | 2,
-      githubUrl: project.githubUrl ?? "https://github.com/bandarbwz/hodos-lab",
-      linkedinUrl: project.linkedinUrl ?? "https://linkedin.com",
-      liveUrl: project.liveUrl ?? "https://hodoslab.com",
-      buildersCount: project.builders.length,
+      synopsis: project.summary,
+      stats: [
+        { value: project.category, label: "Category" },
+        {
+          value: `${project.builders.length} ${
+            project.builders.length === 1 ? "Builder" : "Builders"
+          }`,
+          label: "Team",
+        },
+        {
+          value: project.status === "coming_soon" ? "Soon" : "Live",
+          label: "Status",
+        },
+      ],
+      scenes:
+        HOME_PROJECT_SCENES[project.id] ??
+        HOME_PROJECT_SCENES["explore-all-work"],
+      resumeLabel: "View More",
     })),
     {
       id: "explore-all-work",
-      shortWord: "Our Work",
       title: "Explore All Projects",
-      subtitle: "Full Archive · Case Studies · Awards",
-      variant: 3,
-      githubUrl: "https://github.com/bandarbwz/hodos-lab",
-      linkedinUrl: "https://linkedin.com",
-      liveUrl: "https://hodoslab.com",
-      buildersCount: projects.reduce((acc, p) => acc + p.builders.length, 0),
+      subtitle: "Full Archive · Case Studies",
+      synopsis:
+        "Browse every student-built system, award milestone, and detailed engineering breakdown.",
+      stats: [
+        { value: `${projects.length}+`, label: "Projects" },
+        {
+          value: `${projects.reduce((acc, p) => acc + p.builders.length, 0)}`,
+          label: "Builders",
+        },
+        { value: "Open", label: "Archive" },
+      ],
+      scenes: HOME_PROJECT_SCENES["explore-all-work"],
+      resumeLabel: "View All",
     },
   ];
 
@@ -476,12 +492,12 @@ export function FeaturedProjectsSection({
               index={idx}
               totalCards={totalCards}
               scrollProgress={combinedProgress}
-              onNavigate={(e) => {
+              onNavigate={() => {
                 if (idx !== activeIdx) {
                   scrollToCard(idx);
                   return;
                 }
-                navigateWithTransition("/our-work", "OUR WORK", e);
+                navigateWithTransition("/our-work", "OUR WORK");
               }}
             />
           ))}
