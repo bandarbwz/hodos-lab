@@ -47,9 +47,15 @@ Public Website (apps/public)  ◄── Revalidated automatically via ISR / tags
 - **Static brand sections** (`Hero`, `Who We Are`, `What We Offer`, `From Learning to Building`) remain version-controlled in code to preserve brand integrity and performance.
 
 ### Page 2: About (`/about`)
-- **Team Carousel (`TeamCarouselSection`)** → controlled by `members` table following [`docs/TEAM_MEMBERS_SPEC.md`](./TEAM_MEMBERS_SPEC.md):
+- **Team Carousel (`TeamCarouselSection` → `members`):**
+  - Follows [`docs/TEAM_MEMBERS_SPEC.md`](./TEAM_MEMBERS_SPEC.md).
+  - **Admin Form Notes shown first at top:**
+    - Use a **formal photo with a clean, formal background**.
+    - Enter **First Name & Last Name only** (2 words max, e.g. `Bandar Khaled`).
+    - All 3 profile links (`github_url`, `linkedin_url`, `portfolio_url`) are **optional**.
+    - Keep `name` (≤ `24` chars) and `role` (≤ `22` chars) concise so text **never overflows outside the centered card layout** (with live card preview).
   - `category`: `Founders` | `Exec Team` | `Members`
-  - `name`, `role`, `photo_url` (cropped portrait in `members` Storage bucket), `github_url`, `linkedin_url`, `portfolio_url`, `is_featured`, `display_order`.
+  - `photo_url` (portrait `3:4` or `1:1` in `members` Storage bucket), `is_featured`, `display_order`.
 - **About / Identity / Vision / Mission tabs** → clean static copy in code (or editable later via `site_settings`).
 
 ### Page 3: Workshops (`/workshops`)

@@ -35,6 +35,11 @@ The filter bar below the cards displays 3 tabs in this exact order:
 
 ## 3. Photo & Asset Rules (Required for Admin Uploads)
 
+- **Admin Form Notes (Shown at the top before adding a member):**
+  - **Formal Portrait & Background:** Use a **formal, professional photo** with a **clean, formal background**.
+  - **Name Format:** Enter **First Name & Last Name only** (2 words max, e.g., `Bandar Khaled`).
+  - **Optional Links:** `GitHub`, `LinkedIn`, and `Portfolio` are **optional** — leave blank if unavailable.
+  - **Text Bounds & Center Alignment:** Keep `name` and `role` concise so text **never overflows outside the card or breaks center alignment** (live preview + strict character counter recommended: `name` ≤ `24` chars, `role` ≤ `22` chars).
 - **Aspect Ratio:** Portrait **`3:4`** (ideal to match card `316 × 438px`) or square **`1:1`**.
 - **Minimum Resolution:** `800 × 1000px` (or `1000 × 1000px` for square).
 - **Formats:** `JPG` or `WebP` (`< 2 MB` recommended).
